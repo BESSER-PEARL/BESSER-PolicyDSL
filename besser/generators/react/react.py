@@ -24,9 +24,20 @@ class ReactGenerator(GuiSerializationMixin, PageBuilderMixin, GeneratorInterface
     Walks templates, renders them with serialized GUI metadata, and builds pages.
     """
 
-    def __init__(self, model: DomainModel, gui_model: GUIModel, output_dir: str = None):
+    def __init__(
+        self,
+        model: DomainModel,
+        gui_model: GUIModel,
+        output_dir: str = None,
+        backend_policies_active: bool = False,
+        gui_policy_model=None,
+        policy_model=None,
+    ):
         super().__init__(model, output_dir)
         self.gui_model = gui_model
+        self._backend_policies_active = backend_policies_active
+        self._gui_policy_model = gui_policy_model
+        self._policy_model = policy_model
         templates_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
         self.env = Environment(
             loader=FileSystemLoader(templates_path),
