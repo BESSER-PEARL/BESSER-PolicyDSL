@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from enum import Enum
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -39,10 +40,12 @@ from besser.BUML.metamodel.gui.events_actions import (
     Update,
 )
 from besser.BUML.metamodel.structural import Class, Enumeration
+from besser.BUML.metamodel.policy_aware.policy_aware import PolicyRule
 from besser.utilities import sort_by_timestamp
 
 
 class GuiSerializationMixin:
+    """Mixin that serializes the GUI metamodel into JSON-friendly dicts."""
     def _build_generation_context(self) -> Dict[str, Any]:
         components_payload, styles_payload, meta = self._serialize_gui_model()
 
@@ -62,7 +65,110 @@ class GuiSerializationMixin:
             "module_name": meta.get("module_name"),
             "all_table_fields": all_table_fields,
             "used_components": used_component_types,
+            "policy_role_names": self._extract_policy_role_names(),
+            "default_route": self._compute_default_route(meta),
         }
+
+    def _compute_default_route(self, meta: Dict[str, Any]) -> str:
+        """Compute the default route from the main page in meta."""
+        pages = meta.get("pages", [])
+        main_page_id = meta.get("main_page_id")
+        for page in pages:
+            if main_page_id and page.get("id") == main_page_id:
+                rp = page.get("route_path")
+                if rp:
+                    return rp
+        main_name = meta.get("main_page_name")
+        if main_name:
+            slug = main_name.lower().replace(" ", "-")
+            return f"/{slug}"
+        if pages:
+            rp = pages[0].get("route_path")
+            if rp:
+                return rp
+        return "/home"
+
+    def _extract_policy_role_names(self) -> List[str]:
+        """Best-effort extraction of role names from policy models or nearby policies.json files."""
+        policy_mode = bool(
+            getattr(self, "_backend_policies_active", False)
+            or getattr(self, "_gui_policy_model", None) is not None
+        )
+
+        gui_model = getattr(self, "_gui_policy_model", None)
+        if gui_model is not None:
+            roles_ordered: List[str] = []
+            seen: set = set()
+            rules = getattr(gui_model, "rules", None) or []
+            if isinstance(rules, set):
+                rules = sorted(rules, key=lambda r: r.id if hasattr(r, "id") else "")
+            for rule in rules:
+                if not isinstance(rule, PolicyRule):
+                    continue
+                rname = getattr(rule.subject, "name", None)
+                if rname and rname not in seen:
+                    roles_ordered.append(rname)
+                    seen.add(rname)
+            if roles_ordered:
+                return roles_ordered
+
+        policy_model = getattr(self, "_policy_model", None)
+        if policy_model is not None:
+            try:
+                roles_ordered: List[str] = []
+                seen: set = set()
+                rules = getattr(policy_model, "rules", None) or []
+                if isinstance(rules, set):
+                    rules = sorted(rules, key=lambda r: r.id if hasattr(r, "id") else "")
+                for rule in rules:
+                    if not isinstance(rule, PolicyRule):
+                        continue
+                    rname = getattr(rule.subject, "name", None)
+                    if rname and rname not in seen:
+                        roles_ordered.append(rname)
+                        seen.add(rname)
+                if roles_ordered:
+                    return roles_ordered
+            except (AttributeError, TypeError, ValueError):
+                pass
+
+        if not policy_mode:
+            return []
+
+        default_roles = ["Librarian", "Faculty", "Student"]
+        frontend_dir = self.build_generation_dir()
+        candidate_paths = [
+            os.path.join(frontend_dir, "..", "backend", "policies.json"),
+            os.path.join(frontend_dir, "backend", "policies.json"),
+            os.path.join(frontend_dir, "policies.json"),
+        ]
+
+        for candidate in candidate_paths:
+            policy_path = os.path.abspath(candidate)
+            if not os.path.exists(policy_path):
+                continue
+            try:
+                with open(policy_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+
+                roles = data.get("roles") if isinstance(data, dict) else None
+                if not isinstance(roles, list):
+                    continue
+
+                names: List[str] = []
+                for role in roles:
+                    if isinstance(role, dict):
+                        name = role.get("name")
+                        if isinstance(name, str) and name.strip():
+                            names.append(name.strip())
+
+                unique_names = list(dict.fromkeys(names))
+                if unique_names:
+                    return unique_names
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                continue
+
+        return default_roles
 
     def _serialize_gui_model(self) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
         pages: List[Dict[str, Any]] = []
@@ -109,7 +215,7 @@ class GuiSerializationMixin:
     def _serialize_screen(self, screen: ViewContainer) -> Dict[str, Any]:
         # Screens may have page_id (preferred) or component_id, fallback to name
         # Note: page_id is set by processor.py for GrapesJS pages
-        screen_id = getattr(screen, 'page_id', None) or screen.component_id or screen.name
+        screen_id = getattr(screen, "page_id", None) or screen.component_id or screen.name
         screen_name = screen.name
 
         node: Dict[str, Any] = {
@@ -498,7 +604,11 @@ class GuiSerializationMixin:
                 elif isinstance(col, LookupColumn):
                     column_dict["column_type"] = "lookup"
                     column_dict["path"] = col.path.name if hasattr(col.path, "name") else str(col.path)
-                    column_dict["entity"] = col.path.type.name if hasattr(col.path, "type") and hasattr(col.path.type, "name") else ""
+                    column_dict["entity"] = (
+                        col.path.type.name
+                        if hasattr(col.path, "type") and hasattr(col.path.type, "name")
+                        else ""
+                    )
                     column_dict["field"] = col.field.name if hasattr(col.field, "name") else str(col.field)
                     # Determine type based on path multiplicity
                     if hasattr(col.path, "multiplicity") and hasattr(col.path.multiplicity, "max"):
@@ -506,9 +616,13 @@ class GuiSerializationMixin:
                         if is_list:
                             column_dict["type"] = "list"
                         else:
-                            column_dict["type"] = getattr(col.field, "type", {}).name if hasattr(getattr(col.field, "type", None), "name") else "str"
+                            field_type = getattr(col.field, "type", None)
+                            field_type_name = getattr(field_type, "name", None)
+                            column_dict["type"] = field_type_name or "str"
                     else:
-                        column_dict["type"] = getattr(col.field, "type", {}).name if hasattr(getattr(col.field, "type", None), "name") else "str"
+                        field_type = getattr(col.field, "type", None)
+                        field_type_name = getattr(field_type, "name", None)
+                        column_dict["type"] = field_type_name or "str"
 
                     # Check if the lookup path is required based on minimum multiplicity
                     if hasattr(col.path, "multiplicity") and hasattr(col.path.multiplicity, "min"):
@@ -709,8 +823,16 @@ class GuiSerializationMixin:
             endpoint = f"/{domain.name.lower()}/"
 
         # Use path for nested fields, otherwise use field attribute name
-        label_field_value = label_field_path if label_field_path else (getattr(label_field, "name", None) if label_field else None)
-        data_field_value = data_field_path if data_field_path else (getattr(data_field, "name", None) if data_field else None)
+        label_field_value = (
+            label_field_path
+            if label_field_path
+            else (getattr(label_field, "name", None) if label_field else None)
+        )
+        data_field_value = (
+            data_field_path
+            if data_field_path
+            else (getattr(data_field, "name", None) if data_field else None)
+        )
 
         return self._clean_dict(
             {
@@ -728,7 +850,16 @@ class GuiSerializationMixin:
             return None
 
         serialized = []
-        default_colors = ["#4CAF50", "#2196F3", "#FF9800", "#E91E63", "#9C27B0", "#00BCD4", "#FF5722", "#795548"]
+        default_colors = [
+            "#4CAF50",
+            "#2196F3",
+            "#FF9800",
+            "#E91E63",
+            "#9C27B0",
+            "#00BCD4",
+            "#FF5722",
+            "#795548",
+        ]
 
         for idx, series in enumerate(series_list):
             binding = getattr(series, "data_binding", None)
@@ -1123,7 +1254,13 @@ class GuiSerializationMixin:
         if not items:
             return []
         # Sort by display_order if available (preserves JSON order), otherwise by name
-        return sorted(items, key=lambda item: (getattr(item, "display_order", 999999), getattr(item, "name", "").lower()))
+        return sorted(
+            items,
+            key=lambda item: (
+                getattr(item, "display_order", 999999),
+                getattr(item, "name", "").lower(),
+            ),
+        )
 
     @staticmethod
     def _sorted_menu_items(items: Iterable[MenuItem]) -> List[MenuItem]:
@@ -1159,42 +1296,30 @@ class GuiSerializationMixin:
 
     @staticmethod
     def _map_component_type(element: ViewComponent) -> str:
-        if isinstance(element, ViewContainer):
-            return "container"
-        if isinstance(element, Text):
-            return "text"
-        if isinstance(element, Image):
-            return "image"
-        if isinstance(element, Link):
-            return "link"
-        if isinstance(element, Button):
-            return "button"
-        if isinstance(element, InputField):
-            return "input"
-        if isinstance(element, Form):
-            return "form"
-        if isinstance(element, EmbeddedContent):
-            return "embedded-content"
-        if isinstance(element, Menu):
-            return "menu"
-        if isinstance(element, DataList):
-            return "data-list"
-        if isinstance(element, LineChart):
-            return "line-chart"
-        if isinstance(element, BarChart):
-            return "bar-chart"
-        if isinstance(element, PieChart):
-            return "pie-chart"
-        if isinstance(element, RadarChart):
-            return "radar-chart"
-        if isinstance(element, RadialBarChart):
-            return "radial-bar-chart"
-        if isinstance(element, Table):
-            return "table"
-        if isinstance(element, MetricCard):
-            return "metric-card"
-        if isinstance(element, AgentComponent):
-            return "agent-component"
+        mappings = (
+            (ViewContainer, "container"),
+            (Text, "text"),
+            (Image, "image"),
+            (Link, "link"),
+            (Button, "button"),
+            (InputField, "input"),
+            (Form, "form"),
+            (EmbeddedContent, "embedded-content"),
+            (Menu, "menu"),
+            (DataList, "data-list"),
+            (LineChart, "line-chart"),
+            (BarChart, "bar-chart"),
+            (PieChart, "pie-chart"),
+            (RadarChart, "radar-chart"),
+            (RadialBarChart, "radial-bar-chart"),
+            (Table, "table"),
+            (MetricCard, "metric-card"),
+            (AgentComponent, "agent-component"),
+        )
+
+        for cls, component_type in mappings:
+            if isinstance(element, cls):
+                return component_type
         return "component"
 
     @staticmethod
@@ -1316,14 +1441,13 @@ class GuiSerializationMixin:
         """Infer parameter type from value"""
         if isinstance(value, bool):
             return 'boolean'
-        elif isinstance(value, int):
+        if isinstance(value, int):
             return 'number'
-        elif isinstance(value, float):
+        if isinstance(value, float):
             return 'number'
-        elif isinstance(value, str):
+        if isinstance(value, str):
             return 'string'
-        else:
-            return 'string'
+        return 'string'
 
     @staticmethod
     def _convert_style_keys(style: Dict[str, Any]) -> Dict[str, Any]:
@@ -1332,13 +1456,19 @@ class GuiSerializationMixin:
             if value in (None, ""):
                 continue
             # Strip !important flags as React inline styles don't support them
-            clean_value = str(value).replace(" !important", "").replace("!important", "").strip() if isinstance(value, str) else value
+            clean_value = (
+                str(value).replace(" !important", "").replace("!important", "").strip()
+                if isinstance(value, str)
+                else value
+            )
             # Handle gradients - they need to go in backgroundImage, not backgroundColor
             camel_key = GuiSerializationMixin._to_camel_case(key)
             if camel_key == "backgroundImage" and isinstance(clean_value, str):
                 # Already correct property for gradients
                 converted[camel_key] = clean_value
-            elif camel_key == "backgroundColor" and isinstance(clean_value, str) and ("linear-gradient" in clean_value or "radial-gradient" in clean_value):
+            elif camel_key == "backgroundColor" and isinstance(clean_value, str) and (
+                "linear-gradient" in clean_value or "radial-gradient" in clean_value
+            ):
                 # Move gradients from backgroundColor to backgroundImage
                 converted["backgroundImage"] = clean_value
             else:
@@ -1392,4 +1522,3 @@ class GuiSerializationMixin:
                 continue
             cleaned[key] = value
         return cleaned
-
