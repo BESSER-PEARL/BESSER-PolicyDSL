@@ -2,12 +2,14 @@ import uvicorn
 import os, json
 import time as time_module
 import logging
-from fastapi import Depends, FastAPI, HTTPException, Request, status, Body
+from pathlib import Path
+from fastapi import Depends, FastAPI, HTTPException, Request, status, Body, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from pydantic import BaseModel
 from pydantic_classes import *
 from sql_alchemy import *
 
@@ -266,6 +268,242 @@ async def BAL_reduce(sequence:list, reduce_fn, aggregator) -> any:
     return aggregator
 
 
+############################################
+#
+#   Policy-aware helpers
+#
+############################################
+
+class User(BaseModel):
+    id: int = 1
+    role: str
+
+#agent_extnsion:
+class AgentExecutionRequest(BaseModel):
+    user_role: str
+    agent_id: str
+    resource: str
+    permission: str
+    delegation_approved: bool = True
+    autonomous_mode: bool = False
+
+
+def get_current_user(x_role: str = Header(default="STUDENT")) -> User:
+    """Read user role from request header `x-role` (default: STUDENT)."""
+    return User(role=x_role.upper())
+
+
+def _policy_file_path() -> Path:
+    return Path(__file__).resolve().parent / "policies.json"
+
+#agent_extnsion:
+def _agent_policy_extension_file_path() -> Path:
+    return Path(__file__).resolve().parent / "agent_policy_extension.json"
+
+
+def load_policies() -> dict:
+    policy_path = _policy_file_path()
+    if not policy_path.exists():
+        return {}
+    with open(policy_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+#agent_extnsion:
+def load_agent_policy_extension() -> dict:
+    extension_path = _agent_policy_extension_file_path()
+    if not extension_path.exists():
+        return {}
+    with open(extension_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _resource_matches(rule_resource, resource: str) -> bool:
+    if isinstance(rule_resource, list):
+        return resource in rule_resource
+    return rule_resource == resource
+
+#agent_extnsion:
+def _matching_rules(rules: list, subject: str, resource: str, permission: str) -> list:
+    return [
+        rule for rule in rules
+        if rule.get("subject") == subject
+        and _resource_matches(rule.get("resource"), resource)
+        and str(rule.get("permission", "")).upper() == permission
+    ]
+
+
+def evaluate_policy(role: str, resource: str, permission: str) -> bool:
+    """
+    Evaluate ABAC/RBAC rules from policies.json.
+    Behavior:
+    - If no policy file/rules are present, allow by default for backward compatibility.
+    - DENY rules override ALLOW rules.
+    """
+    data = load_policies()
+    rules = data.get("rules", [])
+
+    if not rules:
+        return True
+
+    role_key = f"role_{role.lower()}"
+    permission_key = permission.upper()
+
+
+    #agent_extnsion:
+    relevant_rules = _matching_rules(rules, role_key, resource, permission_key)
+
+    if not relevant_rules:
+        return False
+
+    if any(str(r.get("effect", "")).upper() == "DENY" for r in relevant_rules):
+        return False
+
+    return any(str(r.get("effect", "")).upper() == "ALLOW" for r in relevant_rules)
+
+
+def require_policy(current_user: User, resource: str, permission: str) -> None:
+    if not evaluate_policy(current_user.role, resource, permission):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Policy denied: role={current_user.role}, resource={resource}, permission={permission}"
+        )
+
+#agent_extnsion:
+def evaluate_agent_authorization(
+    user_role: str,
+    agent_id: str,
+    resource: str,
+    permission: str,
+    delegation_approved: bool = True,
+    autonomous_mode: bool = False,
+) -> dict:
+    """Compose user, agent, and delegation policies for delegated execution."""
+    document = load_agent_policy_extension()
+    if not document:
+        return {
+            "allowed": False,
+            "reason": "agent_extension_missing",
+        }
+
+    permission_key = permission.upper()
+    user_subject = f"role_{user_role.lower()}"
+
+    user_rules = _matching_rules(document.get("user_policy", {}).get("rules", []), user_subject, resource, permission_key)
+    if not user_rules:
+        return {"allowed": False, "reason": "user_policy_missing"}
+    if any(str(rule.get("effect", "")).upper() == "DENY" for rule in user_rules):
+        return {"allowed": False, "reason": "user_policy_denied"}
+    if not any(str(rule.get("effect", "")).upper() == "ALLOW" for rule in user_rules):
+        return {"allowed": False, "reason": "user_policy_not_allowed"}
+
+    agent_rules = _matching_rules(document.get("agent_policy", {}).get("rules", []), agent_id, resource, permission_key)
+    if not agent_rules:
+        return {"allowed": False, "reason": "agent_policy_missing"}
+    if any(str(rule.get("effect", "")).upper() == "DENY" for rule in agent_rules):
+        return {"allowed": False, "reason": "agent_policy_denied"}
+    if not any(str(rule.get("effect", "")).upper() == "ALLOW" for rule in agent_rules):
+        return {"allowed": False, "reason": "agent_policy_not_allowed"}
+
+    delegation_rules = [
+        rule for rule in document.get("delegation_rules", [])
+        if rule.get("delegator") == user_subject
+        and rule.get("agent") == agent_id
+        and _resource_matches(rule.get("resource"), resource)
+        and str(rule.get("permission", "")).upper() == permission_key
+    ]
+    if not delegation_rules:
+        return {"allowed": False, "reason": "delegation_missing"}
+
+    for rule in delegation_rules:
+        constraints = rule.get("constraints", {})
+        if constraints.get("delegation_approved", True) and not delegation_approved:
+            continue
+        if autonomous_mode and not constraints.get("allow_autonomous_mode", True):
+            continue
+        if constraints.get("requires_human_confirmation", False) and autonomous_mode:
+            continue
+        return {
+            "allowed": True,
+            "reason": "allowed",
+            "matched_delegation_rule": rule.get("id"),
+        }
+
+    return {"allowed": False, "reason": "delegation_constraints_failed"}
+
+
+@app.get("/policies/", tags=["System"])
+def get_policies():
+    """Return active policies in a normalized shape for UI/API clients."""
+    data = load_policies()
+    if not data:
+        return {
+            "policy_id": None,
+            "policy_name": None,
+            "rules": [],
+            "message": "No policies.json file found"
+        }
+
+    rules = []
+    for rule in data.get("rules", []):
+        base = {
+            "rule_id": rule.get("id"),
+            "rule_name": rule.get("name"),
+            "effect": rule.get("effect"),
+            "subject_role": rule.get("subject"),
+            "permission": rule.get("permission")
+        }
+
+        if isinstance(rule.get("resource"), list):
+            base["resource"] = rule.get("resource")
+        else:
+            base["resource_name"] = rule.get("resource")
+
+        rules.append(base)
+
+    policies = data.get("policies", [])
+    first_policy = policies[0] if policies else {}
+    return {
+        "policy_id": first_policy.get("id"),
+        "policy_name": first_policy.get("name"),
+        "rules": rules
+    }
+
+#agent_extnsion:
+@app.get("/agent-policies/", tags=["System"])
+def get_agent_policies():
+    """Return the optional AI-agent-aware extension artifact."""
+    data = load_agent_policy_extension()
+    if not data:
+        return {
+            "extension_id": None,
+            "extension_name": None,
+            "agents": [],
+            "delegation_rules": [],
+            "message": "No agent_policy_extension.json file found"
+        }
+    return data
+
+
+@app.post("/agent-policies/evaluate/", tags=["System"])
+def evaluate_agent_policies(payload: AgentExecutionRequest):
+    """Evaluate delegated AI-agent execution against user, agent, and delegation policies."""
+    decision = evaluate_agent_authorization(
+        user_role=payload.user_role,
+        agent_id=payload.agent_id,
+        resource=payload.resource,
+        permission=payload.permission,
+        delegation_approved=payload.delegation_approved,
+        autonomous_mode=payload.autonomous_mode,
+    )
+    return {
+        "user_role": payload.user_role,
+        "agent_id": payload.agent_id,
+        "resource": payload.resource,
+        "permission": payload.permission,
+        **decision,
+    }
+
+
 {% for class in classes %}
 ############################################
 #
@@ -518,7 +756,13 @@ async def get_{{ class.name | lower}}({{ class.name | lower}}_id: int, database:
 
 {% if "POST" in http_methods %}
 @app.post("/{{ class.name | lower}}/", response_model=None, tags=["{{ class.name }}"])
-async def create_{{ class.name | lower}}({{ class.name | lower}}_data: {{ class.name }}Create, database: Session = Depends(get_db)) -> {{ class.name }}:
+async def create_{{ class.name | lower}}(
+    {{ class.name | lower}}_data: {{ class.name }}Create,
+    database: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> {{ class.name }}:
+
+    require_policy(current_user, "{{ class.name | lower }}_create_action", "CREATE")
 
     {% if ns.end_name_one %}
     {% for x in ns.end_name_one %}
@@ -880,7 +1124,13 @@ async def bulk_delete_{{ class.name | lower}}(ids: list[int], database: Session 
 {% if class.is_read_only == False %}
 {% if "PUT" in http_methods %}
 @app.put("/{{ class.name | lower }}/{% raw %}{{% endraw %}{{ class.name | lower }}_id{% raw %}}{% endraw %}/", response_model=None, tags=["{{ class.name }}"])
-async def update_{{ class.name | lower }}({{ class.name | lower }}_id: int, {{ class.name | lower }}_data: {{ class.name }}Create, database: Session = Depends(get_db)) -> {{ class.name }}:
+async def update_{{ class.name | lower }}(
+    {{ class.name | lower }}_id: int,
+    {{ class.name | lower }}_data: {{ class.name }}Create,
+    database: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> {{ class.name }}:
+    require_policy(current_user, "{{ class.name | lower }}_edit_action", "EDIT")
     db_{{ class.name | lower }} = database.query({{ class.name }}).filter({{ class.name }}.id == {{ class.name | lower }}_id).first()
     if db_{{ class.name | lower }} is None:
         raise HTTPException(status_code=404, detail="{{ class.name }} not found")
@@ -979,7 +1229,12 @@ async def update_{{ class.name | lower }}({{ class.name | lower }}_id: int, {{ c
 
 {% if "DELETE" in http_methods %}
 @app.delete("/{{ class.name | lower}}/{% raw %}{{% endraw %}{{ class.name | lower}}_id{% raw %}}{% endraw %}/", response_model=None, tags=["{{ class.name }}"])
-async def delete_{{ class.name | lower}}({{ class.name | lower}}_id: int, database: Session = Depends(get_db)):
+async def delete_{{ class.name | lower}}(
+    {{ class.name | lower}}_id: int,
+    database: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    require_policy(current_user, "{{ class.name | lower }}_delete_action", "DELETE")
     db_{{ class.name | lower}} = database.query({{ class.name }}).filter({{ class.name }}.id == {{ class.name | lower}}_id).first()
     if db_{{ class.name | lower}} is None:
         raise HTTPException(status_code=404, detail="{{ class.name }} not found")
