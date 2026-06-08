@@ -1,4 +1,5 @@
 import React, { CSSProperties, useEffect, useMemo, useState, useRef } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
 interface Props {
   id: string;
@@ -13,6 +14,7 @@ export const AgentComponent: React.FC<Props> = ({
   "agent-title": agentTitle = "BESSER Agent",
   styles,
 }) => {
+  const { userRole } = useAuth();
   const [messages, setMessages] = useState<Array<{ text: string; sender: "user" | "agent"; timestamp: Date }>>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isConnected, setIsConnected] = useState(false);
@@ -177,11 +179,11 @@ export const AgentComponent: React.FC<Props> = ({
 
   const sendMessage = () => {
     if (!inputMessage.trim() || !wsRef.current || !isConnected) {
-      console.log("Cannot send message:", { 
-        hasMessage: !!inputMessage.trim(), 
-        hasWs: !!wsRef.current, 
+      console.log("Cannot send message:", {
+        hasMessage: !!inputMessage.trim(),
+        hasWs: !!wsRef.current,
         isConnected,
-        readyState: wsRef.current?.readyState 
+        readyState: wsRef.current?.readyState
       });
       return;
     }
@@ -202,7 +204,7 @@ export const AgentComponent: React.FC<Props> = ({
       // BESSER framework expects this exact format
       const messagePayload = JSON.stringify({
         action: 'user_message',
-        message: inputMessage
+        message: `[role=${userRole.toUpperCase()}] ${inputMessage}`
       });
       wsRef.current.send(messagePayload);
       console.log("Message sent successfully:", messagePayload);
@@ -299,15 +301,15 @@ export const AgentComponent: React.FC<Props> = ({
       {/* Header */}
       <div style={headerStyle}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <img 
-            src="/img/agent_back.png" 
-            alt="Agent" 
-            style={{ 
-              width: "32px", 
-              height: "32px", 
+          <img
+            src="/img/agent_back.png"
+            alt="Agent"
+            style={{
+              width: "32px",
+              height: "32px",
               borderRadius: "50%",
               objectFit: "contain",
-            }} 
+            }}
           />
           <h3 style={{ margin: 0, fontSize: "18px" }}>{agentTitle}</h3>
         </div>
