@@ -17,6 +17,7 @@ interface TableColumn {
   required?: boolean;
   lookupField?: string;
   relationshipKey?: string;
+  mask?: boolean;
 }
 
 interface TableOptions {
@@ -27,7 +28,17 @@ interface TableOptions {
   columns?: Array<{ field: string; label?: string; type?: string; column_type?: string; path?: string } | string>;
   formColumns?: Array<{ field: string; label?: string; type?: string; column_type?: string; path?: string; lookup_field?: string; lookupField?: string } | string>;
   form_columns?: Array<{ field: string; label?: string; type?: string; column_type?: string; path?: string; lookup_field?: string; lookupField?: string } | string>;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canCreate?: boolean;
 }
+
+const maskValue = (value: any): string => {
+  if (value === null || value === undefined) return "";
+  const str = String(value);
+  if (str.length <= 2) return "*".repeat(str.length);
+  return str[0] + "*".repeat(str.length - 2) + str[str.length - 1];
+};
 
 interface Props {
   id: string;
@@ -144,6 +155,9 @@ export const TableComponent: React.FC<Props> = ({
     columns: options?.columns ?? [],
     formColumns: (options as any)?.formColumns ?? (options as any)?.form_columns ?? [],
     actionButtons: (options as any)?.actionButtons ?? (options as any)?.["action-buttons"] ?? false,
+    canEdit: (options as any)?.canEdit ?? true,
+    canDelete: (options as any)?.canDelete ?? true,
+    canCreate: (options as any)?.canCreate ?? true,
   };
 
   const normalizeOptionColumns = (rawColumns: any[]): TableColumn[] => {
@@ -151,7 +165,7 @@ export const TableComponent: React.FC<Props> = ({
       return [];
     }
     return rawColumns
-      .filter((col): col is { field: string; label?: string; type?: string; column_type?: string; path?: string; entity?: string; options?: string[]; required?: boolean; lookup_field?: string; lookupField?: string } | string => Boolean(col))
+      .filter((col): col is { field: string; label?: string; type?: string; column_type?: string; path?: string; entity?: string; options?: string[]; required?: boolean; lookup_field?: string; lookupField?: string; mask?: boolean } | string => Boolean(col))
       .map((col) => {
         if (typeof col === "string") {
           return { field: col, label: humanize(col), type: "string" };
@@ -174,6 +188,7 @@ export const TableComponent: React.FC<Props> = ({
           required: col.required ?? false,
           lookupField: col.column_type === "lookup" ? lookupField : undefined,
           relationshipKey: relationshipKey,
+          mask: (col as any).mask ?? false,
         };
       });
   };
@@ -580,7 +595,7 @@ export const TableComponent: React.FC<Props> = ({
       )}
 
       {/* Action Buttons above table */}
-      {resolvedOptions.actionButtons && (
+      {resolvedOptions.actionButtons && resolvedOptions.canCreate && (
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}>
           <button
             style={{
@@ -1203,6 +1218,10 @@ export const TableComponent: React.FC<Props> = ({
                       cellValue = row[column.field];
                     }
                     
+                    const displayValue = column.mask
+                      ? maskValue(formatCellValue(cellValue))
+                      : formatCellValue(cellValue);
+
                     return (
                       <td
                         key={`${id}-row-${rowIndex}-cell-${column.field}`}
@@ -1214,15 +1233,16 @@ export const TableComponent: React.FC<Props> = ({
                           overflow: "hidden",
                           maxWidth: "200px",
                         }}
-                        title={formatCellValue(cellValue)}
+                        title={displayValue}
                       >
-                        {formatCellValue(cellValue)}
+                        {displayValue}
                       </td>
                     );
                   })}
                   {resolvedOptions.actionButtons && (
                     <td style={{ textAlign: "center", padding: "10px 2px", width: "40px", minWidth: "40px", maxWidth: "40px", overflow: "hidden" }}>
                       <div style={{ display: "flex", flexDirection: "row", justifyContent: "center", alignItems: "center", gap: "2px", width: "100%" }}>
+                        {resolvedOptions.canEdit && (
                         <button
                           style={{
                             background: "none",
@@ -1242,6 +1262,8 @@ export const TableComponent: React.FC<Props> = ({
                         >
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e42" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
                         </button>
+                        )}
+                        {resolvedOptions.canDelete && (
                         <button
                           style={{
                             background: "none",
@@ -1269,6 +1291,7 @@ export const TableComponent: React.FC<Props> = ({
                         >
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m5 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                         </button>
+                        )}
                       </div>
                     </td>
                   )}
