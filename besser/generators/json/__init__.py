@@ -1,2 +1,4 @@
 from .json_schema_generator import *
 from .json_object_generator import JSONObjectGenerator as JSONObjectGenerator
+from .policy_json_generator import PolicyJSONGenerator as PolicyJSONGenerator
+from .gui_policy_json_generator import GUIPolicyJSONGenerator as GUIPolicyJSONGenerator
