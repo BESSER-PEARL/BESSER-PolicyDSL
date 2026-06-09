@@ -9,6 +9,16 @@ Fixtures defined here are automatically available to all tests under
 the ``tests/`` directory without explicit imports.
 """
 
+import sys
+from pathlib import Path
+
+
+# Ensure local sources win over any venv-installed `besser` package.
+# This makes `import besser...` resolve to `BESSER/besser/` even when pytest
+# is invoked from a subdirectory.
+_BESSER_REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(_BESSER_REPO_ROOT))
+
 import pytest
 from besser.BUML.metamodel.structural import (
     Class, DomainModel, Property, BinaryAssociation, Multiplicity,
