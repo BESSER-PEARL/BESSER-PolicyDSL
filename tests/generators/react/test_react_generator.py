@@ -5,6 +5,7 @@ from besser.BUML.metamodel.structural import (
     BinaryAssociation, Multiplicity
 )
 from besser.BUML.metamodel.gui import GUIModel, Module, Screen, Text
+from besser.BUML.metamodel.gui.dashboard import AgentComponent
 from besser.generators.react import ReactGenerator
 
 
@@ -116,3 +117,45 @@ def test_react_generator_creates_app_tsx(domain_model, gui_model, tmpdir):
         content = f.read()
 
     assert "Route" in content, "App.tsx should contain routing configuration"
+
+
+def test_react_generator_renders_agent_component(domain_model, tmpdir):
+    """Agent components should render as the React chat widget, not a fallback div."""
+    screen = Screen(
+        name="Home",
+        description="Main page",
+        view_elements={
+            AgentComponent(name="support_agent", agent_name="LibraryAgent", agent_title="Library Agent")
+        },
+        is_main_page=True,
+    )
+    gui_model = GUIModel(
+        name="AgentGUI",
+        package="com.test",
+        versionCode="1",
+        versionName="1.0",
+        modules={Module(name="MainModule", screens={screen})},
+        description="GUI with an agent component",
+    )
+
+    output_dir = tmpdir.mkdir("output")
+    ReactGenerator(
+        model=domain_model,
+        gui_model=gui_model,
+        output_dir=str(output_dir),
+    ).generate()
+
+    pages_dir = os.path.join(str(output_dir), "src", "pages")
+    page_files = [f for f in os.listdir(pages_dir) if f.endswith(".tsx")]
+    assert page_files, "ReactGenerator should emit at least one page file"
+
+    rendered_pages = []
+    for page_file in page_files:
+        page_tsx = os.path.join(pages_dir, page_file)
+        with open(page_tsx, "r", encoding="utf-8") as f:
+            rendered_pages.append(f.read())
+
+    joined_content = "\n".join(rendered_pages)
+    assert "<AgentComponent" in joined_content
+    assert 'agent-name="LibraryAgent"' in joined_content
+    assert 'agent-title="Library Agent"' in joined_content
