@@ -1,0 +1,69 @@
+import React, { useEffect, useMemo } from "react";
+import { TableBlock } from "../components/runtime/TableBlock";
+import { useAuth } from "../contexts/AuthContext";
+import { useGUIPolicy } from "../contexts/GUIPolicyContext";
+
+const Library: React.FC = () => {
+  const { userRole } = useAuth();
+
+  const { shouldHide, isEnabled, shouldMask, getFieldEffect, getButtonEffect } = useGUIPolicy();
+
+  const guiAllColumns_table_library_0 = useMemo(() => [{"label": "Name", "column_type": "field", "field": "name", "type": "str", "required": false}, {"label": "Address", "column_type": "field", "field": "address", "type": "str", "required": false}, {"label": "Books", "column_type": "lookup", "path": "has", "entity": "", "field": "title", "type": "str", "required": false}], []);
+  const guiAllFormColumns_table_library_0 = useMemo(() => [{"column_type": "field", "field": "address", "label": "address", "type": "str", "required": true, "defaultValue": null}, {"column_type": "field", "field": "name", "label": "name", "type": "str", "required": true, "defaultValue": null}, {"column_type": "lookup", "path": "has", "field": "has", "lookup_field": "title", "entity": "Book", "type": "list", "required": false}], []);
+  const guiFilteredColumns_table_library_0 = useMemo(() => {
+    return guiAllColumns_table_library_0.filter((col: any) => {
+      const fieldName = col.field || col.path;
+      if (fieldName === "name" && shouldHide("Library_name", userRole)) return false;
+      return true;
+    }).map((col: any) => {
+      if ((col.field || col.path) === "name" && shouldMask("Library_name", userRole)) {
+        return { ...col, mask: true };
+      }
+      return col;
+    });
+  }, [guiAllColumns_table_library_0, shouldHide, shouldMask, userRole]);
+  const guiFilteredFormColumns_table_library_0 = useMemo(() => {
+    return guiAllFormColumns_table_library_0.filter((col: any) => {
+      const fieldName = col.field || col.path;
+      if (fieldName === "name" && shouldHide("Library_name", userRole)) return false;
+      return true;
+    });
+  }, [guiAllFormColumns_table_library_0, shouldHide, userRole]);
+  const guiCanCreate_table_library_0 = useMemo(() => isEnabled("LibraryAddButton", userRole), [isEnabled, userRole]);
+  const guiCanEdit_table_library_0 = useMemo(() => isEnabled("LibraryEditButton", userRole), [isEnabled, userRole]);
+  const guiCanDelete_table_library_0 = useMemo(() => isEnabled("LibraryDeleteButton", userRole), [isEnabled, userRole]);
+  const guiTableOptions_table_library_0 = useMemo(() => ({
+    ...{"showHeader": true, "stripedRows": false, "showPagination": true, "rowsPerPage": 5, "actionButtons": true},
+    actionButtons: true,
+    canCreate: guiCanCreate_table_library_0,
+    canEdit: guiCanEdit_table_library_0,
+    canDelete: guiCanDelete_table_library_0,
+    columns: guiFilteredColumns_table_library_0,
+    formColumns: guiFilteredFormColumns_table_library_0,
+  }), [guiCanCreate_table_library_0, guiCanEdit_table_library_0, guiCanDelete_table_library_0, guiFilteredColumns_table_library_0, guiFilteredFormColumns_table_library_0]);
+
+  const screenHidden = useMemo(() => shouldHide("Library", userRole), [shouldHide, userRole]);
+  if (screenHidden) {
+    return (
+      <div style={{ padding: "40px", textAlign: "center" }}>
+        <h1 style={{ color: "#dc2626", fontSize: "32px" }}>Access Denied</h1>
+        <p style={{ color: "#666", fontSize: "16px", marginTop: "10px" }}>
+          You do not have permission to view this page with the role <strong>{userRole}</strong>.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div id="page-library-0">
+    <div id="iq5mj" style={{"width": "auto", "height": "100vh", "padding": "0", "margin": "0", "position": "static", "textAlign": "left", "zIndex": 0, "--chart-color-palette": "default"}}>
+      <main id="ivp6j" style={{"width": "auto", "height": "auto", "padding": "40px", "margin": "0", "position": "static", "textAlign": "left", "zIndex": 0, "backgroundColor": "#f5f5f5", "--chart-color-palette": "default"}}>
+        <h1 id="i1hoz" style={{"width": "auto", "height": "auto", "padding": "0", "margin": "0 0 4px 0", "fontSize": "32px", "position": "static", "textAlign": "left", "zIndex": 0, "color": "#333", "--chart-color-palette": "default"}}>{"Library"}</h1>
+        <p id="idvjp" style={{"width": "auto", "height": "auto", "padding": "0", "margin": "0 0 24px 0", "position": "static", "textAlign": "left", "zIndex": 0, "color": "#666", "--chart-color-palette": "default"}}>{"Manage Library data"}</p>
+        <TableBlock id="table-library-0" styles={{"width": "100%", "height": "auto", "padding": "0", "margin": "16px 0 0 0", "position": "static", "textAlign": "left", "zIndex": 0, "--chart-color-palette": "default"}} title="Library List" dataBinding={{"entity": "Library", "endpoint": "/library/"}} options={guiTableOptions_table_library_0} />
+      </main>
+    </div>    </div>
+  );
+};
+
+export default Library;

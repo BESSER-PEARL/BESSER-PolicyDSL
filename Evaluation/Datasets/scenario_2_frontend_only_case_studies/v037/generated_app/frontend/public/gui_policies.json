@@ -1,0 +1,132 @@
+{
+  "policy_id": "policy_gui_v037",
+  "policy_name": "LibraryGUIPolicy_v037",
+  "roles": [
+    {
+      "id": "role_librarian",
+      "name": "Librarian"
+    },
+    {
+      "id": "role_faculty",
+      "name": "Faculty"
+    },
+    {
+      "id": "role_student",
+      "name": "Student"
+    },
+    {
+      "id": "role_admin",
+      "name": "Admin"
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "v037_role_librarian_Book_screen",
+      "rule_name": "LibrarianViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_librarian_Author_screen",
+      "rule_name": "LibrarianViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_librarian_Library_screen",
+      "rule_name": "LibrarianViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_faculty_Book_screen",
+      "rule_name": "FacultyViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_faculty_Author_screen",
+      "rule_name": "FacultyViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_faculty_Library_screen",
+      "rule_name": "FacultyViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_student_Book_screen",
+      "rule_name": "StudentViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_student_Author_screen",
+      "rule_name": "StudentViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_student_Library_screen",
+      "rule_name": "StudentViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_admin_Book_screen",
+      "rule_name": "AdminViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_admin_Author_screen",
+      "rule_name": "AdminViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v037_role_admin_Library_screen",
+      "rule_name": "AdminViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    }
+  ]
+}

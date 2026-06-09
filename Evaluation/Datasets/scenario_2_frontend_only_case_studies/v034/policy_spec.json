@@ -1,0 +1,9 @@
+{
+  "variant_id": "v034",
+  "n_roles": 7,
+  "include_screen": true,
+  "include_buttons": false,
+  "include_fields": false,
+  "include_backend_attributes": false,
+  "deny_ratio": 0.17853381276157843
+}

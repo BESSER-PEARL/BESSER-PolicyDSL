@@ -1,0 +1,568 @@
+{
+  "policy_id": "policy_gui_v092",
+  "policy_name": "LibraryGUIPolicy_v092",
+  "roles": [
+    {
+      "id": "role_librarian",
+      "name": "Librarian"
+    },
+    {
+      "id": "role_faculty",
+      "name": "Faculty"
+    },
+    {
+      "id": "role_student",
+      "name": "Student"
+    },
+    {
+      "id": "role_admin",
+      "name": "Admin"
+    },
+    {
+      "id": "role_guest",
+      "name": "Guest"
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "v092_role_librarian_Book_screen",
+      "rule_name": "LibrarianViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_librarian_Author_screen",
+      "rule_name": "LibrarianViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_librarian_Library_screen",
+      "rule_name": "LibrarianViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_faculty_Book_screen",
+      "rule_name": "FacultyViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_faculty_Author_screen",
+      "rule_name": "FacultyViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_faculty_Library_screen",
+      "rule_name": "FacultyViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_student_Book_screen",
+      "rule_name": "StudentHideBookScreen",
+      "effect": "DENY",
+      "subject_role": "role_student",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_student_Author_screen",
+      "rule_name": "StudentHideAuthorScreen",
+      "effect": "DENY",
+      "subject_role": "role_student",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_student_Library_screen",
+      "rule_name": "StudentViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_admin_Book_screen",
+      "rule_name": "AdminViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_admin_Author_screen",
+      "rule_name": "AdminViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_admin_Library_screen",
+      "rule_name": "AdminHideLibraryScreen",
+      "effect": "DENY",
+      "subject_role": "role_admin",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_guest_Book_screen",
+      "rule_name": "GuestViewBookScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_guest",
+      "resource_name": "Book",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_guest_Author_screen",
+      "rule_name": "GuestViewAuthorScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_guest",
+      "resource_name": "Author",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_guest_Library_screen",
+      "rule_name": "GuestViewLibraryScreen",
+      "effect": "ALLOW",
+      "subject_role": "role_guest",
+      "resource_name": "Library",
+      "resource_type": "screen",
+      "permission": "VIEW"
+    },
+    {
+      "rule_id": "v092_role_librarian_book_add_btn",
+      "rule_name": "LibrarianAddBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "BookAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_book_edit_btn",
+      "rule_name": "LibrarianEditBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "BookEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_book_delete_btn",
+      "rule_name": "LibrarianDeleteBookButton",
+      "effect": "DENY",
+      "subject_role": "role_librarian",
+      "resource_name": "BookDeleteButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_author_add_btn",
+      "rule_name": "LibrarianAddAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "AuthorAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_author_edit_btn",
+      "rule_name": "LibrarianEditAuthorButton",
+      "effect": "DENY",
+      "subject_role": "role_librarian",
+      "resource_name": "AuthorEditButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_librarian_author_delete_btn",
+      "rule_name": "LibrarianDeleteAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "AuthorDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_library_add_btn",
+      "rule_name": "LibrarianAddLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "LibraryAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_library_edit_btn",
+      "rule_name": "LibrarianEditLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "LibraryEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_librarian_library_delete_btn",
+      "rule_name": "LibrarianDeleteLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_librarian",
+      "resource_name": "LibraryDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_book_add_btn",
+      "rule_name": "FacultyAddBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "BookAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_book_edit_btn",
+      "rule_name": "FacultyEditBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "BookEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_book_delete_btn",
+      "rule_name": "FacultyDeleteBookButton",
+      "effect": "DENY",
+      "subject_role": "role_faculty",
+      "resource_name": "BookDeleteButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_faculty_author_add_btn",
+      "rule_name": "FacultyAddAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "AuthorAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_author_edit_btn",
+      "rule_name": "FacultyEditAuthorButton",
+      "effect": "DENY",
+      "subject_role": "role_faculty",
+      "resource_name": "AuthorEditButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_faculty_author_delete_btn",
+      "rule_name": "FacultyDeleteAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "AuthorDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_library_add_btn",
+      "rule_name": "FacultyAddLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "LibraryAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_library_edit_btn",
+      "rule_name": "FacultyEditLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "LibraryEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_faculty_library_delete_btn",
+      "rule_name": "FacultyDeleteLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_faculty",
+      "resource_name": "LibraryDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_book_add_btn",
+      "rule_name": "StudentAddBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "BookAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_book_edit_btn",
+      "rule_name": "StudentEditBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "BookEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_book_delete_btn",
+      "rule_name": "StudentDeleteBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "BookDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_author_add_btn",
+      "rule_name": "StudentAddAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "AuthorAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_author_edit_btn",
+      "rule_name": "StudentEditAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "AuthorEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_author_delete_btn",
+      "rule_name": "StudentDeleteAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "AuthorDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_library_add_btn",
+      "rule_name": "StudentAddLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_student",
+      "resource_name": "LibraryAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_student_library_edit_btn",
+      "rule_name": "StudentEditLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_student",
+      "resource_name": "LibraryEditButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_student_library_delete_btn",
+      "rule_name": "StudentDeleteLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_student",
+      "resource_name": "LibraryDeleteButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_admin_book_add_btn",
+      "rule_name": "AdminAddBookButton",
+      "effect": "DENY",
+      "subject_role": "role_admin",
+      "resource_name": "BookAddButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_book_edit_btn",
+      "rule_name": "AdminEditBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "BookEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_book_delete_btn",
+      "rule_name": "AdminDeleteBookButton",
+      "effect": "DENY",
+      "subject_role": "role_admin",
+      "resource_name": "BookDeleteButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_author_add_btn",
+      "rule_name": "AdminAddAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "AuthorAddButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_author_edit_btn",
+      "rule_name": "AdminEditAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "AuthorEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_author_delete_btn",
+      "rule_name": "AdminDeleteAuthorButton",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "AuthorDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_library_add_btn",
+      "rule_name": "AdminAddLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_admin",
+      "resource_name": "LibraryAddButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_library_edit_btn",
+      "rule_name": "AdminEditLibraryButton",
+      "effect": "ALLOW",
+      "subject_role": "role_admin",
+      "resource_name": "LibraryEditButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_admin_library_delete_btn",
+      "rule_name": "AdminDeleteLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_admin",
+      "resource_name": "LibraryDeleteButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_guest_book_add_btn",
+      "rule_name": "GuestAddBookButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "BookAddButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_guest_book_edit_btn",
+      "rule_name": "GuestEditBookButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "BookEditButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_guest_book_delete_btn",
+      "rule_name": "GuestDeleteBookButton",
+      "effect": "ALLOW",
+      "subject_role": "role_guest",
+      "resource_name": "BookDeleteButton",
+      "resource_type": "button",
+      "permission": "ENABLE"
+    },
+    {
+      "rule_id": "v092_role_guest_author_add_btn",
+      "rule_name": "GuestAddAuthorButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "AuthorAddButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_guest_author_edit_btn",
+      "rule_name": "GuestEditAuthorButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "AuthorEditButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_guest_author_delete_btn",
+      "rule_name": "GuestDeleteAuthorButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "AuthorDeleteButton",
+      "resource_type": "button",
+      "permission": "HIDE"
+    },
+    {
+      "rule_id": "v092_role_guest_library_add_btn",
+      "rule_name": "GuestAddLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "LibraryAddButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_guest_library_edit_btn",
+      "rule_name": "GuestEditLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "LibraryEditButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    },
+    {
+      "rule_id": "v092_role_guest_library_delete_btn",
+      "rule_name": "GuestDeleteLibraryButton",
+      "effect": "DENY",
+      "subject_role": "role_guest",
+      "resource_name": "LibraryDeleteButton",
+      "resource_type": "button",
+      "permission": "DISABLE"
+    }
+  ]
+}
