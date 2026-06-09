@@ -1,0 +1,439 @@
+{
+  "roles": [
+    {
+      "id": "role_faculty",
+      "name": "Faculty"
+    },
+    {
+      "id": "role_librarian",
+      "name": "Librarian"
+    },
+    {
+      "id": "role_student",
+      "name": "Student"
+    }
+  ],
+  "permissions": [
+    {
+      "type": "VIEW"
+    },
+    {
+      "type": "CREATE"
+    },
+    {
+      "type": "EDIT"
+    },
+    {
+      "type": "DELETE"
+    }
+  ],
+  "resources": [
+    {
+      "id": "author_create_action",
+      "name": "AuthorCreate",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_delete_action",
+      "name": "AuthorDelete",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_edit_action",
+      "name": "AuthorEdit",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_list_view",
+      "name": "AuthorListPage",
+      "type": "VIEW",
+      "entity": "Author"
+    },
+    {
+      "id": "book_create_action",
+      "name": "BookCreate",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_delete_action",
+      "name": "BookDelete",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_edit_action",
+      "name": "BookEdit",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_list_view",
+      "name": "BookListPage",
+      "type": "VIEW",
+      "entity": "Book"
+    },
+    {
+      "id": "library_create_action",
+      "name": "LibraryCreate",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_delete_action",
+      "name": "LibraryDelete",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_edit_action",
+      "name": "LibraryEdit",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_list_view",
+      "name": "LibraryListPage",
+      "type": "VIEW",
+      "entity": "Library"
+    }
+  ],
+  "rules": [
+    {
+      "id": "v019_role_librarian_book_view",
+      "name": "LibrarianViewBook",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_librarian_book_create",
+      "name": "LibrarianCreateBook",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_librarian_book_edit",
+      "name": "LibrarianEditBook",
+      "effect": "DENY",
+      "subject": "role_librarian",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_librarian_book_delete",
+      "name": "LibrarianDeleteBook",
+      "effect": "DENY",
+      "subject": "role_librarian",
+      "resource": "book_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_librarian_author_view",
+      "name": "LibrarianViewAuthor",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_librarian_author_create",
+      "name": "LibrarianCreateAuthor",
+      "effect": "DENY",
+      "subject": "role_librarian",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_librarian_author_edit",
+      "name": "LibrarianEditAuthor",
+      "effect": "DENY",
+      "subject": "role_librarian",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_librarian_author_delete",
+      "name": "LibrarianDeleteAuthor",
+      "effect": "DENY",
+      "subject": "role_librarian",
+      "resource": "author_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_librarian_library_view",
+      "name": "LibrarianViewLibrary",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_librarian_library_create",
+      "name": "LibrarianCreateLibrary",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_librarian_library_edit",
+      "name": "LibrarianEditLibrary",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_librarian_library_delete",
+      "name": "LibrarianDeleteLibrary",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_faculty_book_view",
+      "name": "FacultyViewBook",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_faculty_book_create",
+      "name": "FacultyCreateBook",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_faculty_book_edit",
+      "name": "FacultyEditBook",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_faculty_book_delete",
+      "name": "FacultyDeleteBook",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_faculty_author_view",
+      "name": "FacultyViewAuthor",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_faculty_author_create",
+      "name": "FacultyCreateAuthor",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_faculty_author_edit",
+      "name": "FacultyEditAuthor",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_faculty_author_delete",
+      "name": "FacultyDeleteAuthor",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "author_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_faculty_library_view",
+      "name": "FacultyViewLibrary",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_faculty_library_create",
+      "name": "FacultyCreateLibrary",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_faculty_library_edit",
+      "name": "FacultyEditLibrary",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "library_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_faculty_library_delete",
+      "name": "FacultyDeleteLibrary",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "library_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_student_book_view",
+      "name": "StudentViewBook",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_student_book_create",
+      "name": "StudentCreateBook",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_student_book_edit",
+      "name": "StudentEditBook",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_student_book_delete",
+      "name": "StudentDeleteBook",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "book_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_student_author_view",
+      "name": "StudentViewAuthor",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_student_author_create",
+      "name": "StudentCreateAuthor",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_student_author_edit",
+      "name": "StudentEditAuthor",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_student_author_delete",
+      "name": "StudentDeleteAuthor",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "author_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "v019_role_student_library_view",
+      "name": "StudentViewLibrary",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "v019_role_student_library_create",
+      "name": "StudentCreateLibrary",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "library_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "v019_role_student_library_edit",
+      "name": "StudentEditLibrary",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "library_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "v019_role_student_library_delete",
+      "name": "StudentDeleteLibrary",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "library_delete_action",
+      "permission": "DELETE"
+    }
+  ],
+  "policies": [
+    {
+      "id": "policy_backend_v019",
+      "name": "LibraryBackendPolicy_v019",
+      "priority": 1,
+      "rules": [
+        "v019_role_librarian_book_view",
+        "v019_role_librarian_book_create",
+        "v019_role_librarian_book_edit",
+        "v019_role_librarian_book_delete",
+        "v019_role_librarian_author_view",
+        "v019_role_librarian_author_create",
+        "v019_role_librarian_author_edit",
+        "v019_role_librarian_author_delete",
+        "v019_role_librarian_library_view",
+        "v019_role_librarian_library_create",
+        "v019_role_librarian_library_edit",
+        "v019_role_librarian_library_delete",
+        "v019_role_faculty_book_view",
+        "v019_role_faculty_book_create",
+        "v019_role_faculty_book_edit",
+        "v019_role_faculty_book_delete",
+        "v019_role_faculty_author_view",
+        "v019_role_faculty_author_create",
+        "v019_role_faculty_author_edit",
+        "v019_role_faculty_author_delete",
+        "v019_role_faculty_library_view",
+        "v019_role_faculty_library_create",
+        "v019_role_faculty_library_edit",
+        "v019_role_faculty_library_delete",
+        "v019_role_student_book_view",
+        "v019_role_student_book_create",
+        "v019_role_student_book_edit",
+        "v019_role_student_book_delete",
+        "v019_role_student_author_view",
+        "v019_role_student_author_create",
+        "v019_role_student_author_edit",
+        "v019_role_student_author_delete",
+        "v019_role_student_library_view",
+        "v019_role_student_library_create",
+        "v019_role_student_library_edit",
+        "v019_role_student_library_delete"
+      ]
+    }
+  ]
+}
