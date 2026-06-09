@@ -82,7 +82,9 @@ def mock_baf_generator():
     The mock still creates a file inside the agent's output_dir so
     ``os.walk`` checks for non-empty agent directories pass.
     """
-    with patch("besser.generators.agents.baf_generator.BAFGenerator") as mock:
+    # Patch at the import site used by WebAppGenerator (it imports BAFGenerator
+    # into its own module namespace).
+    with patch("besser.generators.web_app.web_app_generator.BAFGenerator") as mock:
         def _fake_generate(self):
             os.makedirs(self.output_dir, exist_ok=True)
             with open(os.path.join(self.output_dir, "agent.py"), "w") as f:
