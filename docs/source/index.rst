@@ -64,7 +64,10 @@ Contents
    installation
    web_editor
    buml_language
+   policyml_pipeline
+   policyml_examples
    generators
+   ai_agent_aware_extension
    utilities
    examples
    troubleshooting
