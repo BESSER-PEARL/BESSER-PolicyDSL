@@ -1,0 +1,74 @@
+A natural language description as input to define GUI access-control policy for the Library application.
+
+Roles:
+- Librarian
+- Faculty
+- Student
+
+Screens:
+- Book
+- Author
+- Library
+
+Buttons:
+- bookEditButton
+- bookAddingButton
+- bookdeleteButton
+
+Fields:
+- Author.email
+- Author.name
+- Book.title
+- Book.pages
+- Book.release
+- Library.name
+- Library.address
+
+Generate rules with these requirements:
+
+Screen access:
+- Librarian can view the Book screen.
+- Faculty can view the Book screen.
+- Student cannot access the Book screen.
+- Librarian can view the Author screen.
+- Faculty can view the Author screen.
+- Student can view the Author screen.
+- Librarian can view the Library screen.
+- Faculty can view the Library screen.
+- Student cannot access the Library screen.
+
+Button behavior:
+- Librarian can use the bookEditButton.
+- Faculty cannot use the bookEditButton.
+- Student must not see the bookEditButton.
+- Librarian can use the bookAddingButton.
+- Faculty cannot use the bookAddingButton.
+- Student must not see the bookAddingButton.
+- Librarian can use the bookdeleteButton.
+- Faculty cannot use the bookdeleteButton.
+- Student must not see the bookdeleteButton.
+
+Field visibility:
+- Librarian can view Author.email.
+- Faculty must see Author.email masked.
+- Student must not see Author.email.
+- Librarian can view Author.name.
+- Faculty can view Author.name.
+- Student can view Author.name.
+- Librarian can view Book.title.
+- Faculty can view Book.title.
+- Student can view Book.title.
+- Librarian can view Book.pages.
+- Faculty can view Book.pages.
+- Student must not see Book.pages.
+- Librarian can view Book.release.
+- Faculty must see Book.release masked.
+- Student must not see Book.release.
+- Librarian can view Library.name.
+- Faculty can view Library.name.
+- Student can view Library.name.
+- Librarian can view Library.address.
+- Faculty must see Library.address masked.
+- Student must not see Library.address.
+
+Return a GUI policy model that uses only these roles, screens, buttons, and fields.

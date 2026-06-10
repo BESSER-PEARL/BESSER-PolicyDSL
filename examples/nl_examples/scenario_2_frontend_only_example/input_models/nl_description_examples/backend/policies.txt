@@ -1,0 +1,59 @@
+A natural language description as input to define a backend access-control policy for the Library application
+
+Roles:
+- Librarian
+- Faculty
+- Student
+
+Entities:
+- Book with fields: title, pages, release
+- Author
+- Library
+
+Generate rules with these requirements:
+
+Book rules:
+- Librarian can view books.
+- Librarian can create books.
+- Librarian can edit books.
+- Librarian can delete books.
+- Librarian can view the Book fields title, pages, and release.
+
+- Faculty can view books.
+- Faculty can create books.
+- Faculty can edit books.
+- Faculty cannot delete books.
+- Faculty can view the Book fields title and release.
+
+- Student can view books.
+- Student can create books.
+- Student cannot edit books.
+- Student cannot delete books.
+- Student can view the Book fields title and pages.
+
+Author rules:
+- Librarian can view authors.
+- Librarian can create authors.
+- Librarian can edit authors.
+- Librarian can delete authors.
+- Faculty can view authors.
+- Faculty can create authors.
+- Faculty can edit authors.
+- Faculty cannot delete authors.
+- Student can view authors.
+- Student can create authors.
+- Student cannot edit authors.
+- Student cannot delete authors.
+
+Library rules:
+- Librarian can view libraries.
+- Librarian can create libraries.
+- Librarian can edit libraries.
+- Librarian can delete libraries.
+- Faculty can view libraries.
+- Faculty can create libraries.
+- Faculty can edit libraries.
+- Faculty cannot delete libraries.
+- Student cannot view libraries.
+
+Return a backend policy model that uses only these roles, entities, and fields.
