@@ -1,0 +1,228 @@
+{
+  "roles": [
+    {
+      "id": "role_faculty",
+      "name": "Faculty"
+    },
+    {
+      "id": "role_student",
+      "name": "Student"
+    }
+  ],
+  "permissions": [
+    {
+      "type": "VIEW"
+    },
+    {
+      "type": "CREATE"
+    },
+    {
+      "type": "EDIT"
+    }
+  ],
+  "resources": [
+    {
+      "id": "author_create_action",
+      "name": "author_create_action",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_edit_action",
+      "name": "author_edit_action",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_email_field",
+      "name": "author_email_field",
+      "type": "DATA",
+      "entity": "Author"
+    },
+    {
+      "id": "author_list_view",
+      "name": "Author",
+      "type": "VIEW",
+      "entity": "Author"
+    },
+    {
+      "id": "book_create_action",
+      "name": "book_create_action",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_edit_action",
+      "name": "book_edit_action",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_list_view",
+      "name": "Book",
+      "type": "VIEW",
+      "entity": "Book"
+    },
+    {
+      "id": "borrow_action",
+      "name": "borrow_action",
+      "type": "ACTION",
+      "entity": "Borrow"
+    },
+    {
+      "id": "library_create_action",
+      "name": "library_create_action",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_edit_action",
+      "name": "library_edit_action",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_list_view",
+      "name": "Library",
+      "type": "VIEW",
+      "entity": "Library"
+    }
+  ],
+  "rules": [
+    {
+      "id": "faculty_view_library",
+      "name": "Faculty may view libraries",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "faculty_view_book",
+      "name": "Faculty may view books",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "faculty_view_author",
+      "name": "Faculty may view authors",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "faculty_create_library",
+      "name": "Faculty may create libraries",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "faculty_create_book",
+      "name": "Faculty may create books",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "faculty_create_author",
+      "name": "Faculty may create authors",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "faculty_edit_library",
+      "name": "Faculty may edit libraries",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "faculty_edit_book",
+      "name": "Faculty may edit books",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "faculty_edit_author",
+      "name": "Faculty may edit authors",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "student_view_library",
+      "name": "Students may view libraries",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "student_view_book",
+      "name": "Students may view books",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "student_view_author",
+      "name": "Students may view authors",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "faculty_borrow_allow",
+      "name": "Faculty may borrow",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "borrow_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "student_email_deny",
+      "name": "Students cannot view author email",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "author_email_field",
+      "permission": "VIEW"
+    }
+  ],
+  "policies": [
+    {
+      "id": "library_backend_policy",
+      "name": "LibraryBackendPolicy",
+      "priority": 1,
+      "rules": [
+        "faculty_view_library",
+        "faculty_view_book",
+        "faculty_view_author",
+        "faculty_create_library",
+        "faculty_create_book",
+        "faculty_create_author",
+        "faculty_edit_library",
+        "faculty_edit_book",
+        "faculty_edit_author",
+        "student_view_library",
+        "student_view_book",
+        "student_view_author",
+        "faculty_borrow_allow",
+        "student_email_deny"
+      ]
+    }
+  ]
+}

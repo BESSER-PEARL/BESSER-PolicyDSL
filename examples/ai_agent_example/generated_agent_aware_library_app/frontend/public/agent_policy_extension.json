@@ -1,0 +1,212 @@
+{
+  "extension_id": "library_agent_extension",
+  "extension_name": "LibraryAgentAwareAccessControl",
+  "agents": [
+    {
+      "id": "agent_library",
+      "name": "LibraryAgent",
+      "autonomous_mode": false
+    }
+  ],
+  "user_policy": {
+    "id": "library_backend_policy",
+    "name": "LibraryBackendPolicy",
+    "priority": 1,
+    "rules": [
+      {
+        "id": "faculty_view_library",
+        "name": "Faculty may view libraries",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "library_list_view",
+        "permission": "VIEW"
+      },
+      {
+        "id": "faculty_view_book",
+        "name": "Faculty may view books",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "book_list_view",
+        "permission": "VIEW"
+      },
+      {
+        "id": "faculty_view_author",
+        "name": "Faculty may view authors",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "author_list_view",
+        "permission": "VIEW"
+      },
+      {
+        "id": "faculty_create_library",
+        "name": "Faculty may create libraries",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "library_create_action",
+        "permission": "CREATE"
+      },
+      {
+        "id": "faculty_create_book",
+        "name": "Faculty may create books",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "book_create_action",
+        "permission": "CREATE"
+      },
+      {
+        "id": "faculty_create_author",
+        "name": "Faculty may create authors",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "author_create_action",
+        "permission": "CREATE"
+      },
+      {
+        "id": "faculty_edit_library",
+        "name": "Faculty may edit libraries",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "library_edit_action",
+        "permission": "EDIT"
+      },
+      {
+        "id": "faculty_edit_book",
+        "name": "Faculty may edit books",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "book_edit_action",
+        "permission": "EDIT"
+      },
+      {
+        "id": "faculty_edit_author",
+        "name": "Faculty may edit authors",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "author_edit_action",
+        "permission": "EDIT"
+      },
+      {
+        "id": "student_view_library",
+        "name": "Students may view libraries",
+        "effect": "ALLOW",
+        "subject": "role_student",
+        "subject_name": "Student",
+        "resource": "library_list_view",
+        "permission": "VIEW"
+      },
+      {
+        "id": "student_view_book",
+        "name": "Students may view books",
+        "effect": "ALLOW",
+        "subject": "role_student",
+        "subject_name": "Student",
+        "resource": "book_list_view",
+        "permission": "VIEW"
+      },
+      {
+        "id": "student_view_author",
+        "name": "Students may view authors",
+        "effect": "ALLOW",
+        "subject": "role_student",
+        "subject_name": "Student",
+        "resource": "author_list_view",
+        "permission": "VIEW"
+      },
+      {
+        "id": "faculty_borrow_allow",
+        "name": "Faculty may borrow",
+        "effect": "ALLOW",
+        "subject": "role_faculty",
+        "subject_name": "Faculty",
+        "resource": "borrow_action",
+        "permission": "CREATE"
+      },
+      {
+        "id": "student_email_deny",
+        "name": "Students cannot view author email",
+        "effect": "DENY",
+        "subject": "role_student",
+        "subject_name": "Student",
+        "resource": "author_email_field",
+        "permission": "VIEW"
+      }
+    ]
+  },
+  "agent_policy": {
+    "id": "library_agent_policy",
+    "name": "LibraryAgentPolicy",
+    "priority": 1,
+    "rules": [
+      {
+        "id": "agent_borrow_allow",
+        "name": "LibraryAgent may execute borrow",
+        "effect": "ALLOW",
+        "subject": "agent_library",
+        "subject_name": "LibraryAgent",
+        "resource": "borrow_action",
+        "permission": "CREATE"
+      },
+      {
+        "id": "agent_create_book_allow",
+        "name": "LibraryAgent may create books when delegated",
+        "effect": "ALLOW",
+        "subject": "agent_library",
+        "subject_name": "LibraryAgent",
+        "resource": "book_create_action",
+        "permission": "CREATE"
+      },
+      {
+        "id": "agent_metadata_deny",
+        "name": "LibraryAgent cannot edit metadata autonomously",
+        "effect": "DENY",
+        "subject": "agent_library",
+        "subject_name": "LibraryAgent",
+        "resource": "edit_book_metadata",
+        "permission": "EDIT"
+      }
+    ]
+  },
+  "delegation_rules": [
+    {
+      "id": "faculty_borrow_delegation",
+      "name": "Faculty delegates borrowing to LibraryAgent",
+      "delegator": "role_faculty",
+      "delegator_name": "Faculty",
+      "agent": "agent_library",
+      "agent_name": "LibraryAgent",
+      "resource": "borrow_action",
+      "permission": "CREATE",
+      "constraints": {
+        "delegation_approved": true,
+        "allow_autonomous_mode": true,
+        "requires_human_confirmation": false,
+        "note": "Borrowing is allowed when the faculty member explicitly approves delegation."
+      }
+    },
+    {
+      "id": "faculty_book_create_delegation",
+      "name": "Faculty delegates book creation to LibraryAgent",
+      "delegator": "role_faculty",
+      "delegator_name": "Faculty",
+      "agent": "agent_library",
+      "agent_name": "LibraryAgent",
+      "resource": "book_create_action",
+      "permission": "CREATE",
+      "constraints": {
+        "delegation_approved": true,
+        "allow_autonomous_mode": false,
+        "requires_human_confirmation": true,
+        "note": "Book creation is allowed when a faculty member directly instructs the agent."
+      }
+    }
+  ]
+}

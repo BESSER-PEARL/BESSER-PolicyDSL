@@ -1,0 +1,465 @@
+2026-06-03 12:49:00,913 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:49:02,131 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:49:02,133 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:49:02,168 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:49:02,169 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:49:02,171 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:49:04,294 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 12:49:04,664 - BESSER Agentic Framework - WARNING - torch dependencies in SimpleIntentClassifierTorch could not be imported. You can install them from the requirements/requirements-torch.txt file
+2026-06-03 12:49:04,665 - BESSER Agentic Framework - WARNING - scikit-learn dependencies in SimpleIntentClassifierTorch could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:50:58,313 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:50:59,430 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:50:59,431 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:50:59,441 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:50:59,442 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:50:59,444 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:51:07,848 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 12:51:08,207 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 12:51:08,229 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 12:51:08,230 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 12:51:08,771 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 12:51:08,772 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 12:51:09,864 - BESSER Agentic Framework - ERROR - An error occurred while trying to connect to the monitoring DB in agent 'LibraryAgent'. See the attached exception:
+2026-06-03 12:51:09,865 - BESSER Agentic Framework - ERROR - (psycopg2.OperationalError) could not translate host name "YOUR-DB-HOST" to address: Name or service not known
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-06-03 12:52:25,313 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:52:26,896 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:52:26,897 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:52:26,906 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:52:26,907 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:52:26,908 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:52:32,074 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 12:52:32,455 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 12:52:32,475 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 12:52:32,476 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 12:52:33,082 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 12:52:33,083 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 12:53:17,236 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:53:18,250 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:53:18,250 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:53:18,261 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:53:18,262 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:53:18,262 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:53:23,304 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 12:53:23,640 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 12:53:23,657 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 12:53:23,658 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 12:53:24,317 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 12:53:24,317 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 12:54:05,473 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:06,524 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:06,525 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:06,535 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:06,536 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:06,537 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:12,731 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 12:54:13,067 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 12:54:13,085 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 12:54:13,085 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 12:54:13,676 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 12:54:13,677 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 12:54:13,683 - BESSER Agentic Framework - INFO - Running Streamlit UI in another thread
+2026-06-03 12:54:13,684 - BESSER Agentic Framework - INFO - LibraryAgent's WebSocketPlatform starting at ws://localhost:8765
+2026-06-03 12:54:51,064 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:52,102 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:52,103 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:52,112 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:52,113 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:52,114 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 12:54:58,809 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 12:54:59,265 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 12:54:59,289 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 12:54:59,290 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 12:55:00,101 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 12:55:00,102 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 12:55:00,111 - BESSER Agentic Framework - INFO - LibraryAgent's WebSocketPlatform starting at ws://localhost:8765
+2026-06-03 12:55:00,184 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 12:55:00,187 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 4880f65d-49fa-42fc-88b1-30c6373adc1d
+2026-06-03 12:56:40,083 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:18,438 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:19,469 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:19,469 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:19,478 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:19,479 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:19,480 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:05:24,522 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 13:05:24,868 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 13:05:24,885 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 13:05:24,886 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 13:05:25,391 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 13:05:25,391 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 13:10:42,758 - BESSER Agentic Framework - INFO - Received event: receive_message_text (Hello)
+2026-06-03 13:10:42,760 - BESSER Agentic Framework - INFO - Detected intent: greeting
+2026-06-03 13:10:42,761 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - greeting): [Idle] --> [Greeting]
+2026-06-03 13:10:42,762 - BESSER Agentic Framework - INFO - [Greeting] Running body greeting_body
+2026-06-03 13:10:42,764 - BESSER Agentic Framework - INFO - auto: [Greeting] --> [Idle]
+2026-06-03 13:10:42,765 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:11:15,112 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:11:20,864 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:11:20,865 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 6e8b677c-c942-45e5-9777-36b6ea5082c1
+2026-06-03 13:11:25,415 - BESSER Agentic Framework - INFO - Received event: receive_message_text (Hello)
+2026-06-03 13:11:25,416 - BESSER Agentic Framework - INFO - Detected intent: greeting
+2026-06-03 13:11:25,417 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - greeting): [Idle] --> [Greeting]
+2026-06-03 13:11:25,418 - BESSER Agentic Framework - INFO - [Greeting] Running body greeting_body
+2026-06-03 13:11:25,419 - BESSER Agentic Framework - INFO - auto: [Greeting] --> [Idle]
+2026-06-03 13:11:25,420 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:11:57,903 - BESSER Agentic Framework - INFO - Received event: receive_message_text (Show mw the author email)
+2026-06-03 13:11:57,918 - BESSER Agentic Framework - INFO - Detected intent: author_email_request
+2026-06-03 13:11:57,919 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - author_email_request): [Idle] --> [RestrictedInfo]
+2026-06-03 13:11:57,920 - BESSER Agentic Framework - INFO - [RestrictedInfo] Running body restricted_body
+2026-06-03 13:11:57,921 - BESSER Agentic Framework - INFO - auto: [RestrictedInfo] --> [Idle]
+2026-06-03 13:11:57,922 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:12:54,579 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:13:00,430 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:13:00,432 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: e271ca3e-1aa2-4936-b17b-d5395f9ef76e
+2026-06-03 13:13:24,145 - BESSER Agentic Framework - INFO - Received event: receive_message_text (Create a book with name "low code book")
+2026-06-03 13:13:24,153 - BESSER Agentic Framework - INFO - Detected intent: borrow_request
+2026-06-03 13:13:24,154 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - borrow_request): [Idle] --> [BorrowInfo]
+2026-06-03 13:13:24,154 - BESSER Agentic Framework - INFO - [BorrowInfo] Running body borrow_body
+2026-06-03 13:13:24,156 - BESSER Agentic Framework - INFO - auto: [BorrowInfo] --> [Idle]
+2026-06-03 13:13:24,157 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:14:44,680 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:14:52,030 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:14:52,033 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 7b4c7cc3-15bc-4059-be45-46bd0a9538f6
+2026-06-03 13:14:56,950 - BESSER Agentic Framework - INFO - Detected intent: greeting
+2026-06-03 13:14:56,951 - BESSER Agentic Framework - INFO - Received event: receive_message_text (Hello)
+2026-06-03 13:14:56,952 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - greeting): [Idle] --> [Greeting]
+2026-06-03 13:14:56,953 - BESSER Agentic Framework - INFO - [Greeting] Running body greeting_body
+2026-06-03 13:14:56,955 - BESSER Agentic Framework - INFO - auto: [Greeting] --> [Idle]
+2026-06-03 13:14:56,956 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:15:10,399 - BESSER Agentic Framework - INFO - Detected intent: borrow_request
+2026-06-03 13:15:10,400 - BESSER Agentic Framework - INFO - Received event: receive_message_text (borrow this book for me)
+2026-06-03 13:15:10,400 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - borrow_request): [Idle] --> [BorrowInfo]
+2026-06-03 13:15:10,402 - BESSER Agentic Framework - INFO - [BorrowInfo] Running body borrow_body
+2026-06-03 13:15:10,403 - BESSER Agentic Framework - INFO - auto: [BorrowInfo] --> [Idle]
+2026-06-03 13:15:10,403 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:28:20,787 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:28:50,788 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:28:51,804 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:28:51,805 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:28:51,814 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:28:51,815 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:28:51,816 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:28:57,655 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 13:28:58,018 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 13:28:58,036 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 13:28:58,036 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 13:28:58,538 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 13:28:58,539 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 13:29:38,641 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:29:38,643 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 653f7043-b1ed-49e6-8aed-690806342d7f
+2026-06-03 13:29:52,461 - BESSER Agentic Framework - INFO - Received event: receive_message_text (Hello)
+2026-06-03 13:29:52,462 - BESSER Agentic Framework - INFO - Detected intent: greeting
+2026-06-03 13:29:52,463 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - greeting): [Idle] --> [Greeting]
+2026-06-03 13:29:52,464 - BESSER Agentic Framework - INFO - [Greeting] Running body greeting_body
+2026-06-03 13:29:52,466 - BESSER Agentic Framework - INFO - auto: [Greeting] --> [Idle]
+2026-06-03 13:29:52,467 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:30:07,577 - BESSER Agentic Framework - INFO - Received event: receive_message_text (borrow this book for me)
+2026-06-03 13:30:07,579 - BESSER Agentic Framework - INFO - Detected intent: borrow_request
+2026-06-03 13:30:07,581 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - borrow_request): [Idle] --> [BorrowInfo]
+2026-06-03 13:30:07,582 - BESSER Agentic Framework - INFO - [BorrowInfo] Running body borrow_body
+2026-06-03 13:30:07,584 - BESSER Agentic Framework - INFO - auto: [BorrowInfo] --> [Idle]
+2026-06-03 13:30:07,584 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:32:16,939 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:32:24,182 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:32:24,185 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 2792194c-98dd-4dac-99bc-ff976d0be2d5
+2026-06-03 13:32:38,790 - BESSER Agentic Framework - INFO - Received event: receive_message_text (shoe me the author email)
+2026-06-03 13:32:38,793 - BESSER Agentic Framework - INFO - Detected intent: author_email_request
+2026-06-03 13:32:38,794 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - author_email_request): [Idle] --> [RestrictedInfo]
+2026-06-03 13:32:38,794 - BESSER Agentic Framework - INFO - [RestrictedInfo] Running body restricted_body
+2026-06-03 13:32:38,795 - BESSER Agentic Framework - INFO - auto: [RestrictedInfo] --> [Idle]
+2026-06-03 13:32:38,795 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:38:54,582 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:38:54,890 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:38:54,894 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: a265aba4-b081-43ba-91d7-d5e1f88ce4f9
+2026-06-03 13:39:58,334 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:39:59,148 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:39:59,150 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 06ac9541-05b9-451a-ac3c-563fd4e2c907
+2026-06-03 13:41:04,317 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:05,332 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:05,332 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:05,341 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:05,342 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:05,342 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:10,401 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 13:41:35,929 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:41:36,461 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:41:36,463 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 39150a36-62a9-4087-b220-61f3934f649a
+2026-06-03 13:41:43,813 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:44,813 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:44,813 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:44,822 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:44,823 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:44,824 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:41:49,853 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 13:41:50,185 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 13:41:50,215 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 13:41:50,216 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 13:41:51,592 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 13:41:51,593 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 13:42:22,574 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:42:23,619 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:42:23,620 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:42:23,629 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:42:23,630 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:42:23,631 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:42:28,673 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 13:42:29,006 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 13:42:29,024 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 13:42:29,025 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 13:42:29,738 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 13:42:29,739 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 13:42:29,744 - BESSER Agentic Framework - INFO - LibraryAgent's WebSocketPlatform starting at ws://localhost:8765
+2026-06-03 13:42:34,840 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:42:34,843 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 74938e61-589f-41ed-b603-c1b91540d133
+2026-06-03 13:43:10,105 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:43:10,106 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 56824db2-68ef-431f-975f-4dcf953fa99f
+2026-06-03 13:43:10,107 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-03 13:43:10,107 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 13:43:10,108 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 13:43:10,109 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 13:43:10,196 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 13:43:10,196 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:43:10,197 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:43:30,242 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:43:30,698 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:43:30,700 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 86323ce3-2414-4197-8ac5-0de7ac6e58f1
+2026-06-03 13:43:43,329 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:43:44,341 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:43:44,342 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:43:44,352 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:43:44,353 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:43:44,354 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 13:43:49,806 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 13:43:50,160 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 13:43:50,187 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 13:43:50,187 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 13:43:51,288 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 13:43:51,288 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 13:43:51,298 - BESSER Agentic Framework - INFO - LibraryAgent's WebSocketPlatform starting at ws://localhost:8765
+2026-06-03 13:43:53,756 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:43:53,760 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: d3d30492-9fc7-4c67-a14d-2a10fc05b931
+2026-06-03 13:44:10,028 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:44:10,030 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: fc84f011-16bb-4068-a950-cf8b90e3ffe7
+2026-06-03 13:44:10,030 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-03 13:44:10,031 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 13:44:10,032 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 13:44:10,032 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 13:44:10,109 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 13:44:10,110 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:44:10,111 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:44:10,111 - BESSER Agentic Framework - ERROR - An error occurred while executing 'idle_body' of state 'Idle' in agent 'LibraryAgent'. See the attached exception:
+2026-06-03 13:44:10,638 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:44:10,639 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 56e235e7-f3e9-4ce7-97b4-396a69a281ae
+2026-06-03 13:44:10,639 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=STUDENT] Create a book with name "Denied Book", page "123", release: "2026")
+2026-06-03 13:44:10,643 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 13:44:10,643 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 13:44:10,644 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 13:44:10,662 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 13:44:10,663 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:44:10,663 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 13:51:12,976 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=STUDENT] Created book "Low-Code Book" with id 3 in library Central Library using author Ada Lovelace.)
+2026-06-03 13:51:12,981 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 13:51:12,983 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 13:51:12,984 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 13:51:12,985 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 13:51:12,987 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:51:30,423 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=STUDENT] Create book "Low-Code Book" with id 3 in library Central Library using author Ada Lovelace.)
+2026-06-03 13:51:30,425 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 13:51:30,426 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 13:51:30,427 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 13:51:30,428 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 13:51:30,429 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 13:59:02,006 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:00:15,870 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:00:59,336 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:00:59,338 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 852fc7db-7aa0-4c7b-8600-245dbebeb238
+2026-06-03 14:01:22,773 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:01:29,038 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:01:29,041 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: eaa77c28-5229-4a80-9771-41204dab04ca
+2026-06-03 14:01:50,058 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-03 14:01:50,061 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 14:01:50,062 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 14:01:50,063 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 14:01:50,193 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 14:01:50,193 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:07:07,947 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:07:07,952 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:07:07,954 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 9ad8ffed-1d0e-4b11-a487-6ee3f249a95d
+2026-06-03 14:07:07,955 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-03 14:07:07,955 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:07:08,247 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:07:08,249 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: b9bd224d-0944-4de5-8d33-6d576c5eab38
+2026-06-03 14:10:02,210 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-03 14:10:02,212 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 14:10:02,214 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 14:10:02,214 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 14:10:02,349 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 14:10:02,350 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:10:04,550 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:10:10,036 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:10:10,038 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 9f7ece5f-898f-40e4-ad08-f3524a92593f
+2026-06-03 14:10:14,466 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:12:24,371 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:12:25,360 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:12:25,361 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:12:25,373 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:12:25,374 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:12:25,375 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-03 14:12:30,673 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-03 14:12:31,035 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-03 14:12:31,054 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-03 14:12:31,055 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-03 14:12:31,808 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-03 14:12:31,809 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-03 14:13:01,779 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:13:01,781 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 7f127566-8718-40b5-92f2-0f6f676b3dad
+2026-06-03 14:13:01,782 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-03 14:13:01,783 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:13:02,037 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:13:02,042 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 1183e783-cce3-4403-a7bd-05c0066d0c20
+2026-06-03 14:13:06,555 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] hello)
+2026-06-03 14:13:06,557 - BESSER Agentic Framework - INFO - Detected intent: greeting
+2026-06-03 14:13:06,559 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - greeting): [Idle] --> [Greeting]
+2026-06-03 14:13:06,560 - BESSER Agentic Framework - INFO - [Greeting] Running body greeting_body
+2026-06-03 14:13:06,561 - BESSER Agentic Framework - INFO - auto: [Greeting] --> [Idle]
+2026-06-03 14:13:06,562 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:13:31,787 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 14:13:31,787 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-03 14:13:31,788 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 14:13:31,790 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 14:13:31,905 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 14:13:31,905 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:13:49,815 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:14:01,183 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:14:01,185 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 6e9bb44e-14cb-4b5f-b910-ffedc290aa60
+2026-06-03 14:14:01,185 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-03 14:14:01,185 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:14:01,475 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:14:01,478 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 42ff3f27-da27-438e-add2-fc1f568f3b7c
+2026-06-03 14:14:06,010 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 14:14:06,010 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-03 14:14:06,011 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 14:14:06,011 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 14:14:06,154 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 14:14:06,154 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:14:16,901 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:14:25,020 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:14:25,024 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: fe9005cb-2b7d-4c6a-a856-172b3623ca52
+2026-06-03 14:14:25,032 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-03 14:14:25,033 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:14:25,387 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:14:25,391 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 16afcfe2-ae37-470b-a43b-87d6474bee32
+2026-06-03 14:14:26,845 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:26:06,381 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:26:06,386 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: efe4bd3e-bc43-48f3-82fe-133ef4bd7571
+2026-06-03 14:26:06,392 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-03 14:26:06,392 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:26:06,604 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:26:06,607 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 346eb20c-1dc2-4117-ad27-0781648d25f9
+2026-06-03 14:26:38,731 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "567", release: "2024")
+2026-06-03 14:26:38,735 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-03 14:26:38,736 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-03 14:26:38,737 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-03 14:26:38,810 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-03 14:26:38,811 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:26:46,351 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:27:02,987 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:27:02,989 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 647f50a6-985a-45ac-a374-00c887a98f6b
+2026-06-03 14:27:02,993 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-03 14:27:02,994 - BESSER Agentic Framework - INFO - Session finished
+2026-06-03 14:27:03,408 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-03 14:27:03,412 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: f3402fa6-70e0-4b98-93f6-89505d5eef1e
+2026-06-04 10:14:09,025 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-04 10:14:10,708 - BESSER Agentic Framework - WARNING - cv2 dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-04 10:14:10,709 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-04 10:14:10,739 - BESSER Agentic Framework - WARNING - cv2 dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-04 10:14:10,741 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-04 10:14:10,742 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-04 10:14:19,465 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-04 10:14:19,825 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-04 10:14:19,852 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-04 10:14:19,852 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-04 10:14:20,643 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-04 10:14:20,643 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-04 10:14:20,648 - BESSER Agentic Framework - INFO - LibraryAgent's WebSocketPlatform starting at ws://localhost:8765
+2026-06-04 10:14:39,655 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-04 10:14:39,661 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 623754d1-7f2c-4576-8e7c-532f242aec42
+2026-06-04 10:14:39,661 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-04 10:14:39,662 - BESSER Agentic Framework - INFO - Session finished
+2026-06-04 10:14:39,999 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-04 10:14:40,003 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: f6b8516a-afa0-40a8-8741-bf18dc84f63f
+2026-06-04 10:14:56,066 - BESSER Agentic Framework - INFO - Session finished
+2026-06-04 10:14:57,551 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-04 10:14:57,556 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: 26206438-7e52-41b3-b7bd-53dc1869e4a2
+2026-06-04 10:14:57,557 - BESSER Agentic Framework - INFO - Client connection closed unexpectedly
+2026-06-04 10:14:57,557 - BESSER Agentic Framework - INFO - Session finished
+2026-06-04 10:14:57,949 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-04 10:14:57,953 - BESSER Agentic Framework - DEBUG - Starting Event Loop for session: abb99f04-e4d0-4ab7-91e9-1b52f10f2f2f
+2026-06-04 10:15:59,386 - BESSER Agentic Framework - INFO - Detected intent: create_book_request
+2026-06-04 10:15:59,386 - BESSER Agentic Framework - INFO - Received event: receive_message_text ([role=FACULTY] Create a book with name "Low-Code Book", page "345", release: "2026")
+2026-06-04 10:15:59,387 - BESSER Agentic Framework - INFO - receive_message_text (Intent Matching - create_book_request): [Idle] --> [CreateBook]
+2026-06-04 10:15:59,388 - BESSER Agentic Framework - INFO - [CreateBook] Running body create_book_body
+2026-06-04 10:15:59,541 - BESSER Agentic Framework - INFO - auto: [CreateBook] --> [Idle]
+2026-06-04 10:15:59,541 - BESSER Agentic Framework - INFO - [Idle] Running body idle_body
+2026-06-04 10:27:20,118 - BESSER Agentic Framework - INFO - Session finished
+2026-06-09 14:27:20,546 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:22,331 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:22,374 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:22,375 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:22,767 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFace could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:27:22,812 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFaceAPI could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:27:23,213 - BESSER Agentic Framework - WARNING - replicate dependencies in LLMReplicate could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:27:23,214 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-09 14:27:23,215 - BESSER Agentic Framework - WARNING - transformers dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-llms.txt file
+2026-06-09 14:27:26,423 - BESSER Agentic Framework - WARNING - scikit-learn dependencies in SimpleIntentClassifierTorch could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:26,424 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-09 14:27:35,958 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:37,143 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:37,151 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:37,152 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:37,443 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFace could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:27:37,483 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFaceAPI could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:27:37,788 - BESSER Agentic Framework - WARNING - replicate dependencies in LLMReplicate could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:27:37,793 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-09 14:27:37,794 - BESSER Agentic Framework - WARNING - transformers dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-llms.txt file
+2026-06-09 14:27:41,071 - BESSER Agentic Framework - WARNING - scikit-learn dependencies in SimpleIntentClassifierTorch could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:27:41,072 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-09 14:30:40,978 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:30:42,174 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:30:42,183 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:30:42,184 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:30:42,483 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFace could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:30:42,525 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFaceAPI could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:30:42,772 - BESSER Agentic Framework - WARNING - replicate dependencies in LLMReplicate could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:30:42,773 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-09 14:30:42,774 - BESSER Agentic Framework - WARNING - transformers dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-llms.txt file
+2026-06-09 14:30:44,950 - BESSER Agentic Framework - WARNING - scikit-learn dependencies in SimpleIntentClassifierTorch could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:30:44,951 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-09 14:35:02,617 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:35:03,635 - BESSER Agentic Framework - WARNING - plotly dependencies in websocket_callbacks.py could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:35:03,643 - BESSER Agentic Framework - WARNING - plotly dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:35:03,644 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:35:04,000 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFace could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:35:04,041 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFaceAPI could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:35:04,245 - BESSER Agentic Framework - WARNING - replicate dependencies in LLMReplicate could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:35:04,247 - BESSER Agentic Framework - WARNING - soundfile dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-extra.txt file
+2026-06-09 14:35:04,249 - BESSER Agentic Framework - WARNING - transformers dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-llms.txt file
+2026-06-09 14:35:08,608 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-09 14:35:08,686 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-09 14:35:08,686 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-09 14:35:11,138 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-09 14:35:11,139 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-09 14:39:20,863 - BESSER Agentic Framework - WARNING - langchain dependencies in RAG could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:39:23,226 - BESSER Agentic Framework - WARNING - librosa dependencies in WebSocketPlatform could not be imported. You can install them from the requirements/requirements-extras.txt file
+2026-06-09 14:39:23,883 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFace could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:39:23,965 - BESSER Agentic Framework - WARNING - transformers dependencies in LLMHuggingFaceAPI could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:39:24,316 - BESSER Agentic Framework - WARNING - replicate dependencies in LLMReplicate could not be imported. You can install them from the requirements/requirements-llm.txt file
+2026-06-09 14:39:24,328 - BESSER Agentic Framework - WARNING - transformers dependencies in OpenAIText2Speech could not be imported. You can install them from the requirements/requirements-llms.txt file
+2026-06-09 14:39:29,037 - BESSER Agentic Framework - INFO - Stemmer added: english
+2026-06-09 14:39:29,084 - BESSER Agentic Framework - INFO - LibraryAgent training started
+2026-06-09 14:39:29,084 - BESSER Agentic Framework - INFO - NER successfully trained.
+2026-06-09 14:39:31,387 - BESSER Agentic Framework - INFO - Intent classifier in Idle successfully trained.
+2026-06-09 14:39:31,388 - BESSER Agentic Framework - INFO - LibraryAgent training finished
+2026-06-09 14:39:31,393 - BESSER Agentic Framework - INFO - LibraryAgent's WebSocketPlatform starting at ws://localhost:8765

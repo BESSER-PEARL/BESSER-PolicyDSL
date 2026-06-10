@@ -1,0 +1,18 @@
+Backend:
+  cd backend
+  ..\..\venv\Scripts\python -m uvicorn main_api:app --host 127.0.0.1 --port 8000
+
+Frontend:
+  cd frontend
+  npm install
+  npm run dev
+
+UI roles:
+  - Student: read-only navigation; no create or edit buttons
+  - Faculty: create and edit actions are visible
+
+Seed data:
+  powershell -ExecutionPolicy Bypass -File .\seed_sample_data.ps1
+
+Delegated authorization check:
+  powershell -ExecutionPolicy Bypass -File ..\BESSER\examples\check_agent_aware_results.ps1
