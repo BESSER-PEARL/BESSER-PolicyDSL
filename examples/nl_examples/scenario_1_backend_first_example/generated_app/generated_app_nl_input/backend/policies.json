@@ -1,0 +1,449 @@
+{
+  "roles": [
+    {
+      "id": "role_faculty",
+      "name": "Faculty"
+    },
+    {
+      "id": "role_librarian",
+      "name": "Librarian"
+    },
+    {
+      "id": "role_student",
+      "name": "Student"
+    }
+  ],
+  "permissions": [
+    {
+      "type": "VIEW"
+    },
+    {
+      "type": "CREATE"
+    },
+    {
+      "type": "EDIT"
+    },
+    {
+      "type": "DELETE"
+    }
+  ],
+  "resources": [
+    {
+      "id": "author_create_action",
+      "name": "Author",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_delete_action",
+      "name": "Author",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_edit_action",
+      "name": "Author",
+      "type": "ACTION",
+      "entity": "Author"
+    },
+    {
+      "id": "author_list_view",
+      "name": "Author",
+      "type": "VIEW",
+      "entity": "Author"
+    },
+    {
+      "id": "book_create_action",
+      "name": "Book",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_delete_action",
+      "name": "Book",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_edit_action",
+      "name": "Book",
+      "type": "ACTION",
+      "entity": "Book"
+    },
+    {
+      "id": "book_list_view",
+      "name": "Book",
+      "type": "VIEW",
+      "entity": "Book"
+    },
+    {
+      "id": "library_create_action",
+      "name": "Library",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_delete_action",
+      "name": "Library",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_edit_action",
+      "name": "Library",
+      "type": "ACTION",
+      "entity": "Library"
+    },
+    {
+      "id": "library_list_view",
+      "name": "Library",
+      "type": "VIEW",
+      "entity": "Library"
+    }
+  ],
+  "rules": [
+    {
+      "id": "backend_rule_1",
+      "name": "BackendRule1",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_2",
+      "name": "BackendRule2",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_3",
+      "name": "BackendRule3",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_4",
+      "name": "BackendRule4",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "book_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_5",
+      "name": "BackendRule5",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": [
+        "title",
+        "pages",
+        "release"
+      ],
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_6",
+      "name": "BackendRule6",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_7",
+      "name": "BackendRule7",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_8",
+      "name": "BackendRule8",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_9",
+      "name": "BackendRule9",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "book_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_10",
+      "name": "BackendRule10",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": [
+        "title",
+        "release"
+      ],
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_11",
+      "name": "BackendRule11",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "book_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_12",
+      "name": "BackendRule12",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "book_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_13",
+      "name": "BackendRule13",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "book_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_14",
+      "name": "BackendRule14",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "book_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_15",
+      "name": "BackendRule15",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": [
+        "title",
+        "pages"
+      ],
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_16",
+      "name": "BackendRule16",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_17",
+      "name": "BackendRule17",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_18",
+      "name": "BackendRule18",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_19",
+      "name": "BackendRule19",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "author_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_20",
+      "name": "BackendRule20",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_21",
+      "name": "BackendRule21",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_22",
+      "name": "BackendRule22",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_23",
+      "name": "BackendRule23",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "author_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_24",
+      "name": "BackendRule24",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "author_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_25",
+      "name": "BackendRule25",
+      "effect": "ALLOW",
+      "subject": "role_student",
+      "resource": "author_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_26",
+      "name": "BackendRule26",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "author_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_27",
+      "name": "BackendRule27",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "author_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_28",
+      "name": "BackendRule28",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_29",
+      "name": "BackendRule29",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_30",
+      "name": "BackendRule30",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_31",
+      "name": "BackendRule31",
+      "effect": "ALLOW",
+      "subject": "role_librarian",
+      "resource": "library_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_32",
+      "name": "BackendRule32",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    },
+    {
+      "id": "backend_rule_33",
+      "name": "BackendRule33",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_create_action",
+      "permission": "CREATE"
+    },
+    {
+      "id": "backend_rule_34",
+      "name": "BackendRule34",
+      "effect": "ALLOW",
+      "subject": "role_faculty",
+      "resource": "library_edit_action",
+      "permission": "EDIT"
+    },
+    {
+      "id": "backend_rule_35",
+      "name": "BackendRule35",
+      "effect": "DENY",
+      "subject": "role_faculty",
+      "resource": "library_delete_action",
+      "permission": "DELETE"
+    },
+    {
+      "id": "backend_rule_36",
+      "name": "BackendRule36",
+      "effect": "DENY",
+      "subject": "role_student",
+      "resource": "library_list_view",
+      "permission": "VIEW"
+    }
+  ],
+  "policies": [
+    {
+      "id": "policy_backendpolicyfromnl",
+      "name": "BackendPolicyFromNL",
+      "priority": 1,
+      "rules": [
+        "backend_rule_1",
+        "backend_rule_2",
+        "backend_rule_3",
+        "backend_rule_4",
+        "backend_rule_5",
+        "backend_rule_6",
+        "backend_rule_7",
+        "backend_rule_8",
+        "backend_rule_9",
+        "backend_rule_10",
+        "backend_rule_11",
+        "backend_rule_12",
+        "backend_rule_13",
+        "backend_rule_14",
+        "backend_rule_15",
+        "backend_rule_16",
+        "backend_rule_17",
+        "backend_rule_18",
+        "backend_rule_19",
+        "backend_rule_20",
+        "backend_rule_21",
+        "backend_rule_22",
+        "backend_rule_23",
+        "backend_rule_24",
+        "backend_rule_25",
+        "backend_rule_26",
+        "backend_rule_27",
+        "backend_rule_28",
+        "backend_rule_29",
+        "backend_rule_30",
+        "backend_rule_31",
+        "backend_rule_32",
+        "backend_rule_33",
+        "backend_rule_34",
+        "backend_rule_35",
+        "backend_rule_36"
+      ]
+    }
+  ]
+}
