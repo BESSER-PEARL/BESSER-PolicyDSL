@@ -1,4 +1,5 @@
 import html
+import sys
 import os
 import webbrowser
 import cgi
@@ -155,12 +156,25 @@ class WebAppGenerator(GeneratorInterface):
             raise FileNotFoundError(f"Model file not found: {resolved_path}")
 
         module_name = f"wizard_model_{resolved_path.stem}_{abs(hash(str(resolved_path)))}"
-        spec = importlib.util.spec_from_file_location(module_name, resolved_path)
-        if spec is None or spec.loader is None:
-            raise ImportError(f"Unable to load Python module from: {resolved_path}")
+        module_dir = str(resolved_path.parent)
+        added_to_sys_path = False
+        if module_dir not in sys.path:
+            sys.path.insert(0, module_dir)
+            added_to_sys_path = True
 
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        try:
+            spec = importlib.util.spec_from_file_location(module_name, resolved_path)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Unable to load Python module from: {resolved_path}")
+
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        finally:
+            if added_to_sys_path:
+                try:
+                    sys.path.remove(module_dir)
+                except ValueError:
+                    pass
 
         if not hasattr(module, variable_name):
             raise AttributeError(
