@@ -4,7 +4,7 @@ This directory contains the results of the evaluation.
 
 ## Contents
 
-- CSV file with collected metrics, performance measurements, and policy enforcement statistics
+- CSV files with collected metrics, performance measurements, and policy enforcement statistics
 
 ## Description
 
