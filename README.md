@@ -10,7 +10,6 @@ The policy-aware stack in this repository includes:
 - an optional AI-agent-aware extension that models delegation between users and AI agents
 
 
-**Check out the official [documentation](https://besser.readthedocs.io/en/latest/)**
 
 ## PolicyML at a Glance
 
@@ -36,22 +35,8 @@ The generated policy-aware web application pipeline follows these stages:
 5. Optionally compose the NL and AI-agent-aware extensions on top of the same policy core.
 
 ## Installation
+Follow these steps to set up PolicyML locally.
 
-BESSER requires **Python 3.10 or higher**. We recommend using a virtual environment (e.g., [venv](https://docs.python.org/3/tutorial/venv.html) or [conda](https://docs.conda.io/en/latest/)) to manage dependencies.
-
-The latest stable version of BESSER is available on PyPI and can be installed using:
-
-```bash
-pip install besser
-```
-
-BESSER can be used with common Python IDEs such as [VS Code](https://code.visualstudio.com/), [PyCharm](https://www.jetbrains.com/pycharm/), or [Sublime Text](https://www.sublimetext.com/).
-
----
-
-## Running BESSER Locally (PolicyML Setup)
-
-If you want to **develop PolicyML, extend generators, or run policy-aware examples**, you should work with the full source code.
 
 ### Step 1: Clone the Repository
 
@@ -106,21 +91,17 @@ This example demonstrates:
 
 ## Examples
 
-There are two collections of PolicyML examples in this repository:
+You can also run the provided scripts for the two enforcement scenarios:
 
-- **`examples/`** — the in-package agent-aware library example
-  (`examples/agent_aware_library_example.py`, with a companion
-  `agent_aware_library_example.md` and PowerShell helper scripts).
-- **`../extended_examples/`** — broader, self-contained walkthroughs of the
-  policy-aware web-app pipeline (see its
-  [`README`](../extended_examples/README.md)):
-  - `two_scenarios_examples/` — policies written **directly in Python**
-    (backend-first via `policy_model=`, and frontend-only via `gui_policy_model=`).
-  - `nl_examples/` — policies expressed in **natural language** and turned into a
-    policy model by an LLM-assisted pipeline (wizard UI or `--from-files`).
-  - `ai_agent_example/` — the **AI-agent-aware** delegation extension.
+```bash
+python scripts/run_scenario1.py   # Back-end enforcement
+python scripts/run_scenario2.py   # Front-end enforcement
+```
 
-You can also explore the [BESSER-examples](https://github.com/BESSER-PEARL/BESSER-examples) repository for the wider platform ecosystem.
+
+
+
+These scripts provide minimal, reproducible examples of generating policy-aware applications using PolicyML.
 
 ## Documentation
 
@@ -132,17 +113,6 @@ The Read the Docs site includes documentation for the broader BESSER platform an
 - [AI-agent-aware access control extension](https://besser.readthedocs.io/en/latest/ai_agent_aware_extension.html)
 
 
-## How to cite BESSER-PolicyML
-
-This repository has the CITATION.cff file, which activates the "Cite this repository" button in the About section (right side of the repository). The citation is in APA and BibTex format.
-
-## Code of Conduct
-
-At BESSER, our commitment is centered on establishing and maintaining development environments that are welcoming, inclusive, safe and free from all forms of harassment. All participants are expected to voluntarily respect and support our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-## Governance
-
-The development of this project follows the governance rules described in the [GOVERNANCE.md](GOVERNANCE.md) document.
 
 ## Contact
 You can reach us at: [info@besser-pearl.org](mailto:info@besser-pearl.org)
