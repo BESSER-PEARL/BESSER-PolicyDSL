@@ -1,25 +1,26 @@
-# PolicyML: A Model-Driven Framework for Consistent Multi-Layer Fine-Grained Access Control
+# PolicyDSL: A Model-Driven Framework for Consistent Multi-Layer Fine-Grained Access Control
 
-This repository currently contains the implementation of the **PolicyML** work inside the broader BESSER codebase. PolicyML is the policy-aware extension of B-UML used to model subjects, protected resources, permissions, constraints, and policy rules, then drive policy-aware code generation for generated applications.
+This repository currently contains the implementation of the **PolicyDSL** work inside the broader BESSER codebase. PolicyDSL is the policy-aware extension of B-UML used to model subjects, protected resources, permissions, constraints, and policy rules, then drive policy-aware code generation for generated applications.
 
 The policy-aware stack in this repository includes:
 
-- the PolicyML metamodel under `besser/BUML/metamodel/policy_aware`
+- the PolicyDSL
+ metamodel under `besser/BUML/metamodel/policy_aware`
 - validation and generation support for policy-aware web applications
 - an optional natural-language extension that drafts policy models through an LLM-assisted intermediate representation
 - an optional AI-agent-aware extension that models delegation between users and AI agents
 
 
 
-## PolicyML at a Glance
+## PolicyDSL at a Glance
 
-PolicyML adds a policy-aware layer to BESSER applications.
+PolicyDSL adds a policy-aware layer to BESSER applications.
 
 - **Subjects** represent the actors that request access, such as roles, users, and AI agents.
 - **Resources** represent protected GUI views, components, actions, or backend data operations.
 - **Permissions** define what can be done. Backend permissions include `VIEW`, `EDIT`, `CREATE`, `DELETE`; GUI permissions add `ENABLE`, `DISABLE`, `HIDE`, and `MASK`.
 - **Policy rules** connect subjects, resources, effects (`ALLOW` / `DENY`), permissions, and optional constraints.
-- **Extensions** support natural-language policy drafting and delegated AI-agent execution without changing the PolicyML core.
+- **Extensions** support natural-language policy drafting and delegated AI-agent execution without changing the PolicyDSL core.
 
 A policy can be supplied to the web-app generator in two ways:
 
@@ -28,21 +29,21 @@ A policy can be supplied to the web-app generator in two ways:
 
 The generated policy-aware web application pipeline follows these stages:
 
-1. Model the domain, GUI, and PolicyML artifacts.
+1. Model the domain, GUI, and PolicyDSL artifacts.
 2. Validate the policy model before generation.
 3. Serialize the policy model into runtime JSON artifacts.
 4. Generate the application backend and frontend.
 5. Optionally compose the NL and AI-agent-aware extensions on top of the same policy core.
 
 ## Installation
-Follow these steps to set up PolicyML locally.
+Follow these steps to set up PolicyDSL locally.
 
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/BESSER-PEARL/BESSER-PolicyML.git
-cd BESSER-PolicyML
+git clone https://github.com/BESSER-PEARL/BESSER-PolicyDSL.git
+cd BESSER-PolicyDSL
 ```
 
 ---
@@ -71,9 +72,9 @@ pip install -r requirements.txt
 
 ---
 
-### Step 3: Run a PolicyML Example
+### Step 3: Run a PolicyDSL Example
 
-To verify your setup, run a sample PolicyML application:
+To verify your setup, run a sample PolicyDSL application:
 
 ```bash
 python examples/agent_aware_library_example.py
@@ -82,7 +83,7 @@ python examples/agent_aware_library_example.py
 This example demonstrates:
 - Domain model definition
 - GUI model generation
-- PolicyML policy specification
+- PolicyDSL policy specification
 - Optional AI-agent-aware extensions
 - Automatic generation of a policy-aware web application
 
@@ -101,16 +102,16 @@ python scripts/run_scenario2.py   # Front-end enforcement
 
 
 
-These scripts provide minimal, reproducible examples of generating policy-aware applications using PolicyML.
+These scripts provide minimal, reproducible examples of generating policy-aware applications using PolicyDSL.
 
 ## Documentation
 
-The Read the Docs site includes documentation for the broader BESSER platform and now also covers the PolicyML-specific additions in this repository. The main entry points are:
+The Read the Docs site includes documentation for the broader BESSER platform and now also covers the PolicyDSL-specific additions in this repository. The main entry points are:
 
-- [PolicyML metamodel documentation](https://besser.readthedocs.io/en/latest/buml_language/model_types/policyml.html)
-- [Policy-aware pipeline and extensions](https://besser.readthedocs.io/en/latest/policyml_pipeline.html)
-- [PolicyML examples](https://besser.readthedocs.io/en/latest/policyml_examples.html)
-- [AI-agent-aware access control extension](https://besser.readthedocs.io/en/latest/ai_agent_aware_extension.html)
+- [PolicyDSL metamodel documentation](https://github.com/BESSER-PEARL/BESSER-PolicyDSL/blob/main/docs/source/buml_language/model_types/policyml.rst)
+- [Policy-aware pipeline and extensions](https://github.com/BESSER-PEARL/BESSER-PolicyDSL/blob/main/docs/source/policyml_pipeline.rst)
+- [PolicyDSL examples](https://github.com/BESSER-PEARL/BESSER-PolicyDSL/blob/main/docs/source/examples/policyml_examples.rst)
+- [AI-agent-aware access control extension](https://github.com/BESSER-PEARL/BESSER-PolicyDSL/blob/main/examples/ai_agent_example/README.md)
 
 
 
