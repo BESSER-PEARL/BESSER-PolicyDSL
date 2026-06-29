@@ -26,8 +26,7 @@ Every policy is assembled from the same PolicyML primitives:
 .. code-block:: python
 
    from besser.BUML.metamodel.policy_aware.policy_aware import (
-       Policy, PolicyRule, Role, Permission, PermissionType, EffectType,
-       Resource, ResourceType,
+       Policy, PolicyRule, Role, PermissionType, EffectType
    )
 
    # Subjects (roles)
@@ -35,10 +34,6 @@ Every policy is assembled from the same PolicyML primitives:
    faculty_role   = Role(id="role_faculty",   name="Faculty")
    student_role   = Role(id="role_student",   name="Student")
 
-   # Permissions
-   perm_view   = Permission(permission_type=PermissionType.VIEW)
-   perm_edit   = Permission(permission_type=PermissionType.EDIT)
-   perm_delete = Permission(permission_type=PermissionType.DELETE)
 
 Each :class:`PolicyRule` ties a **subject** (role) to a **resource** with a
 **permission** and an **effect** (``ALLOW`` or ``DENY``). Rules are then collected
@@ -63,31 +58,21 @@ The policy in ``policies_model.py`` defines **operation-level** resources
 
 .. code-block:: python
 
-   book_edit_action = Resource(id="book_edit_action", name=Book.name,
-                               resource_type=ResourceType.ACTION)
 
-   rule_librarian_can_edit_book = PolicyRule(
-       id="rule_librarian_can_edit_book",
-       name="LibrarianCanEditBook",
+   rule_librarian_can_view_book = PolicyRule(
+       id="rule_librarian_can_view_book",
+       name="LibrarianCanViewBook",
        effect=EffectType.ALLOW,
        subject=librarian_role,
-       resource=book_edit_action,
-       permission=perm_edit,
+       resource=Book, # structural model element
+       permission=PermissionType.VIEW,
    )
 
-   rule_faculty_cannot_delete_book = PolicyRule(
-       id="rule_faculty_cannot_delete_book",
-       name="FacultyCannotDeleteBook",
-       effect=EffectType.DENY,
-       subject=faculty_role,
-       resource=book_delete_action,
-       permission=perm_disable,
-   )
 
    book_policy = Policy(id="policy_book_management",
                         name="BookManagementPolicy", priority=1)
-   book_policy.rules = [rule_librarian_can_edit_book,
-                        rule_faculty_cannot_delete_book, ...]
+   book_policy.rules = [rule_librarian_can_view_book, ...]
+
 
 The script wires the domain model, GUI model, and policy into the generator:
 
@@ -142,19 +127,17 @@ It uses the richer GUI permission set (``ENABLE``, ``DISABLE``, ``HIDE``, ``MASK
 
    from besser.BUML.metamodel.gui import Button, ButtonActionType, ButtonType
 
-   perm_mask = Permission(permission_type=PermissionType.MASK)
-   perm_hide = Permission(permission_type=PermissionType.HIDE)
 
    # Faculty sees the author email, but masked; students don't see it at all
    rule_faculty_email_mask = PolicyRule(
        id="rule_faculty_email_mask", name="FacultyMaskedEmail",
        effect=EffectType.ALLOW, subject=faculty_role,
-       resource=Author_email, permission=perm_mask,
+       resource=Author_email, permission=PermissionType.MASK,
    )
    rule_student_email_hide = PolicyRule(
        id="rule_student_email_hide", name="StudentNoEmail",
        effect=EffectType.DENY, subject=student_role,
-       resource=Author_email, permission=perm_hide,
+       resource=Author_email, permission=PermissionType.HIDE,
    )
 
    library_policy = Policy(id="policy_library_access",
@@ -208,7 +191,7 @@ Comparing the two scenarios
      - Entity actions + fields
      - Screens, buttons, fields
    * - Typical permissions
-     - ``VIEW``, ``CREATE``, ``EDIT``, ``DELETE``
+     - ``VIEW``, ``CREATE``, ``EDIT``,
      - ``VIEW``, ``ENABLE``, ``DISABLE``, ``HIDE``, ``MASK``
    * - Generated policy artifact
      - ``backend/policies.json``
