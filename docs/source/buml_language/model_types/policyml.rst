@@ -24,31 +24,34 @@ PolicyDSL supports multiple subject types:
 - ``User`` represents a specific user identity.
 
 **2. Protected resources**
-The metamodel distinguishes several resource kinds through ``ResourceType``:
+Instead of defining separate resource types, PolicyDSL directly references existing B-UML elements through ``NamedElement``.
+This includes:
 
-- ``VIEW`` for containers and screens
-- ``COMPONENT`` for UI elements
-- ``ACTION`` for executable operations
-- ``DATA`` for data bindings and field-level protection
+GUI elements (via ``ViewElement``)
+Data model elements (e.g., ``Class``, ``Attribute``)
+Actions and operations
 
-Concrete classes such as ``ViewContainer``, ``UIComponent``, ``Action``, and ``DataBinding`` make these categories explicit in the model.
+This design ensures that policies are explicitly linked to the application model, not matched by name.
 
 **3. Permissions and effects**
-Policy decisions are expressed through:
+Policy decisions are defined using:
 
-- ``EffectType`` with ``ALLOW`` and ``DENY``
-- ``PermissionType`` with values such as ``VIEW``, ``HIDE``, ``ENABLE``, ``DISABLE``, ``EDIT``, ``EXECUTE``, and ``MASK``
+EffectType: ``ALLOW`` and ``DENY``
+PermissionType: e.g., ``VIEW``, ``EDIT``, ``ENABLE``, ``DISABLE``, ``EXECUTE``, ``MASK``, ``CREATE``, ``DELETE``
 
-This separation allows the same resource to be governed with distinct effects and permissions depending on the subject and context.
+Permissions are interpreted depending on the type of the referenced model element (UI vs data).
+
 
 **4. Constraints**
-PolicyDSL supports constraint-based refinement through ``Constraint`` and ``ConstraintType``. Constraints can capture:
+Rules can be refined using ``OCLConstraint`` from the B-UML OCL metamodel.
+These constraints allow conditional access based on:
 
-- ``CONTEXT`` conditions
-- ``STATE`` conditions
-- ``DATA`` conditions
+Object state (e.g., self.status = ``AVAILABLE``)
+Contextual data (e.g., ownership, roles)
+Attribute values
 
-These constraints are attached to policy rules and are interpreted by the validation and generation pipeline.
+Constraints are evaluated during policy enforcement.
+
 
 Supported Notations
 -------------------
@@ -64,9 +67,9 @@ The current PolicyDSL implementation includes the following core concepts:
 
 - **Identifiable**: Common base class for named policy elements.
 - **Subject**, **Role**, **User**: Actors that request or receive permissions.
-- **Resource**, **ViewContainer**, **UIComponent**, **Action**, **DataBinding**: Protected targets of access-control decisions.
-- **Permission**: Wrapper for the selected ``PermissionType``.
-- **Constraint**: Condition attached to a rule.
+- **NamedElement**: Referenced protected element from the application model.
+- **PermissionType**: Type of action applied to the element.
+- **OCLConstraint**: Conditional expression
 - **PolicyRule**: Atomic access-control rule that links effect, subject, resource, permission, and constraints.
 - **Policy**: Container of ordered rules with metadata such as priority.
 
@@ -91,34 +94,28 @@ The following example demonstrates how to create a small PolicyDSL model program
 
     from besser.BUML.metamodel.policy_aware import (
         EffectType,
-        Permission,
         PermissionType,
         Policy,
         PolicyRule,
-        Resource,
-        ResourceType,
         Role,
     )
 
+    from besser.BUML.metamodel.structural import NamedElement
     faculty = Role(id="role_faculty", name="Faculty")
-    borrow_action = Resource(
-        id="borrow_action",
-        name="Borrow Book",
-        resource_type=ResourceType.ACTION,
-    )
 
-    borrow_rule = PolicyRule(
-        id="allow_faculty_borrow",
-        name="AllowFacultyBorrow",
+    # Example resource (e.g., a UI field or data attribute)
+    author_email = NamedElement(id="author_email", name="Author.email")
+
+    rule = PolicyRule( id="rule_faculty_view_email",
+        name="FacultyViewEmail",
         effect=EffectType.ALLOW,
         subject=faculty,
-        resource=borrow_action,
-        permission=Permission(permission_type=PermissionType.CREATE),
+        resource=author_email,
+        permission=PermissionType.VIEW, )
+
+    policy = Policy( id="policy_example",
+    name="ExamplePolicy",
+    priority=1,
+    rules=[rule],
     )
 
-    policy = Policy(
-        id="library_policy",
-        name="LibraryBorrowPolicy",
-        priority=1,
-        rules=[borrow_rule],
-    )
