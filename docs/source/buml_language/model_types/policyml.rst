@@ -1,13 +1,13 @@
-PolicyML model
+PolicyDSL model
 ==============
 
-This section presents the **PolicyML metamodel**, which provides a policy-aware layer for BESSER applications. PolicyML lets modelers describe who may access which resource, under which permission, and under which constraints, then reuse that information during validation and code generation.
+This section presents the **PolicyDSL metamodel**, which provides a policy-aware layer for BESSER applications. PolicyDSL lets modelers describe who may access which resource, under which permission, and under which constraints, then reuse that information during validation and code generation.
 
-PolicyML is designed to complement the existing B-UML metamodels instead of replacing them. In practice, PolicyML references application concepts such as GUI elements, actions, and data-oriented resources, and turns them into explicit access-control artifacts that can be validated before generation.
+PolicyDSL is designed to complement the existing B-UML metamodels instead of replacing them. In practice, PolicyDSL references application concepts such as GUI elements, actions, and data-oriented resources, and turns them into explicit access-control artifacts that can be validated before generation.
 
-.. image:: ../../img/policyml_mm.png
+.. image:: ../../img/policydsl_mm.png
   :width: 800
-  :alt: PolicyML metamodel
+  :alt: PolicyDSL metamodel
   :align: center
 
 
@@ -18,11 +18,10 @@ Overview
 A **Policy** contains an ordered collection of **PolicyRule** elements. Each rule binds together a subject, a protected resource, a permission, an effect, and optional constraints.
 
 **1. Subjects**
-PolicyML supports multiple subject types:
+PolicyDSL supports multiple subject types:
 
 - ``Role`` represents a reusable access-control role.
 - ``User`` represents a specific user identity.
-- ``AIAgent`` extends the subject concept for delegated AI execution scenarios.
 
 **2. Protected resources**
 The metamodel distinguishes several resource kinds through ``ResourceType``:
@@ -43,7 +42,7 @@ Policy decisions are expressed through:
 This separation allows the same resource to be governed with distinct effects and permissions depending on the subject and context.
 
 **4. Constraints**
-PolicyML supports constraint-based refinement through ``Constraint`` and ``ConstraintType``. Constraints can capture:
+PolicyDSL supports constraint-based refinement through ``Constraint`` and ``ConstraintType``. Constraints can capture:
 
 - ``CONTEXT`` conditions
 - ``STATE`` conditions
@@ -54,14 +53,14 @@ These constraints are attached to policy rules and are interpreted by the valida
 Supported Notations
 -------------------
 
-You can currently create and manipulate PolicyML models using:
+You can currently create and manipulate PolicyDSL models using:
 
 * :doc:`Coding in Python Using the B-UML python library <../model_building/buml_core>`
 
 Metamodel Elements
 ------------------
 
-The current PolicyML implementation includes the following core concepts:
+The current PolicyDSL implementation includes the following core concepts:
 
 - **Identifiable**: Common base class for named policy elements.
 - **Subject**, **Role**, **User**: Actors that request or receive permissions.
@@ -74,19 +73,19 @@ The current PolicyML implementation includes the following core concepts:
 Agent-Aware Extension
 ---------------------
 
-PolicyML also supports an optional agent-aware extension through the classes in ``besser.BUML.metamodel.policy_aware.agent_aware``:
+PolicyDSL also supports an optional agent-aware extension through the classes in ``besser.BUML.metamodel.policy_aware.agent_aware``:
 
 - ``AIAgent`` models AI systems acting on behalf of users.
 - ``DelegationConstraint`` captures execution-time governance conditions.
 - ``DelegationRule`` binds a delegator, an agent, a resource, and a permission.
 - ``AgentPolicyExtension`` packages user policy, agent policy, registered agents, and delegation rules into a separate extension artifact.
 
-This extension remains separate from the PolicyML core so delegated AI execution can be enabled without changing the base policy metamodel.
+This extension remains separate from the PolicyDSL core so delegated AI execution can be enabled without changing the base policy metamodel.
 
 Python Code Example
 -------------------
 
-The following example demonstrates how to create a small PolicyML model programmatically:
+The following example demonstrates how to create a small PolicyDSL model programmatically:
 
 .. code-block:: python
 
