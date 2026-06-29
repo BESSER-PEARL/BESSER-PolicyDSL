@@ -206,9 +206,3 @@ Comparing the two scenarios
    the package. The committed ``generated_app/`` directories are sample outputs —
    re-running the scripts regenerates them.
 
-Related documentation
-----------------------
-
-For the metamodel details, see :doc:`buml_language/model_types/policyml`.
-
-For the generation flow and optional extensions, see :doc:`policyml_pipeline`.
