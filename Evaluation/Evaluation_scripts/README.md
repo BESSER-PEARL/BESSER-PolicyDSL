@@ -4,14 +4,18 @@ This directory contains scripts used to run the evaluation.
 
 ## Files
 
-- **metrics_library.py**
-  Implements evaluation metrics.
-
 - **library_policy_variants.py**
   Defines policy configurations used in experiments.
 
-- **run_library_dual_strategy.py**
-  Main script to execute evaluation scenarios.
+- **correctness_oracle.py**
+  Defines script to execute dynamic behavioural correctness evaluation scenarios.
+
+- **security_evaluation.py**
+  Defines script to execute security evaluation (policy bypass vulnerabilities) scenarios.
+
+- **runtime_overhead_all.py**
+  Defines script to execute run-time overhead during application execution.
+
 
 ## Usage
 
