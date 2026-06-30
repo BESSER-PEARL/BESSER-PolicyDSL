@@ -14,9 +14,9 @@ Core Pipeline
 
 The base PolicyDSL workflow keeps policy modeling, validation, serialization, and code generation as distinct stages:
 
-1. **Model the application**
-   Create the Structural model, GUI model, and PolicyDSL artifacts in Python.
-2. **Build PolicyDSL rules**
+1. **Model the application (user-defined)**
+   Create the Structural model, GUI model, and PolicyDSL artifacts.
+2. **Build PolicyDSL rules (user-defined)**
    Define subjects, resources, permissions, effects, and optional constraints.
 3. **Validate the policy model**
    Check for conflicting rules, missing visibility conditions, and other inconsistencies before generation.
@@ -31,7 +31,7 @@ Pipeline Stages in More Detail
 ------------------------------
 
 **Model definition**
-The developer defines the domain model, the GUI model, and one or more PolicyDSL policies. Resources typically align with generated views, actions, or data operations.
+The developer defines the domain model, the GUI model, and one or more PolicyDSL policies. Resources typically align with generated views, actions, or data operations (in the current version, policies can be specified either programmatically or via a natural-language interface).
 
 **Validation**
 The validator checks the PolicyDSL model for problems such as contradictory permissions, duplicate rule identifiers, missing supporting rules, or policy situations that would lead to inconsistent generated behavior.
@@ -40,7 +40,7 @@ The validator checks the PolicyDSL model for problems such as contradictory perm
 After validation, JSON generators transform the metamodel objects into runtime policy artifacts. These JSON files are what the generated application consumes during enforcement.
 
 **Application generation**
-The web application generator incorporates the generated artifacts into the back-end and front-end so access-control decisions are enforced consistently at runtime.
+The data-driven application generator incorporates the generated artifacts into the back-end and front-end so access-control decisions are enforced consistently at runtime.
 
 Natural-Language Extension
 --------------------------
