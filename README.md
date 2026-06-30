@@ -6,8 +6,8 @@ The policy-aware stack in this repository includes:
 
 - the PolicyDSL
  metamodel under `besser/BUML/metamodel/policy_aware`
-- validation and generation support for policy-aware web applications
-- an optional natural-language extension that drafts policy models through an LLM-assisted intermediate representation
+- validation and generation support for policy-aware data-driven applications
+- a natural-language extension that drafts policy models through an LLM-assisted intermediate representation
 - an optional AI-agent-aware extension that models delegation between users and AI agents
 
 
@@ -22,12 +22,12 @@ PolicyDSL adds a policy-aware layer to BESSER applications.
 - **Policy rules** connect subjects, resources, effects (`ALLOW` / `DENY`), permissions, and optional constraints.
 - **Extensions** support natural-language policy drafting and delegated AI-agent execution without changing the PolicyDSL core.
 
-A policy can be supplied to the web-app generator in two ways:
+A policy can be supplied to the data-driven-app generator in two ways:
 
 - `policy_model=` — a backend policy enforced by the generated FastAPI backend (serialized to `backend/policies.json`).
 - `gui_policy_model=` — a GUI policy enforced by the generated React frontend (serialized to `frontend/public/gui_policies.json`).
 
-The generated policy-aware web application pipeline follows these stages:
+The generated policy-aware data-driven application pipeline follows these stages:
 
 1. Model the domain, GUI, and PolicyDSL artifacts.
 2. Validate the policy model before generation.
@@ -85,7 +85,7 @@ This example demonstrates:
 - GUI model generation
 - PolicyDSL policy specification
 - Optional AI-agent-aware extensions
-- Automatic generation of a policy-aware web application
+- Automatic generation of a policy-aware data-driven application
 
 ---
 
@@ -95,8 +95,8 @@ This example demonstrates:
 You can also run the provided scripts for the two enforcement scenarios:
 
 ```bash
-python scripts/run_scenario1.py   # Back-end enforcement
-python scripts/run_scenario2.py   # Front-end enforcement
+python example_usage_scripts/run_scenario1.py   # Back-end enforcement
+python example_usage_scripts/run_scenario2.py   # Front-end enforcement
 ```
 
 
