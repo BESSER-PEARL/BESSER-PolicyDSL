@@ -12,6 +12,6 @@ The results capture the behavior of generated applications under different scena
 
 They are used to analyze:
 - Correctness
-- Usability
-- Runtime overhead
+- Security Robustness
+- Run-time overhead
 
