@@ -21,4 +21,4 @@ This directory contains datasets used in the evaluation.
 
 ## Purpose
 
-These datasets are used to evaluate correctness, usability, and run-time performance of the PolicyML pipeline.
+These datasets are used to evaluate correctness, Security Robustness, and run-time performance of the PolicyDSL pipeline.
