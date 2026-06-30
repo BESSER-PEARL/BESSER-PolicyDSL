@@ -1,27 +1,26 @@
-PolicyML Web App Examples (Two Scenarios)
+PolicyDSL Web App Examples (Two Scenarios)
 =========================================
 
-These examples show how the **PolicyML pipeline** turns a *code-defined* access-control
-policy into a **policy-aware web application**. Both live under
+These examples show how the **PolicyDSL pipeline** turns a *code-defined* access-control
+policy into a **policy-aware data-driven application**. Both live under
 ``extended_examples/two_scenarios_examples/`` and target the same *Library* domain
 (roles: ``Librarian``, ``Faculty``, ``Student``; entities: ``Book``, ``Author``,
-``Library``), but they exercise two different entry points of
-:class:`WebAppGenerator`:
+``Library``), but they exercise two different entry points of the pipeline:
 
-- **Scenario 1 — Backend-first:** a full-stack app where a single :class:`Policy`
+- **Scenario 1 — Backend-first:** a full-stack app where a single Policy
   drives **backend** access control (entity actions and field visibility), passed
   via ``policy_model=``.
 - **Scenario 2 — Frontend-only:** a **GUI** policy that drives screen access, button
   behavior, and field masking/hiding, passed via ``gui_policy_model=``.
 
 Unlike the NL examples, the policies here are written directly in Python using the
-PolicyML metamodel (:class:`Role`, :class:`Permission`, :class:`Resource`,
-:class:`PolicyRule`, :class:`Policy`) — no LLM step is involved.
+PolicyDSL metamodel.
+
 
 Common building blocks
 -----------------------
 
-Every policy is assembled from the same PolicyML primitives:
+Every policy is assembled from the same PolicyDSL primitives:
 
 .. code-block:: python
 
@@ -35,9 +34,9 @@ Every policy is assembled from the same PolicyML primitives:
    student_role   = Role(id="role_student",   name="Student")
 
 
-Each :class:`PolicyRule` ties a **subject** (role) to a **resource** with a
+Each PolicyRule ties a **subject** (role) to a **resource** with a
 **permission** and an **effect** (``ALLOW`` or ``DENY``). Rules are then collected
-into a :class:`Policy`.
+into a Policy.
 
 Scenario 1 — Backend-first
 --------------------------
@@ -171,38 +170,5 @@ Here the policy is serialized to
 ``generated_app/frontend/public/gui_policies.json`` and is enforced in the React
 frontend (screen routing, button state, and field masking/hiding).
 
-Comparing the two scenarios
----------------------------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 25 35 35
-
-   * - Aspect
-     - Scenario 1 (Backend-first)
-     - Scenario 2 (Frontend-only)
-   * - Policy file
-     - ``policies_model.py`` (``book_policy``)
-     - ``policy_model_gui.py`` (``library_policy``)
-   * - Generator argument
-     - ``policy_model=``
-     - ``gui_policy_model=``
-   * - Resources
-     - Entity actions + fields
-     - Screens, buttons, fields
-   * - Typical permissions
-     - ``VIEW``, ``CREATE``, ``EDIT``,
-     - ``VIEW``, ``ENABLE``, ``DISABLE``, ``HIDE``, ``MASK``
-   * - Generated policy artifact
-     - ``backend/policies.json``
-     - ``frontend/public/gui_policies.json``
-   * - Enforcement point
-     - FastAPI backend
-     - React frontend
-
-.. note::
-   Both scenarios add the local BESSER source root to ``sys.path`` at the top of
-   their scripts, so they can be run directly with ``python`` without installing
-   the package. The committed ``generated_app/`` directories are sample outputs —
-   re-running the scripts regenerates them.
 
