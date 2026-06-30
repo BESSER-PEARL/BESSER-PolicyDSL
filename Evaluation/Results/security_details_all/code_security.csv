@@ -1,0 +1,701 @@
+variant,scenario,dimension,check,description,passed,detail
+v001,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v001,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v001,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v002,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v002,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v002,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v003,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v003,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v003,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v004,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v004,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v004,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v005,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v005,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v005,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v006,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v006,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v006,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v007,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v007,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v007,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v008,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v008,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v008,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v009,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v009,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v009,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v010,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v010,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v010,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v011,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v011,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v011,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v012,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v012,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v012,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v013,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v013,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v013,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v014,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v014,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v014,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v015,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v015,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v015,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v016,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v016,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v016,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v017,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v017,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v017,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v018,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v018,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v018,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v019,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v019,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v019,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v020,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v020,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v020,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v021,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v021,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v021,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v022,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v022,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v022,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v023,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v023,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v023,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v024,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v024,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v024,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v025,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v025,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v025,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v026,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v026,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v026,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v027,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v027,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v027,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v028,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v028,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v028,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v029,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v029,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v029,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v030,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v030,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v030,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v031,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v031,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v031,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v032,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v032,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v032,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v033,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v033,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v033,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v034,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v034,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v034,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v035,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v035,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v035,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v036,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v036,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v036,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v037,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v037,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v037,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v038,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v038,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v038,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v039,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v039,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v039,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v040,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v040,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v040,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v041,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v041,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v041,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v042,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v042,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v042,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v043,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v043,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v043,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v044,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v044,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v044,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v045,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v045,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v045,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v046,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v046,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v046,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v047,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v047,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v047,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v048,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v048,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v048,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v049,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v049,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v049,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v050,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v050,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v050,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v051,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v051,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v051,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v052,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v052,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v052,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v053,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v053,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v053,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v054,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v054,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v054,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v055,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v055,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v055,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v056,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v056,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v056,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v057,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v057,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v057,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v058,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v058,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v058,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v059,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v059,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v059,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v060,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v060,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v060,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v061,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v061,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v061,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v062,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v062,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v062,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v063,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v063,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v063,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v064,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v064,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v064,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v065,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v065,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v065,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v066,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v066,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v066,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v067,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v067,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v067,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v068,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v068,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v068,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v069,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v069,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v069,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v070,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v070,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v070,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v071,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v071,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v071,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v072,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v072,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v072,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v073,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v073,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v073,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v074,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v074,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v074,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v075,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v075,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v075,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v076,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v076,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v076,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v077,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v077,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v077,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v078,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v078,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v078,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v079,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v079,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v079,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v080,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v080,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v080,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v081,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v081,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v081,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v082,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v082,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v082,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v083,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v083,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v083,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v084,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v084,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v084,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v085,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v085,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v085,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v086,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v086,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v086,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v087,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v087,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v087,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v088,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v088,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v088,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v089,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v089,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v089,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v090,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v090,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v090,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v091,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v091,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v091,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v092,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v092,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v092,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v093,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v093,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v093,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v094,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v094,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v094,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v095,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v095,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v095,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v096,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v096,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v096,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v097,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v097,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v097,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v098,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v098,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v098,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v099,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v099,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v099,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v100,A-backend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v100,A-backend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v100,A-backend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v001,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v001,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v001,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v001,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v002,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v002,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v002,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v002,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v003,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v003,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v003,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v003,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v004,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v004,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v004,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v004,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v005,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v005,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v005,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v005,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v006,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v006,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v006,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v006,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v007,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v007,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v007,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v007,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v008,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v008,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v008,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v008,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v009,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v009,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v009,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v009,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v010,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v010,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v010,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v010,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v011,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v011,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v011,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v011,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v012,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v012,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v012,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v012,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v013,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v013,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v013,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v013,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v014,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v014,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v014,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v014,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v015,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v015,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v015,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v015,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v016,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v016,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v016,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v016,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v017,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v017,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v017,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v017,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v018,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v018,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v018,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v018,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v019,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v019,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v019,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v019,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v020,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v020,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v020,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v020,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v021,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v021,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v021,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v021,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v022,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v022,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v022,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v022,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v023,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v023,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v023,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v023,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v024,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v024,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v024,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v024,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v025,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v025,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v025,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v025,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v026,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v026,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v026,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v026,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v027,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v027,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v027,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v027,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v028,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v028,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v028,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v028,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v029,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v029,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v029,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v029,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v030,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v030,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v030,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v030,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v031,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v031,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v031,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v031,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v032,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v032,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v032,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v032,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v033,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v033,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v033,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v033,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v034,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v034,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v034,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v034,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v035,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v035,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v035,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v035,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v036,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v036,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v036,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v036,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v037,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v037,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v037,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v037,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v038,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v038,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v038,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v038,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v039,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v039,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v039,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v039,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v040,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v040,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v040,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v040,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v041,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v041,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v041,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v041,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v042,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v042,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v042,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v042,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v043,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v043,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v043,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v043,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v044,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v044,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v044,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v044,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v045,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v045,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v045,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v045,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v046,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v046,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v046,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v046,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v047,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v047,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v047,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v047,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v048,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v048,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v048,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v048,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v049,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v049,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v049,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v049,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v050,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v050,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v050,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v050,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v051,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v051,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v051,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v051,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v052,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v052,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v052,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v052,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v053,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v053,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v053,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v053,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v054,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v054,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v054,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v054,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v055,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v055,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v055,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v055,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v056,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v056,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v056,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v056,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v057,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v057,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v057,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v057,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v058,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v058,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v058,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v058,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v059,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v059,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v059,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v059,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v060,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v060,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v060,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v060,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v061,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v061,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v061,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v061,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v062,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v062,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v062,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v062,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v063,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v063,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v063,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v063,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v064,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v064,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v064,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v064,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v065,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v065,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v065,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v065,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v066,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v066,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v066,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v066,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v067,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v067,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v067,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v067,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v068,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v068,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v068,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v068,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v069,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v069,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v069,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v069,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v070,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v070,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v070,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v070,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v071,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v071,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v071,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v071,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v072,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v072,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v072,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v072,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v073,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v073,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v073,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v073,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v074,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v074,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v074,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v074,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v075,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v075,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v075,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v075,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v076,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v076,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v076,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v076,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v077,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v077,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v077,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v077,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v078,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v078,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v078,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v078,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v079,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v079,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v079,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v079,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v080,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v080,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v080,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v080,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v081,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v081,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v081,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v081,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v082,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v082,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v082,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v082,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v083,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v083,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v083,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v083,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v084,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v084,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v084,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v084,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v085,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v085,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v085,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v085,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v086,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v086,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v086,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v086,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v087,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v087,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v087,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v087,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v088,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v088,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v088,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v088,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v089,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v089,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v089,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v089,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v090,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v090,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v090,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v090,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v091,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v091,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v091,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v091,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v092,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v092,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v092,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v092,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v093,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v093,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v093,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v093,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v094,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v094,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v094,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v094,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v095,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v095,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v095,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v095,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v096,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v096,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v096,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v096,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v097,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v097,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v097,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v097,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"
+v098,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v098,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v098,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v098,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v099,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v099,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v099,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v099,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 8, ""direct_json_usages"": 0}"
+v100,B-frontend,Code Security,no_eval,No eval() calls in generated code,PASS,
+v100,B-frontend,Code Security,no_dangerous_html,No dangerouslySetInnerHTML with policy-related data,PASS,
+v100,B-frontend,Code Security,no_hardcoded_roles,No hardcoded role comparisons in page components,PASS,"{""hardcoded_role_checks_found"": 0}"
+v100,B-frontend,Code Security,centralized_evaluation,"Pages use context hooks, not direct JSON access",PASS,"{""context_usages"": 2, ""direct_json_usages"": 0}"

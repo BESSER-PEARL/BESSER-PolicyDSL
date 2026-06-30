@@ -1,0 +1,301 @@
+variant,scenario,dimension,check,description,passed,detail
+v001,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 29}"
+v001,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v001,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v002,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 28}"
+v002,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v002,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v003,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 29}"
+v003,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v003,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v004,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 32}"
+v004,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v004,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v005,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 25}"
+v005,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v005,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v006,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 25}"
+v006,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v006,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v007,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 16}"
+v007,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v007,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v008,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 61}"
+v008,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v008,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v009,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 49}"
+v009,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v009,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v010,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 34}"
+v010,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v010,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v011,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 27}"
+v011,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v011,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 18}"
+v012,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 35}"
+v012,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v012,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v013,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 19}"
+v013,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v013,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v014,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 33}"
+v014,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v014,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v015,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 43}"
+v015,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v015,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v016,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 30}"
+v016,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v016,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v017,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 32}"
+v017,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v017,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v018,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 2}"
+v018,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v018,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v019,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 16}"
+v019,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v019,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v020,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 13}"
+v020,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v020,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 14}"
+v021,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 25}"
+v021,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v021,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v022,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 11}"
+v022,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v022,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v023,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 33}"
+v023,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v023,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v024,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 36}"
+v024,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v024,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 18}"
+v025,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 36}"
+v025,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v025,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v026,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 26}"
+v026,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v026,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v027,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 22}"
+v027,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v027,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v028,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 19}"
+v028,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v028,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v029,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 8}"
+v029,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v029,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v030,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 73}"
+v030,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v030,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v031,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 12}"
+v031,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v031,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v032,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 50}"
+v032,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v032,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v033,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 47}"
+v033,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v033,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v034,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 14}"
+v034,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v034,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v035,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 46}"
+v035,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v035,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v036,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 10}"
+v036,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v036,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v037,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 4}"
+v037,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v037,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v038,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 45}"
+v038,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v038,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v039,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 24}"
+v039,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v039,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 18}"
+v040,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 12}"
+v040,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v040,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v041,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 10}"
+v041,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v041,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 14}"
+v042,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 29}"
+v042,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v042,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v043,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 7}"
+v043,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v043,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v044,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 42}"
+v044,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v044,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v045,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 10}"
+v045,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v045,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v046,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 30}"
+v046,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v046,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v047,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 15}"
+v047,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v047,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v048,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 37}"
+v048,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v048,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v049,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 18}"
+v049,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v049,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v050,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 68}"
+v050,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v050,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v051,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 55}"
+v051,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v051,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v052,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 11}"
+v052,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v052,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v053,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 31}"
+v053,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v053,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v054,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 36}"
+v054,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v054,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v055,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 24}"
+v055,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v055,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v056,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 13}"
+v056,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v056,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v057,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 44}"
+v057,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v057,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v058,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 41}"
+v058,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v058,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v059,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 19}"
+v059,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v059,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v060,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 42}"
+v060,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v060,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v061,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 15}"
+v061,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v061,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v062,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 17}"
+v062,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v062,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v063,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 9}"
+v063,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v063,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 18}"
+v064,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 23}"
+v064,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v064,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v065,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 63}"
+v065,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v065,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v066,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 23}"
+v066,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v066,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v067,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 13}"
+v067,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v067,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v068,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 15}"
+v068,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v068,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v069,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 14}"
+v069,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v069,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v070,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 32}"
+v070,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v070,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v071,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 19}"
+v071,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v071,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v072,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 60}"
+v072,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v072,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v073,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 21}"
+v073,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v073,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v074,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 21}"
+v074,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v074,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v075,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 16}"
+v075,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v075,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v076,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 19}"
+v076,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v076,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v077,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 8}"
+v077,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v077,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v078,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 27}"
+v078,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v078,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 18}"
+v079,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 43}"
+v079,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v079,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v080,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 8}"
+v080,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v080,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v081,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 14}"
+v081,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v081,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v082,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 19}"
+v082,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v082,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v083,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 38}"
+v083,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v083,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v084,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 48}"
+v084,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v084,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v085,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 11}"
+v085,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v085,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v086,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 34}"
+v086,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v086,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v087,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 20}"
+v087,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v087,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v088,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 20}"
+v088,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v088,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v089,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 24}"
+v089,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v089,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v090,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 11}"
+v090,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v090,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v091,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 9}"
+v091,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v091,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v092,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 23}"
+v092,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v092,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 18}"
+v093,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 42}"
+v093,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v093,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v094,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 29}"
+v094,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v094,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v095,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 12}"
+v095,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v095,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 17}"
+v096,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 32}"
+v096,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v096,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 15}"
+v097,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 28}"
+v097,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v097,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
+v098,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 11}"
+v098,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v098,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v099,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 21}"
+v099,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v099,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 16}"
+v100,A-backend,Deny-Override,deny_override,Every group containing a DENY resolves to DENY (DENY overrides ALLOW),PASS,"{""deny_groups"": 6}"
+v100,A-backend,Deny-Override,unknown_role_default_deny,Unknown role has no matching rules (denies by default),PASS,
+v100,A-backend,Deny-Override,all_resources_covered,Every referenced resource has at least one rule,PASS,"{""distinct_resources"": 12}"
