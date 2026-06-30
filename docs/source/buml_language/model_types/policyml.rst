@@ -37,7 +37,7 @@ This design ensures that policies are explicitly linked to the application model
 Policy decisions are defined using:
 
 EffectType: ``ALLOW`` and ``DENY``
-PermissionType: e.g., ``VIEW``, ``EDIT``, ``ENABLE``, ``DISABLE``, ``EXECUTE``, ``MASK``, ``CREATE``, ``DELETE``
+PermissionType: e.g., ``VIEW``, ``EDIT``, ``ENABLE``, ``DISABLE``, ``EXECUTE``, ``MASK``
 
 Permissions are interpreted depending on the type of the referenced model element (UI vs data).
 
@@ -52,13 +52,6 @@ Attribute values
 
 Constraints are evaluated during policy enforcement.
 
-
-Supported Notations
--------------------
-
-You can currently create and manipulate PolicyDSL models using:
-
-* :doc:`Coding in Python Using the B-UML python library <../model_building/buml_core>`
 
 Metamodel Elements
 ------------------
@@ -101,6 +94,7 @@ The following example demonstrates how to create a small PolicyDSL model program
     )
 
     from besser.BUML.metamodel.structural import NamedElement
+
     faculty = Role(id="role_faculty", name="Faculty")
 
     # Example resource (e.g., a UI field or data attribute)
@@ -111,11 +105,14 @@ The following example demonstrates how to create a small PolicyDSL model program
         effect=EffectType.ALLOW,
         subject=faculty,
         resource=author_email,
-        permission=PermissionType.VIEW, )
+        permission=PermissionType.VIEW,
+        constraints=[],
+        )
 
-    policy = Policy( id="policy_example",
-    name="ExamplePolicy",
-    priority=1,
-    rules=[rule],
-    )
+    policy = Policy(
+        id="policy_example",
+        name="ExamplePolicy",
+        priority=1,
+        rules=[rule],
+        )
 
