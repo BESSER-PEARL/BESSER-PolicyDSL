@@ -1,8 +1,17 @@
-"""Entrypoint for the combined NL-policy web-app pipeline.
+"""Entrypoint for the combined NL-policy web-app pipeline (updated).
 
-Running this file launches the wizard owned by ``WebAppGenerator``. Use
-``--from-files`` to bypass the UI and generate directly from the configured
-NL text files.
+Updated for the simplified policy_aware metamodel. The metamodel-related work
+lives in the library (llm_policy_adapter / web_app_generator), which no longer
+references the removed Permission/Resource classes. This script itself only
+needed:
+  * a corrected ``besser`` import path (points at the BESSER-PolicyML root), and
+  * model-file paths pointing at this example's ``input_models`` folder, with
+    the model directory added to sys.path so its ``structural_model`` import
+    resolves.
+
+NOTE: To actually run generation you still need (a) an OPENAI_API_KEY and
+(b) the NL description text files referenced below. Without an API key the
+pipeline raises a clear error; the default mode opens the wizard UI.
 """
 
 import argparse
@@ -14,6 +23,7 @@ from typing import Any
 
 
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+# .../examples/nl_examples/scenario_1_backend_first_example/script -> BESSER-PolicyML
 _BESSER_SRC_ROOT = os.path.abspath(os.path.join(_THIS_DIR, "..", "..", "..", ".."))
 if _BESSER_SRC_ROOT not in sys.path:
     sys.path.insert(0, _BESSER_SRC_ROOT)
@@ -22,10 +32,13 @@ if _BESSER_SRC_ROOT not in sys.path:
 from besser.generators.web_app.web_app_generator import WebAppGenerator  # noqa: E402
 
 
-DOMAIN_MODEL_FILE = os.path.join(_THIS_DIR, "besser_model.py")
+_INPUT_MODELS_DIR = os.path.abspath(os.path.join(_THIS_DIR, "..", "input_models"))
+_INPUT_MODEL_FILE = os.path.join(_INPUT_MODELS_DIR, "besser_model(GUI&Domain_models).py")
+
+DOMAIN_MODEL_FILE = _INPUT_MODEL_FILE
 DOMAIN_MODEL_VAR = "domain_model"
 
-GUI_MODEL_FILE = os.path.join(_THIS_DIR, "besser_model.py")
+GUI_MODEL_FILE = _INPUT_MODEL_FILE
 GUI_MODEL_VAR = "gui_model"
 
 BACKEND_POLICY_NL_DESCRIPTION_FILE = os.path.join(_THIS_DIR, "backend_policy_nl.txt")
@@ -41,18 +54,35 @@ OUTPUT_DIR = os.path.join(_THIS_DIR, "generated_app_llm_input")
 
 
 def _load_variable_from_python_file(file_path: str, variable_name: str) -> Any:
-    """Import a Python file by path and return the requested exported variable."""
+    """Import a Python file by path and return the requested exported variable.
+
+    The model directory is added to sys.path so sibling imports (e.g.
+    ``from structural_model import *``) inside the model file resolve.
+    """
     resolved_path = Path(file_path).expanduser().resolve()
     if not resolved_path.is_file():
         raise FileNotFoundError(f"Model file not found: {resolved_path}")
 
-    module_name = f"user_model_{resolved_path.stem}_{abs(hash(str(resolved_path)))}"
-    spec = importlib.util.spec_from_file_location(module_name, resolved_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Unable to load Python module from: {resolved_path}")
+    module_dir = str(resolved_path.parent)
+    added_to_sys_path = False
+    if module_dir not in sys.path:
+        sys.path.insert(0, module_dir)
+        added_to_sys_path = True
 
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    try:
+        module_name = f"user_model_{resolved_path.stem}_{abs(hash(str(resolved_path)))}"
+        spec = importlib.util.spec_from_file_location(module_name, resolved_path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Unable to load Python module from: {resolved_path}")
+
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        if added_to_sys_path:
+            try:
+                sys.path.remove(module_dir)
+            except ValueError:
+                pass
 
     if not hasattr(module, variable_name):
         raise AttributeError(

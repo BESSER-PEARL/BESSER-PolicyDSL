@@ -1,8 +1,16 @@
-"""Entrypoint for the GUI-policy web-app pipeline.
+"""Entrypoint for the GUI-policy web-app pipeline (updated).
 
-Running this file launches the wizard owned by ``WebAppGenerator``. Use
-``--from-files`` to bypass the UI and generate directly from the configured
-GUI policy text file.
+Updated for the simplified policy_aware metamodel. The metamodel-related work
+lives in the library (llm_policy_adapter / web_app_generator). This script
+itself only needed:
+  * a corrected ``besser`` import path. The original computed
+    ``_REPO_ROOT / "BESSER"`` which does not exist in this layout; the package
+    root is the BESSER-PolicyML directory itself.
+  * model-file paths pointing at this example's ``input_models`` folder.
+
+NOTE: To actually run generation you still need (a) an OPENAI_API_KEY and
+(b) the GUI NL description text file referenced below. Without an API key the
+pipeline raises a clear error; the default mode opens the wizard UI.
 """
 
 import argparse
@@ -15,8 +23,8 @@ from typing import Any
 
 _THIS_DIR = Path(__file__).resolve().parent
 _EXAMPLE_DIR = _THIS_DIR.parent
-_REPO_ROOT = _THIS_DIR.parents[3]
-_BESSER_SRC_ROOT = str(_REPO_ROOT / "BESSER")
+# .../examples/nl_examples/scenario_2_frontend_only_example/script -> BESSER-PolicyML
+_BESSER_SRC_ROOT = str(_THIS_DIR.parents[3])
 if _BESSER_SRC_ROOT not in sys.path:
     sys.path.insert(0, _BESSER_SRC_ROOT)
 
@@ -34,10 +42,9 @@ def _resolve_first_existing_file(*candidate_paths: Path) -> str:
 
 
 DOMAIN_MODEL_FILE = _resolve_first_existing_file(
+    _EXAMPLE_DIR / "input_models" / "besser_model(GUI&Domain_models).py",
     _THIS_DIR / "besser_model_for_frontend.py",
     _EXAMPLE_DIR / "besser_model_for_frontend.py",
-    _REPO_ROOT / "Evaluation" / "Datasets" / "base_models" / "scenario_2_frontend_only" / "besser_model_for_frontend.py",
-    _REPO_ROOT / "BESSER" / "besser" / "generators" / "web_app" / "frontend" / "besser_model_for_frontend.py",
 )
 DOMAIN_MODEL_VAR = "domain_model"
 

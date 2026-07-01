@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from .policy_aware import Identifiable, Permission, Policy, Subject
+from .policy_aware import Identifiable, PermissionType, Policy, Subject
 
 
 class AIAgent(Subject):
@@ -76,7 +76,7 @@ class DelegationRule(Identifiable):
         delegator: Subject,
         agent: AIAgent,
         resource,
-        permission: Permission,
+        permission: PermissionType,
         constraints: Optional[DelegationConstraint] = None,
     ):
         """Initialize a delegation rule.

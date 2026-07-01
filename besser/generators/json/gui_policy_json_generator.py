@@ -83,7 +83,7 @@ class GUIPolicyJSONGenerator(GeneratorInterface):
                     "subject_role": role.id,
                     "resource_name": resource_name,
                     "resource_type": resource_type,
-                    "permission": rule.permission.permission_type.value,
+                    "permission": rule.permission.value,
                 }
             )
 

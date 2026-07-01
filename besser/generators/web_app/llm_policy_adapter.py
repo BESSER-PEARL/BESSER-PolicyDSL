@@ -30,16 +30,31 @@ except ImportError:  # pragma: no cover - optional dependency path
 from besser.BUML.metamodel.gui import Button, ButtonActionType, ButtonType, GUIModel, Screen
 from besser.BUML.metamodel.policy_aware import (
     EffectType,
-    Permission,
     PermissionType,
     Policy,
     PolicyRule,
-    Resource,
-    ResourceType,
     Role,
 )
 from besser.BUML.metamodel.structural import Class, DomainModel, Property
 from besser.generators.web_app.policy_validator import validate_policy
+
+
+class _BackendResource:
+    """Lightweight stand-in for a backend resource.
+
+    The policy_aware metamodel no longer defines a ``Resource`` class, but the
+    NL-driven backend pipeline still needs to represent entity-level views and
+    actions by a stable ``id`` (e.g. ``book_list_view`` / ``book_edit_action``)
+    so the downstream GUI-synthesis step can infer screens and buttons from the
+    id suffix. This carries just ``id`` and ``name``.
+    """
+
+    def __init__(self, id: str, name: str):
+        self.id = id
+        self.name = name
+
+    def __repr__(self):
+        return f"_BackendResource(id='{self.id}', name='{self.name}')"
 
 
 CompletionFn = Callable[[str], str]
@@ -388,7 +403,7 @@ class LLMPolicyAdapter:
         for index, rule_spec in enumerate(spec.get("rules", []), start=1):
             role_name = self._require_value(rule_spec, "role")
             role = roles[self._role_key(role_name)]
-            permission = Permission(self._enum_value(PermissionType, self._require_value(rule_spec, "permission")))
+            permission = self._enum_value(PermissionType, self._require_value(rule_spec, "permission"))
             effect = self._enum_value(EffectType, self._require_value(rule_spec, "effect"))
             resource_kind = self._require_value(rule_spec, "resource_kind")
             resource = self._resolve_backend_resource(resource_kind, rule_spec, entity_map, property_map)
@@ -431,7 +446,7 @@ class LLMPolicyAdapter:
         for index, rule_spec in enumerate(spec.get("rules", []), start=1):
             role_name = self._require_value(rule_spec, "role")
             role = roles[self._role_key(role_name)]
-            permission = Permission(self._enum_value(PermissionType, self._require_value(rule_spec, "permission")))
+            permission = self._enum_value(PermissionType, self._require_value(rule_spec, "permission"))
             effect = self._enum_value(EffectType, self._require_value(rule_spec, "effect"))
             resource_kind = self._require_value(rule_spec, "resource_kind")
             resource = self._resolve_gui_resource(
@@ -473,10 +488,9 @@ class LLMPolicyAdapter:
         if resource_kind == "entity_view":
             entity_name = self._require_value(rule_spec, "entity")
             entity = self._lookup(entity_map, entity_name, "entity")
-            return Resource(
+            return _BackendResource(
                 id=f"{self._slug(entity.name)}_list_view",
                 name=entity.name,
-                resource_type=ResourceType.VIEW,
             )
 
         if resource_kind == "entity_action":
@@ -488,10 +502,9 @@ class LLMPolicyAdapter:
                     "Expected one of create/edit/delete."
                 )
             entity = self._lookup(entity_map, entity_name, "entity")
-            return Resource(
+            return _BackendResource(
                 id=f"{self._slug(entity.name)}_{action_name}_action",
                 name=entity.name,
-                resource_type=ResourceType.ACTION,
             )
 
         if resource_kind == "field":

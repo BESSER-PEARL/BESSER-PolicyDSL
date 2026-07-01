@@ -5,6 +5,7 @@ from typing import List, Optional
 
 from besser.BUML.metamodel.structural import NamedElement
 from besser.BUML.metamodel.gui import ViewElement
+from besser.BUML.metamodel.ocl import OCLConstraint
 
 
 class EffectType(Enum):
@@ -19,20 +20,7 @@ class EffectType(Enum):
     DENY = "DENY"
 
 
-class ResourceType(Enum):
-    """Defines the kind of GUI resource the policy can apply to.
 
-    Members:
-        VIEW: A view/container resource.
-        COMPONENT: A UI component.
-        ACTION: An executable UI action.
-        DATA: A data binding/resource.
-    """
-
-    VIEW = "VIEW"
-    COMPONENT = "COMPONENT"
-    ACTION = "ACTION"
-    DATA = "DATA"
 
 
 class PermissionType(Enum):
@@ -54,18 +42,7 @@ class PermissionType(Enum):
     DELETE = "DELETE"
 
 
-class ConstraintType(Enum):
-    """Represents the type of constraint used in attribute-based access control.
 
-    Members:
-        CONTEXT: Constraint evaluated over the execution context.
-        STATE: Constraint evaluated over application/state variables.
-        DATA: Constraint evaluated over data values.
-    """
-
-    CONTEXT = "CONTEXT"
-    STATE = "STATE"
-    DATA = "DATA"
 
 
 # Identifiable
@@ -166,168 +143,8 @@ class User(Subject):
         return f"User(id='{self.id}', username='{self.username}')"
 
 
-class Resource(Identifiable):
-    """A GUI resource that can be protected by a policy.
-
-    Args:
-        id (str): Unique identifier of the resource.
-        name (str): Human-readable name of the resource.
-        resource_type (ResourceType): Category of resource the policy applies to.
-    """
-
-    def __init__(self, id: str, name: str, resource_type: ResourceType):
-        super().__init__(id, name)
-        self.resource_type: ResourceType = resource_type
-
-    @property
-    def resource_type(self) -> ResourceType:
-        """The type of the resource."""
-        return self.__resource_type
-
-    @resource_type.setter
-    def resource_type(self, resource_type: ResourceType):
-        self.__resource_type = resource_type
-
-    def __repr__(self):
-        return (
-            f"Resource(id='{self.id}', name='{self.name}', "
-            f"resource_type={self.resource_type})"
-        )
 
 
-class ViewContainer(Resource):
-    """A container that groups UI components.
-
-    Args:
-        id (str): Unique identifier of the container.
-        name (str): Human-readable name of the container.
-        resource_type (ResourceType): Resource category. Defaults to :attr:`ResourceType.VIEW`.
-    """
-
-    def __init__(self, id: str, name: str, resource_type: ResourceType = ResourceType.VIEW):
-        super().__init__(id, name, resource_type)
-
-    def __repr__(self):
-        return f"ViewContainer(id='{self.id}', name='{self.name}', resource_type={self.resource_type})"
-
-
-class UIComponent(Resource):
-    """A UI component that can be shown or hidden.
-
-    Args:
-        id (str): Unique identifier of the component.
-        name (str): Human-readable name of the component.
-        resource_type (ResourceType): Resource category. Defaults to :attr:`ResourceType.COMPONENT`.
-    """
-
-    def __init__(self, id: str, name: str, resource_type: ResourceType = ResourceType.COMPONENT):
-        super().__init__(id, name, resource_type)
-
-    def __repr__(self):
-        return f"UIComponent(id='{self.id}', name='{self.name}', resource_type={self.resource_type})"
-
-
-class Action(Resource):
-    """Represents an actionable element in the UI.
-
-    Args:
-        id (str): Unique identifier of the action.
-        name (str): Human-readable name of the action.
-        resource_type (ResourceType): Resource category. Defaults to :attr:`ResourceType.ACTION`.
-    """
-
-    def __init__(self, id: str, name: str, resource_type: ResourceType = ResourceType.ACTION):
-        super().__init__(id, name, resource_type)
-
-    def __repr__(self):
-        return f"Action(id='{self.id}', name='{self.name}', resource_type={self.resource_type})"
-
-
-class DataBinding(Resource):
-    """Represents a data binding resource that can be masked or edited.
-
-    Args:
-        id (str): Unique identifier of the data binding.
-        name (str): Human-readable name of the data binding.
-        resource_type (ResourceType): Resource category. Defaults to :attr:`ResourceType.DATA`.
-    """
-
-    def __init__(self, id: str, name: str, resource_type: ResourceType = ResourceType.DATA):
-        super().__init__(id, name, resource_type)
-
-    def __repr__(self):
-        return f"DataBinding(id='{self.id}', name='{self.name}', resource_type={self.resource_type})"
-
-
-class Permission():
-    """Defines a permission evaluated by a policy rule.
-
-    Args:
-        permission_type (PermissionType): The permission to evaluate.
-    """
-
-    def __init__(self, permission_type: PermissionType):
-        self.permission_type: PermissionType = permission_type
-
-    @property
-    def permission_type(self) -> PermissionType:
-        """The type of the permission."""
-        return self.__permission_type
-
-    @permission_type.setter
-    def permission_type(self, permission_type: PermissionType):
-        self.__permission_type = permission_type
-
-    def __repr__(self):
-        return f"Permission(permission_type={self.permission_type})"
-
-
-class Constraint():
-    """Defines a constraint expression attached to a policy rule.
-
-    Args:
-        name (str): Constraint name/identifier.
-        expression (str): Constraint expression (e.g., an ABAC predicate).
-        constraint_type (ConstraintType): Category of constraint.
-    """
-
-    def __init__(self, name: str, expression: str, constraint_type: ConstraintType):
-        self.name: str = name
-        self.expression: str = expression
-        self.constraint_type: ConstraintType = constraint_type
-
-    @property
-    def name(self) -> str:
-        """The name of the constraint."""
-        return self.__name
-
-    @name.setter
-    def name(self, name: str):
-        self.__name = name
-
-    @property
-    def expression(self) -> str:
-        """The expression of the constraint."""
-        return self.__expression
-
-    @expression.setter
-    def expression(self, expression: str):
-        self.__expression = expression
-
-    @property
-    def constraint_type(self) -> ConstraintType:
-        """The type of the constraint."""
-        return self.__constraint_type
-
-    @constraint_type.setter
-    def constraint_type(self, constraint_type: ConstraintType):
-        self.__constraint_type = constraint_type
-
-    def __repr__(self):
-        return (
-            f"Constraint(name='{self.name}', expression='{self.expression}', "
-            f"constraint_type={self.constraint_type})"
-        )
 
 
 class PolicyRule(Identifiable):
@@ -338,9 +155,9 @@ class PolicyRule(Identifiable):
         name (str): Human-readable name of the rule.
         effect (EffectType): Whether the permission is allowed or denied.
         subject (Subject): Subject (user/role) the rule applies to.
-        resource (ViewElement): GUI element the rule applies to.
-        permission (Permission): Permission to evaluate for the resource.
-        constraints (Optional[List[Constraint]]): Optional constraint list (defaults to empty).
+        resource (NamedElement): Named element the rule applies to.
+        permission (PermissionType): Permission to evaluate for the resource.
+        constraints (Optional[List[OCLConstraint]]): Optional constraint list (defaults to empty).
     """
 
     def __init__(
@@ -349,16 +166,16 @@ class PolicyRule(Identifiable):
         name: str,
         effect: EffectType,
         subject: Subject,
-        resource: ViewElement,
-        permission: Permission,
-        constraints: Optional[List[Constraint]] = None,
+        resource: NamedElement,
+        permission: PermissionType,
+        constraints: Optional[List[OCLConstraint]] = None,
     ):
         super().__init__(id, name)
         self.effect: EffectType = effect
         self.subject: Subject = subject
-        self.resource: ViewElement = resource
-        self.permission: Permission = permission
-        self.constraints: List[Constraint] = constraints if constraints is not None else []
+        self.resource: NamedElement = resource
+        self.permission: PermissionType = permission
+        self.constraints: List[OCLConstraint] = constraints if constraints is not None else []
 
     @property
     def effect(self) -> str:
@@ -379,34 +196,34 @@ class PolicyRule(Identifiable):
         self.__subject = subject
 
     @property
-    def resource(self) -> ViewElement:
+    def resource(self) -> NamedElement:
         """The resource of the policy rule."""
         return self.__resource
 
     @resource.setter
-    def resource(self, resource: ViewElement):
+    def resource(self, resource: NamedElement):
         self.__resource = resource
 
     @property
-    def permission(self) -> Permission:
+    def permission(self) -> PermissionType:
         """The permission of the policy rule."""
         return self.__permission
 
     @permission.setter
-    def permission(self, permission: Permission):
+    def permission(self, permission: PermissionType):
         self.__permission = permission
 
     @property
-    def constraints(self) -> List[Constraint]:
+    def constraints(self) -> List[OCLConstraint]:
         """The constraints of the policy rule."""
         return self.__constraints
 
     @constraints.setter
-    def constraints(self, constraints: List[Constraint]):
+    def constraints(self, constraints: List[OCLConstraint]):
         self.__constraints = constraints
 
 
-    def add_constraint(self, constraint: Constraint) -> PolicyRule:
+    def add_constraint(self, constraint: OCLConstraint) -> PolicyRule:
         """Add a constraint to the policy rule."""
         self.constraints.append(constraint)
         return self

@@ -54,7 +54,7 @@ class AgentPolicyExtensionJSONGenerator(GeneratorInterface):
             "subject": getattr(rule.subject, "id", None),
             "subject_name": getattr(rule.subject, "name", None),
             "resource": self._serialize_resource(rule.resource),
-            "permission": rule.permission.permission_type.value,
+            "permission": rule.permission.value,
         }
 
     def _serialize_delegation_rule(self, rule: DelegationRule) -> Dict[str, Any]:
@@ -66,7 +66,7 @@ class AgentPolicyExtensionJSONGenerator(GeneratorInterface):
             "agent": getattr(rule.agent, "id", None),
             "agent_name": getattr(rule.agent, "name", None),
             "resource": self._serialize_resource(rule.resource),
-            "permission": rule.permission.permission_type.value,
+            "permission": rule.permission.value,
             "constraints": {
                 "delegation_approved": bool(getattr(rule.constraints, "delegation_approved", True)),
                 "allow_autonomous_mode": bool(getattr(rule.constraints, "allow_autonomous_mode", True)),

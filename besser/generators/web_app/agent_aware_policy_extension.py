@@ -20,7 +20,7 @@ def _resource_key(resource: Any) -> str:
 
 
 def _rule_signature(rule: PolicyRule) -> tuple[str, str]:
-    return (_resource_key(rule.resource), rule.permission.permission_type.value)
+    return (_resource_key(rule.resource), rule.permission.value)
 
 
 def validate_agent_policy_extension(extension: AgentPolicyExtension) -> List[Dict[str, str]]:
@@ -44,13 +44,13 @@ def validate_agent_policy_extension(extension: AgentPolicyExtension) -> List[Dic
                 "code": "AGENT-VAL-001",
                 "message": f"Delegation rule '{rule.name}' references unknown agent '{rule.agent.id}'.",
             })
-        delegation_pairs.add((rule.agent.id, rule.delegator.id, _resource_key(rule.resource), rule.permission.permission_type.value))
+        delegation_pairs.add((rule.agent.id, rule.delegator.id, _resource_key(rule.resource), rule.permission.value))
         if _rule_signature(rule) not in user_allow_map.get(rule.delegator.id, set()):
             issues.append({
                 "level": "ERROR",
                 "code": "AGENT-ESC-001",
                 "message": (
-                    f"Delegation rule '{rule.name}' grants {rule.permission.permission_type.value} on "
+                    f"Delegation rule '{rule.name}' grants {rule.permission.value} on "
                     f"'{_resource_key(rule.resource)}' beyond delegator '{rule.delegator.name}' permissions."
                 ),
             })

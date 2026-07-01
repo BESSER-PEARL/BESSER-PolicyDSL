@@ -5,10 +5,16 @@ import sys
 from typing import Any, Dict
 
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-WORKSPACE_ROOT = REPO_ROOT.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+# Make the BESSER-PolicyML sources importable. This file lives at
+# .../BESSER-PolicyML/examples/ai_agent_example/scripts/<this file>, so the
+# package root (the directory that contains `besser/`) is parents[3].
+_THIS_FILE = Path(__file__).resolve()
+BESSER_ROOT = _THIS_FILE.parents[3]            # .../BESSER-PolicyML
+REPO_ROOT = _THIS_FILE.parents[1]              # .../ai_agent_example
+WORKSPACE_ROOT = BESSER_ROOT.parent
+for _p in (str(BESSER_ROOT), str(REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 
 from besser.BUML.metamodel.gui import GUIModel, Module, Screen, Text
@@ -16,12 +22,9 @@ from besser.BUML.metamodel.gui.binding import DataBinding
 from besser.BUML.metamodel.gui.dashboard import AgentComponent, FieldColumn, LookupColumn, Table
 from besser.BUML.metamodel.policy_aware import (
     EffectType,
-    Permission,
     PermissionType,
     Policy,
     PolicyRule,
-    Resource,
-    ResourceType,
     Role,
 )
 from besser.BUML.metamodel.policy_aware.agent_aware import (
@@ -43,6 +46,23 @@ from besser.BUML.metamodel.structural import (
 from besser.BUML.metamodel.state_machine.agent import Agent, AgentReply, Intent, WebSocketPlatform
 from besser.BUML.metamodel.state_machine.state_machine import Body
 from besser.generators.web_app.web_app_generator import WebAppGenerator
+
+
+class ActionResource:
+    """Lightweight stand-in for a backend/agent resource.
+
+    The policy_aware metamodel no longer defines a ``Resource`` class. Agent
+    delegation, validation and runtime evaluation key off a stable resource
+    ``id`` string (e.g. ``"book_create_action"``), so this minimal object just
+    carries an ``id`` and a human-readable ``name``.
+    """
+
+    def __init__(self, id: str, name: str | None = None):
+        self.id = id
+        self.name = name or id
+
+    def __repr__(self):
+        return f"ActionResource(id='{self.id}', name='{self.name}')"
 
 
 def build_domain_artifacts() -> Dict[str, Any]:
@@ -357,19 +377,19 @@ def build_backend_policy() -> Policy:
     faculty = Role(id="role_faculty", name="Faculty")
     student = Role(id="role_student", name="Student")
 
-    library_view = Resource(id="library_list_view", name="Library", resource_type=ResourceType.VIEW)
-    book_view = Resource(id="book_list_view", name="Book", resource_type=ResourceType.VIEW)
-    author_view = Resource(id="author_list_view", name="Author", resource_type=ResourceType.VIEW)
+    library_view = ActionResource(id="library_list_view", name="Library")
+    book_view = ActionResource(id="book_list_view", name="Book")
+    author_view = ActionResource(id="author_list_view", name="Author")
 
-    library_create = Resource(id="library_create_action", name="library_create_action", resource_type=ResourceType.ACTION)
-    book_create = Resource(id="book_create_action", name="book_create_action", resource_type=ResourceType.ACTION)
-    author_create = Resource(id="author_create_action", name="author_create_action", resource_type=ResourceType.ACTION)
-    library_edit = Resource(id="library_edit_action", name="library_edit_action", resource_type=ResourceType.ACTION)
-    book_edit = Resource(id="book_edit_action", name="book_edit_action", resource_type=ResourceType.ACTION)
-    author_edit = Resource(id="author_edit_action", name="author_edit_action", resource_type=ResourceType.ACTION)
+    library_create = ActionResource(id="library_create_action", name="library_create_action")
+    book_create = ActionResource(id="book_create_action", name="book_create_action")
+    author_create = ActionResource(id="author_create_action", name="author_create_action")
+    library_edit = ActionResource(id="library_edit_action", name="library_edit_action")
+    book_edit = ActionResource(id="book_edit_action", name="book_edit_action")
+    author_edit = ActionResource(id="author_edit_action", name="author_edit_action")
 
-    borrow_action = Resource(id="borrow_action", name="borrow_action", resource_type=ResourceType.ACTION)
-    author_email_field = Resource(id="author_email_field", name="author_email_field", resource_type=ResourceType.DATA)
+    borrow_action = ActionResource(id="borrow_action", name="borrow_action")
+    author_email_field = ActionResource(id="author_email_field", name="author_email_field")
 
     return Policy(
         id="library_backend_policy",
@@ -382,7 +402,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=library_view,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
             PolicyRule(
                 id="faculty_view_book",
@@ -390,7 +410,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=book_view,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
             PolicyRule(
                 id="faculty_view_author",
@@ -398,7 +418,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=author_view,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
             PolicyRule(
                 id="faculty_create_library",
@@ -406,7 +426,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=library_create,
-                permission=Permission(permission_type=PermissionType.CREATE),
+                permission=PermissionType.CREATE,
             ),
             PolicyRule(
                 id="faculty_create_book",
@@ -414,7 +434,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=book_create,
-                permission=Permission(permission_type=PermissionType.CREATE),
+                permission=PermissionType.CREATE,
             ),
             PolicyRule(
                 id="faculty_create_author",
@@ -422,7 +442,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=author_create,
-                permission=Permission(permission_type=PermissionType.CREATE),
+                permission=PermissionType.CREATE,
             ),
             PolicyRule(
                 id="faculty_edit_library",
@@ -430,7 +450,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=library_edit,
-                permission=Permission(permission_type=PermissionType.EDIT),
+                permission=PermissionType.EDIT,
             ),
             PolicyRule(
                 id="faculty_edit_book",
@@ -438,7 +458,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=book_edit,
-                permission=Permission(permission_type=PermissionType.EDIT),
+                permission=PermissionType.EDIT,
             ),
             PolicyRule(
                 id="faculty_edit_author",
@@ -446,7 +466,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=author_edit,
-                permission=Permission(permission_type=PermissionType.EDIT),
+                permission=PermissionType.EDIT,
             ),
             PolicyRule(
                 id="student_view_library",
@@ -454,7 +474,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=student,
                 resource=library_view,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
             PolicyRule(
                 id="student_view_book",
@@ -462,7 +482,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=student,
                 resource=book_view,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
             PolicyRule(
                 id="student_view_author",
@@ -470,7 +490,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=student,
                 resource=author_view,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
             PolicyRule(
                 id="faculty_borrow_allow",
@@ -478,7 +498,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.ALLOW,
                 subject=faculty,
                 resource=borrow_action,
-                permission=Permission(permission_type=PermissionType.CREATE),
+                permission=PermissionType.CREATE,
             ),
             PolicyRule(
                 id="student_email_deny",
@@ -486,7 +506,7 @@ def build_backend_policy() -> Policy:
                 effect=EffectType.DENY,
                 subject=student,
                 resource=author_email_field,
-                permission=Permission(permission_type=PermissionType.VIEW),
+                permission=PermissionType.VIEW,
             ),
         ],
     )
@@ -496,9 +516,9 @@ def build_agent_extension(user_policy: Policy) -> AgentPolicyExtension:
     faculty = Role(id="role_faculty", name="Faculty")
     library_agent = AIAgent(id="agent_library", name="LibraryAgent", autonomous_mode=False)
 
-    borrow_action = Resource(id="borrow_action", name="borrow_action", resource_type=ResourceType.ACTION)
-    book_create_action = Resource(id="book_create_action", name="book_create_action", resource_type=ResourceType.ACTION)
-    edit_book_metadata = Resource(id="edit_book_metadata", name="edit_book_metadata", resource_type=ResourceType.ACTION)
+    borrow_action = ActionResource(id="borrow_action", name="borrow_action")
+    book_create_action = ActionResource(id="book_create_action", name="book_create_action")
+    edit_book_metadata = ActionResource(id="edit_book_metadata", name="edit_book_metadata")
 
     agent_policy = Policy(
         id="library_agent_policy",
@@ -511,7 +531,7 @@ def build_agent_extension(user_policy: Policy) -> AgentPolicyExtension:
                 effect=EffectType.ALLOW,
                 subject=library_agent,
                 resource=borrow_action,
-                permission=Permission(permission_type=PermissionType.CREATE),
+                permission=PermissionType.CREATE,
             ),
             PolicyRule(
                 id="agent_create_book_allow",
@@ -519,7 +539,7 @@ def build_agent_extension(user_policy: Policy) -> AgentPolicyExtension:
                 effect=EffectType.ALLOW,
                 subject=library_agent,
                 resource=book_create_action,
-                permission=Permission(permission_type=PermissionType.CREATE),
+                permission=PermissionType.CREATE,
             ),
             PolicyRule(
                 id="agent_metadata_deny",
@@ -527,7 +547,7 @@ def build_agent_extension(user_policy: Policy) -> AgentPolicyExtension:
                 effect=EffectType.DENY,
                 subject=library_agent,
                 resource=edit_book_metadata,
-                permission=Permission(permission_type=PermissionType.EDIT),
+                permission=PermissionType.EDIT,
             ),
         ],
     )
@@ -538,7 +558,7 @@ def build_agent_extension(user_policy: Policy) -> AgentPolicyExtension:
         delegator=faculty,
         agent=library_agent,
         resource=borrow_action,
-        permission=Permission(permission_type=PermissionType.CREATE),
+        permission=PermissionType.CREATE,
         constraints=DelegationConstraint(
             delegation_approved=True,
             allow_autonomous_mode=True,
@@ -553,7 +573,7 @@ def build_agent_extension(user_policy: Policy) -> AgentPolicyExtension:
         delegator=faculty,
         agent=library_agent,
         resource=book_create_action,
-        permission=Permission(permission_type=PermissionType.CREATE),
+        permission=PermissionType.CREATE,
         constraints=DelegationConstraint(
             delegation_approved=True,
             allow_autonomous_mode=False,

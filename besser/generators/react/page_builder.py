@@ -1390,7 +1390,7 @@ class PageBuilderMixin:
             roles[role.id] = role.name
 
             resource = rule.resource
-            perm = rule.permission.permission_type.value
+            perm = rule.permission.value
             effect = rule.effect.value
 
             if Screen and isinstance(resource, Screen):

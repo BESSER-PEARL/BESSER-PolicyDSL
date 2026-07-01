@@ -2,7 +2,7 @@ import json
 from types import ModuleType
 from typing import Any, Dict, Iterable, List, Optional
 
-from besser.BUML.metamodel.policy_aware import Permission, Policy, PolicyRule, Resource, Role
+from besser.BUML.metamodel.policy_aware import Policy, PolicyRule, Role
 from besser.generators import GeneratorInterface
 
 
@@ -14,8 +14,8 @@ class PolicyJSONGenerator(GeneratorInterface):
         model: Any,
         output_dir: str = None,
         roles: Optional[Iterable[Role]] = None,
-        permissions: Optional[Iterable[Permission]] = None,
-        resources: Optional[Iterable[Resource]] = None,
+        permissions: Optional[Iterable[Any]] = None,
+        resources: Optional[Iterable[Any]] = None,
     ):
         self._policies: List[Policy] = self._extract_policies(model)
         if not self._policies:
@@ -46,7 +46,7 @@ class PolicyJSONGenerator(GeneratorInterface):
             role_by_id[role.id] = role
 
         for permission in self._provided_permissions:
-            perm_type = permission.permission_type.value
+            perm_type = permission.value
             if perm_type not in permission_types:
                 permission_types.append(perm_type)
 
@@ -61,7 +61,7 @@ class PolicyJSONGenerator(GeneratorInterface):
                 if getattr(rule.subject, "id", None):
                     role_by_id[rule.subject.id] = rule.subject
 
-                perm_type = rule.permission.permission_type.value
+                perm_type = rule.permission.value
                 if perm_type not in permission_types:
                     permission_types.append(perm_type)
 
@@ -168,17 +168,10 @@ class PolicyJSONGenerator(GeneratorInterface):
         for item in values:
             if isinstance(item, Role):
                 roles.append(item)
-            elif isinstance(item, Permission):
-                permissions.append(item)
-            elif isinstance(item, Resource):
-                resources.append(item)
 
         return roles, permissions, resources
 
-    def _serialize_rule_resource(self, resource: Any) -> tuple[Any, List[Resource]]:
-        if isinstance(resource, Resource):
-            return resource.id, [resource]
-
+    def _serialize_rule_resource(self, resource: Any) -> tuple:
         if isinstance(resource, (list, tuple, set)):
             return [self._extract_attribute_name(item) for item in resource], []
 
@@ -193,7 +186,7 @@ class PolicyJSONGenerator(GeneratorInterface):
             return identifier
         return str(item)
 
-    def _infer_entity(self, resource: Resource) -> Optional[str]:
+    def _infer_entity(self, resource: Any) -> Optional[str]:
         name = getattr(resource, "name", "") or ""
         for suffix in ("ListPage", "CreatePage", "EditPage", "DetailPage"):
             if name.endswith(suffix):

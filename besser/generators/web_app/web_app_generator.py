@@ -14,7 +14,7 @@ from urllib.parse import parse_qs
 
 from jinja2 import Environment, FileSystemLoader
 from besser.BUML.metamodel.gui import Button, ButtonActionType, ButtonType, GUIModel
-from besser.BUML.metamodel.policy_aware import EffectType, Permission, PermissionType, Policy, PolicyRule, Resource
+from besser.BUML.metamodel.policy_aware import EffectType, PermissionType, Policy, PolicyRule
 #agent_extnsion:
 from besser.BUML.metamodel.policy_aware.agent_aware import AgentPolicyExtension
 from besser.BUML.metamodel.structural import Class, DomainModel, Property
@@ -282,10 +282,10 @@ class WebAppGenerator(GeneratorInterface):
         gui_rules: list[PolicyRule] = []
         rule_keys: set[tuple[str, str, str, str, str]] = set()
 
-        perm_view = Permission(permission_type=PermissionType.VIEW)
-        perm_enable = Permission(permission_type=PermissionType.ENABLE)
-        perm_disable = Permission(permission_type=PermissionType.DISABLE)
-        perm_hide = Permission(permission_type=PermissionType.HIDE)
+        perm_view = PermissionType.VIEW
+        perm_enable = PermissionType.ENABLE
+        perm_disable = PermissionType.DISABLE
+        perm_hide = PermissionType.HIDE
 
         field_allow_map: dict[tuple[str, str], set[str]] = {}
         field_scope_map: dict[tuple[str, str], set[str]] = {}
@@ -296,7 +296,7 @@ class WebAppGenerator(GeneratorInterface):
             key = (
                 getattr(subject, "id", ""),
                 str(resource_name),
-                permission.permission_type.name,
+                permission.name,
                 effect.name,
                 rule_id,
             )
@@ -322,7 +322,7 @@ class WebAppGenerator(GeneratorInterface):
             subject = getattr(backend_rule, "subject", None)
             if subject is None:
                 continue
-            permission_type = getattr(getattr(backend_rule, "permission", None), "permission_type", None)
+            permission_type = getattr(backend_rule, "permission", None)
             effect = getattr(backend_rule, "effect", None)
             resource = getattr(backend_rule, "resource", None)
             role_entity_key = None
@@ -354,10 +354,13 @@ class WebAppGenerator(GeneratorInterface):
                         field_deny_map.setdefault(role_entity_key, set()).add(field_slug)
                 continue
 
-            if not isinstance(resource, Resource):
-                continue
-
+            # The metamodel no longer defines a Resource class; entity-level
+            # backend resources are now lightweight objects carrying a stable
+            # id (e.g. "book_list_view" / "book_edit_action"). Anything without
+            # such an id (already handled fields/lists above) is skipped.
             resource_id = str(getattr(resource, "id", "") or "")
+            if not resource_id:
+                continue
             entity_name = getattr(resource, "name", None) or resource_id.split("_", 1)[0].title()
             entity_slug = cls._policy_slug(entity_name)
             screen_resource = screen_map.get(entity_slug) or class_map.get(entity_slug)
