@@ -1,32 +1,27 @@
-"""
-Scenario 1: Back-end policy enforcement
 
-Generates a web application where access control is enforced
-at the back-end layer, with decisions propagated to the UI.
-"""
+import os
+import sys
 
-from ast import Import
+# Add BESSER-PolicyDSL to the path so the 'besser' package is importable
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "BESSER-PolicyDSL"))
 
 from besser.generators.web_app.web_app_generator import WebAppGenerator
 
-#Import your models here
+# Import your models
+from besser_model import domain_model, gui_model
+from policy_model_new_version import book_policy
 
-OUTPUT_DIR = "generated_app_scenario1" # optional
+# Output directory for generated app (relative to this script)
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generated_app")
 
-
-def main():
-    """Run Scenario 1 generation."""
+if __name__ == "__main__":
     generator = WebAppGenerator(
-        model=domain_model, # replace with your domain model
-        gui_model=gui_model, # replace with your GUI model
-        output_dir=OUTPUT_DIR, # optional
-        policy_model=book_policy, # replace with your back-end policy
+        model=domain_model,
+        gui_model=gui_model,
+        output_dir=OUTPUT_DIR,
+        policy_model=book_policy,
     )
 
     generator.generate()
 
-    print(f"✅ Scenario 1 generated successfully at: {OUTPUT_DIR}")
-
-
-if __name__ == "__main__":
-    main()
+    print("[OK] Scenario 1 app generated (backend policy-aware) ->", OUTPUT_DIR)

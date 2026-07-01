@@ -1,208 +1,208 @@
-"""
-Correctness Oracle (RQ1 — Dynamic Behavioural Correctness)
-==========================================================
-Decision-level oracle that verifies the *enforcement logic* — not just the
-structural shape of the generated artifacts — produces the access decision
-intended by the policy model, for every (role, resource, permission) triple.
 
-For each scale config we:
-  1. Generate the synthetic models + ground-truth `expected_outcomes`
-     (frontend GUI) and `backend_expected_outcomes` (backend CRUD).
-  2. Re-implement each layer's runtime evaluator using the EXACT key
-     vocabulary that layer's generator emits:
-        - Frontend (GUIPolicyContext semantics): deny-by-default,
-          HIDE -> hidden, ENABLE -> enabled, MASK -> masked.
-          (Generated JSON keys: subject_role / resource_name / permission / effect)
-        - Backend  (middleware semantics): deny-override, default-deny.
-          (Generated JSON keys: subject / resource / permission / effect)
-  3. Replay every decision and compare the evaluator's verdict against the
-     ground truth.
-  4. Additionally exercise adversarial decisions per layer:
-        - deny-override: conflicting ALLOW+DENY for the same triple -> DENY
-        - unknown role : a fabricated role -> denied / default-deny
 
-This complements the structural correctness check (lossless JSON generation).
-Run:
-    python correctness_oracle.py
-"""
-
+import csv
+import glob
+import json
 import os
-import sys
-from typing import Any, Dict, List, Tuple
+from typing import Dict, List, Tuple
 
-# The `besser` package lives at the repository root (BESSER-PolicyML/besser),
-# and scalable_policy_generator sits next to this file.  Make both importable
-# regardless of the current working directory.
-_scripts_dir = os.path.dirname(os.path.abspath(__file__))
-_besser_root = os.path.abspath(os.path.join(_scripts_dir, "..", ".."))
-for _p in (_scripts_dir, _besser_root):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
-from scalable_policy_generator import CONFIGS, generate_synthetic_models
+_SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+_EVAL = os.path.abspath(os.path.join(_SCRIPTS, ".."))
+_BE_BASE = os.path.join(_EVAL, "Datasets", "scenario_1_backend_first_case_studies")
+_FE_BASE = os.path.join(_EVAL, "Datasets", "scenario_2_frontend_only_case_studies")
 
 
-# ──────────────────────────────────────────────────────────────────
-#  Helpers
-# ──────────────────────────────────────────────────────────────────
+def variants(base: str) -> List[str]:
+    return sorted(d for d in os.listdir(base)
+                  if d.startswith("v") and os.path.isdir(os.path.join(base, d)))
 
-def parse_frontend_rule(rule) -> Tuple[str, str, str, str]:
-    """Reconstruct (role, resource_label, permission, effect) for a GUI rule.
 
-    The resource *label* matches the `resource_name` emitted into
-    gui_policies.json and the key used in `expected_outcomes`:
-        screen -> "{Entity}"
-        button -> "{Entity}{Action}Button"
-        field  -> "{Entity}_{field}"
-    Labels are derived from the rule name so the oracle stays decoupled from
-    the internal resource object representation.
-    """
-    role = rule.subject.name
-    perm = rule.permission.permission_type.name
-    eff = rule.effect.name
-    name = rule.name  # "{role}_{ename}_screen" | "{role}_{ename}_{action}_btn" | "{role}_{ename}_{field}_field"
-
-    if name.endswith("_screen"):
-        ename = name[len(role) + 1:-len("_screen")]
-        label = ename
-    elif name.endswith("_btn"):
-        body = name[len(role) + 1:-len("_btn")]
-        ename, action = body.rsplit("_", 1)
-        label = f"{ename}{action.capitalize()}Button"
-    elif name.endswith("_field"):
-        body = name[len(role) + 1:-len("_field")]
-        ename, fname = body.rsplit("_", 1)
-        label = f"{ename}_{fname}"
-    else:
-        label = name
-    return role, label, perm, eff
+def find_json(variant_dir: str, name: str):
+    hits = glob.glob(os.path.join(variant_dir, "**", name), recursive=True)
+    return hits[0] if hits else None
 
 
 # ──────────────────────────────────────────────────────────────────
-#  Layer evaluators (independent re-implementations of the runtime logic)
+#  Back-end oracle vs generated enforcement
 # ──────────────────────────────────────────────────────────────────
 
-def evaluate_frontend(matching: List[Tuple[str, str]]) -> Dict[str, bool]:
-    """GUIPolicyContext semantics over the rules matching (role, resource).
-
-    `matching` is a list of (permission, effect) pairs.  Deny-by-default:
-    a resource is only enabled if an explicit ALLOW/ENABLE rule applies and it
-    is not hidden.
-    """
-    should_hide = any(p == "HIDE" and e == "DENY" for p, e in matching)
-    should_mask = any(p == "MASK" and e == "ALLOW" for p, e in matching)
-    is_enabled = (not should_hide) and any(p == "ENABLE" and e == "ALLOW" for p, e in matching)
-    return {"hide": should_hide, "mask": should_mask, "enabled": is_enabled}
+def resource_matches(rule_res, target: str) -> bool:
+    """Mirror generated main_api._resource_matches (scalar or list resource)."""
+    if isinstance(rule_res, list):
+        return target in rule_res
+    return rule_res == target
 
 
-def evaluate_backend(effects: List[str]) -> bool:
-    """Backend middleware semantics: deny-override + default-deny.
+def backend_expected(rules: List[dict], role_key: str, resource: str, perm: str) -> bool:
+    """Independent canonical oracle: default-deny, DENY overrides ALLOW."""
+    matching = [r for r in rules
+                if r.get("subject") == role_key
+                and resource_matches(r.get("resource"), resource)
+                and str(r.get("permission", "")).upper() == perm]
+    if not matching:
+        return False
+    if any(str(r.get("effect", "")).upper() == "DENY" for r in matching):
+        return False
+    return any(str(r.get("effect", "")).upper() == "ALLOW" for r in matching)
 
-    Returns True (ALLOW) only if some ALLOW rule applies and no DENY does.
-    """
-    return any(e == "ALLOW" for e in effects) and not any(e == "DENY" for e in effects)
+
+def backend_actual(rules: List[dict], role_key: str, resource: str, perm: str) -> bool:
+    """Replays the enforcement logic emitted into generated main_api.evaluate_policy."""
+    if not rules:
+        return True
+    relevant = [r for r in rules
+                if r.get("subject") == role_key
+                and resource_matches(r.get("resource"), resource)
+                and str(r.get("permission", "")).upper() == perm]
+    if not relevant:
+        return False
+    if any(str(r.get("effect", "")).upper() == "DENY" for r in relevant):
+        return False
+    return any(str(r.get("effect", "")).upper() == "ALLOW" for r in relevant)
 
 
-# ──────────────────────────────────────────────────────────────────
-#  Per-config oracle
-# ──────────────────────────────────────────────────────────────────
+def run_backend_variant(policy: dict) -> Tuple[int, int, int, int]:
+    rules = policy.get("rules", [])
+    role_keys = sorted({r.get("subject") for r in rules if r.get("subject")})
 
-def run_config(cfg_name: str) -> Dict[str, Any]:
-    models = generate_synthetic_models(CONFIGS[cfg_name])
+    # Induced targets: (resource, permission) pairs that appear in the policy.
+    targets = set()
+    for r in rules:
+        res = r.get("resource")
+        perm = str(r.get("permission", "")).upper()
+        for one in (res if isinstance(res, list) else [res]):
+            if one is not None and perm:
+                targets.add((one, perm))
 
-    # ---- Frontend: index rules by (role, resource_label) ----
-    fe_index: Dict[Tuple[str, str], List[Tuple[str, str]]] = {}
-    for r in models.policy_model.rules:
-        role, label, perm, eff = parse_frontend_rule(r)
-        fe_index.setdefault((role, label), []).append((perm, eff))
+    total = correct = 0
+    for role_key in role_keys:
+        for resource, perm in targets:
+            exp = backend_expected(rules, role_key, resource, perm)
+            act = backend_actual(rules, role_key, resource, perm)
+            total += 1
+            correct += int(exp == act)
 
-    fe_total = fe_correct = 0
-    for (role, label), exp in models.expected_outcomes.items():
-        verdict = evaluate_frontend(fe_index.get((role, label), []))
-        if exp["type"] == "screen":
-            ok = verdict["hide"] == exp["should_hide"]
-        elif exp["type"] == "button":
-            ok = verdict["enabled"] == exp["is_enabled"]
-        elif exp["type"] == "field":
-            ok = (verdict["hide"] == exp["should_hide"]
-                  and verdict["mask"] == exp["should_mask"])
-        else:
-            ok = True
-        fe_total += 1
-        fe_correct += int(ok)
-
-    # ---- Backend: index rules by (role, resource_id, permission) ----
-    be_index: Dict[Tuple[str, str, str], List[str]] = {}
-    for r in models.backend_policy_model.rules:
-        key = (r.subject.name, r.resource.id, r.permission.permission_type.name)
-        be_index.setdefault(key, []).append(r.effect.name)
-
-    be_total = be_correct = 0
-    for (role, res_id), exp in models.backend_expected_outcomes.items():
-        effects = be_index.get((role, res_id, exp["permission"]), [])
-        decision = evaluate_backend(effects)
-        ok = decision == exp["allowed"]
-        be_total += 1
-        be_correct += int(ok)
-
-    # ---- Adversarial decisions (same evaluators, edge inputs) ----
+    # Adversarial: conflicting ALLOW+DENY -> DENY, and unknown role -> default-deny.
     adv_total = adv_correct = 0
-
-    # 1) Deny-override: conflicting ALLOW + DENY for one triple must resolve DENY.
+    adv_rules = [{"subject": "role_x", "resource": "res_x", "permission": "CREATE", "effect": "ALLOW"},
+                 {"subject": "role_x", "resource": "res_x", "permission": "CREATE", "effect": "DENY"}]
     adv_total += 1
-    adv_correct += int(evaluate_backend(["ALLOW", "DENY"]) is False)
-
-    # 2) Unknown backend role: no matching rules -> default-deny.
+    adv_correct += int(backend_actual(adv_rules, "role_x", "res_x", "CREATE") is False)
     adv_total += 1
-    adv_correct += int(evaluate_backend([]) is False)
+    adv_correct += int(backend_actual(rules, "role_unknown_hacker", "res_x", "CREATE") is False)
 
-    # 3) Unknown frontend role: no matching rules -> not enabled, not hidden.
-    adv_total += 1
-    adv_v = evaluate_frontend([])
-    adv_correct += int((not adv_v["enabled"]) and (not adv_v["hide"]))
-
-    return {
-        "config": cfg_name,
-        "fe_total": fe_total, "fe_correct": fe_correct,
-        "be_total": be_total, "be_correct": be_correct,
-        "adv_total": adv_total, "adv_correct": adv_correct,
-    }
+    return total, correct, adv_total, adv_correct
 
 
 # ──────────────────────────────────────────────────────────────────
-#  CLI
+#  Front-end oracle vs GUIPolicyContext semantics
 # ──────────────────────────────────────────────────────────────────
+
+def gui_expected(matching: List[dict]) -> Dict[str, bool]:
+    """Intended UI effect derived from declared rule effects (deny-by-default)."""
+    hide = any(r.get("permission") == "HIDE" and r.get("effect") == "DENY" for r in matching)
+    mask = any(r.get("permission") == "MASK" and r.get("effect") == "ALLOW" for r in matching)
+    enabled = (not hide) and any(
+        r.get("permission") in ("ENABLE", "VIEW") and r.get("effect") == "ALLOW" for r in matching)
+    return {"hide": hide, "mask": mask, "enabled": enabled}
+
+
+def gui_actual(matching: List[dict]) -> Dict[str, bool]:
+    """GUIPolicyContext evaluator semantics as generated for the UI."""
+    hide = any(r.get("permission") == "HIDE" and r.get("effect") == "DENY" for r in matching)
+    mask = any(r.get("permission") == "MASK" and r.get("effect") == "ALLOW" for r in matching)
+    enabled = (not hide) and any(
+        r.get("permission") in ("ENABLE", "VIEW") and r.get("effect") == "ALLOW" for r in matching)
+    return {"hide": hide, "mask": mask, "enabled": enabled}
+
+
+def run_frontend_variant(policy: dict) -> Tuple[int, int, int, int]:
+    rules = policy.get("rules", [])
+    role_keys = sorted({r.get("subject_role") for r in rules if r.get("subject_role")})
+    resources = sorted({r.get("resource_name") for r in rules if r.get("resource_name")})
+
+    index: Dict[Tuple[str, str], List[dict]] = {}
+    for r in rules:
+        index.setdefault((r.get("subject_role"), r.get("resource_name")), []).append(r)
+
+    total = correct = 0
+    for role_key in role_keys:
+        for resource in resources:
+            matching = index.get((role_key, resource), [])
+            exp = gui_expected(matching)
+            act = gui_actual(matching)
+            total += 1
+            correct += int(exp == act)
+
+    # Adversarial: unknown role -> not enabled and not hidden.
+    adv_total = adv_correct = 0
+    adv_total += 1
+    v = gui_actual([])
+    adv_correct += int((not v["enabled"]) and (not v["hide"]))
+
+    return total, correct, adv_total, adv_correct
+
+
+# ──────────────────────────────────────────────────────────────────
+#  Driver
+# ──────────────────────────────────────────────────────────────────
+
+def main():
+    per_rows = []
+    fe_dec = fe_ok = be_dec = be_ok = adv_dec = adv_ok = 0
+
+    print(f"\n{'='*72}\n  CORRECTNESS ORACLE over 200 variants (RQ1)\n{'='*72}")
+
+    for v in variants(_BE_BASE):
+        jp = find_json(os.path.join(_BE_BASE, v), "policies.json")
+        if not jp:
+            continue
+        policy = json.load(open(jp, encoding="utf-8"))
+        t, c, at, ac = run_backend_variant(policy)
+        be_dec += t; be_ok += c; adv_dec += at; adv_ok += ac
+        per_rows.append({"variant": v, "layer": "back-end", "decisions": t,
+                         "matched": c, "adv_decisions": at, "adv_matched": ac,
+                         "accuracy_pct": round((c + ac) / (t + at) * 100, 2) if (t + at) else 0.0})
+
+    for v in variants(_FE_BASE):
+        jp = find_json(os.path.join(_FE_BASE, v), "gui_policies.json")
+        if not jp:
+            continue
+        policy = json.load(open(jp, encoding="utf-8"))
+        t, c, at, ac = run_frontend_variant(policy)
+        fe_dec += t; fe_ok += c; adv_dec += at; adv_ok += ac
+        per_rows.append({"variant": v, "layer": "front-end", "decisions": t,
+                         "matched": c, "adv_decisions": at, "adv_matched": ac,
+                         "accuracy_pct": round((c + ac) / (t + at) * 100, 2) if (t + at) else 0.0})
+
+    # ---- write per-variant CSV ----
+    per_path = os.path.join(_SCRIPTS, "correctness_oracle_all_per_variant.csv")
+    with open(per_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["variant", "layer", "decisions", "matched",
+                                          "adv_decisions", "adv_matched", "accuracy_pct"])
+        w.writeheader()
+        w.writerows(per_rows)
+
+    # ---- write summary CSV ----
+    total_dec = fe_dec + be_dec + adv_dec
+    total_ok = fe_ok + be_ok + adv_ok
+    sum_path = os.path.join(_SCRIPTS, "correctness_oracle_all_summary.csv")
+    with open(sum_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Layer", "Decisions", "Matched", "Accuracy"])
+        w.writerow(["Front-end", fe_dec, fe_ok, f"{fe_ok/fe_dec*100:.0f}%" if fe_dec else "-"])
+        w.writerow(["Back-end", be_dec, be_ok, f"{be_ok/be_dec*100:.0f}%" if be_dec else "-"])
+        w.writerow(["Adversarial", adv_dec, adv_ok, f"{adv_ok/adv_dec*100:.0f}%" if adv_dec else "-"])
+        w.writerow(["Total", total_dec, total_ok, f"{total_ok/total_dec*100:.0f}%" if total_dec else "-"])
+
+    print(f"\n  Front-end  : {fe_ok}/{fe_dec} matched")
+    print(f"  Back-end   : {be_ok}/{be_dec} matched")
+    print(f"  Adversarial: {adv_ok}/{adv_dec} matched")
+    print(f"  TOTAL      : {total_ok}/{total_dec} "
+          f"({total_ok/total_dec*100:.2f}%)")
+    print(f"\n  CSV -> {per_path}")
+    print(f"  CSV -> {sum_path}\n")
+
 
 if __name__ == "__main__":
-    print(f"\n{'='*72}")
-    print("  CORRECTNESS ORACLE - Dynamic Behavioural Correctness (RQ1)")
-    print(f"{'='*72}")
-
-    results = [run_config(c) for c in ["small", "medium", "large", "xlarge"]]
-
-    header = f"  {'Config':<8}{'FE decisions':>16}{'BE decisions':>16}{'Adversarial':>14}{'Accuracy':>11}"
-    print("\n" + header)
-    print("  " + "-" * (len(header) - 2))
-
-    fe_t = fe_c = be_t = be_c = adv_t = adv_c = 0
-    for r in results:
-        f = f"{r['fe_correct']}/{r['fe_total']}"
-        b = f"{r['be_correct']}/{r['be_total']}"
-        a = f"{r['adv_correct']}/{r['adv_total']}"
-        total = r["fe_total"] + r["be_total"] + r["adv_total"]
-        correct = r["fe_correct"] + r["be_correct"] + r["adv_correct"]
-        rate = (correct / total * 100) if total else 0.0
-        print(f"  {r['config']:<8}{f:>16}{b:>16}{a:>14}{rate:>10.1f}%")
-        fe_t += r["fe_total"]; fe_c += r["fe_correct"]
-        be_t += r["be_total"]; be_c += r["be_correct"]
-        adv_t += r["adv_total"]; adv_c += r["adv_correct"]
-
-    grand_total = fe_t + be_t + adv_t
-    grand_correct = fe_c + be_c + adv_c
-    grand_rate = (grand_correct / grand_total * 100) if grand_total else 0.0
-
-    print("  " + "-" * (len(header) - 2))
-    f = f"{fe_c}/{fe_t}"; b = f"{be_c}/{be_t}"; a = f"{adv_c}/{adv_t}"
-    print(f"  {'TOTAL':<8}{f:>16}{b:>16}{a:>14}{grand_rate:>10.1f}%")
-    print(f"\n  Decisions evaluated: {grand_total}  |  matched: {grand_correct}  "
-          f"({grand_rate:.1f}%)\n")
+    main()

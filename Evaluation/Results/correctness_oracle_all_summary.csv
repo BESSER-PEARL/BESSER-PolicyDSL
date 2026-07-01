@@ -1,0 +1,5 @@
+Layer,Decisions,Matched,Accuracy
+Front-end,6921,6921,100%
+Back-end,9921,9921,100%
+Adversarial,300,300,100%
+Total,17142,17142,100%

@@ -3,7 +3,7 @@ PolicyDSL Web App Examples (Two Scenarios)
 
 These examples show how the **PolicyDSL pipeline** turns a *code-defined* access-control
 policy into a **policy-aware data-driven application**. Both live under
-``extended_examples/two_scenarios_examples/`` and target the same *Library* domain
+``examples/two_scenarios_examples/`` and target the same *Library* domain
 (roles: ``Librarian``, ``Faculty``, ``Student``; entities: ``Book``, ``Author``,
 ``Library``), but they exercise two different entry points of the pipeline:
 
@@ -41,7 +41,7 @@ into a Policy.
 Scenario 1 — Backend-first
 --------------------------
 
-Location: ``extended_examples/two_scenarios_examples/scenario_1_backend_first/``
+Location: ``examples/two_scenarios_examples/scenario_1_backend_first/``
 
 .. code-block:: text
 
@@ -93,7 +93,7 @@ Run it from the scenario directory:
 
 .. code-block:: bash
 
-   cd extended_examples/two_scenarios_examples/scenario_1_backend_first
+   cd examples/two_scenarios_examples/scenario_1_backend_first
    python script_backed_frontend.py
 
 The generated app appears in ``generated_app/``. The backend policy is serialized
@@ -103,7 +103,7 @@ rules), and the FastAPI backend enforces it at the API layer.
 Scenario 2 — Frontend-only
 --------------------------
 
-Location: ``extended_examples/two_scenarios_examples/scenario_2_frontend_only/``
+Location: ``examples/two_scenarios_examples/scenario_2_frontend_only/``
 
 .. code-block:: text
 
@@ -147,14 +147,14 @@ The script passes the policy through ``gui_policy_model=``:
 
 .. code-block:: python
 
-   from besser_model_for_frontend import domain_model, gui_model
+   from besser_model import domain_model, gui_model
    from policy_model_gui import library_policy
    from besser.generators.web_app.web_app_generator import WebAppGenerator
 
    generator = WebAppGenerator(
        model=domain_model,
        gui_model=gui_model,
-       output_dir="generated_app",
+       output_dir="generated_app_s_2",
        gui_policy_model=library_policy,
    )
    generator.generate()
@@ -163,11 +163,11 @@ Run it from the scenario directory:
 
 .. code-block:: bash
 
-   cd extended_examples/two_scenarios_examples/scenario_2_frontend_only
+   cd examples/two_scenarios_examples/scenario_2_frontend_only
    python script_frontend.py
 
 Here the policy is serialized to
-``generated_app/frontend/public/gui_policies.json`` and is enforced in the React
+``generated_app_s_2/frontend/public/gui_policies.json`` and is enforced in the React
 frontend (screen routing, button state, and field masking/hiding).
 
 

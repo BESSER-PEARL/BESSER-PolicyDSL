@@ -35,6 +35,21 @@ The generated policy-aware data-driven application pipeline follows these stages
 4. Generate the application backend and frontend.
 5. Optionally compose the NL and AI-agent-aware extensions on top of the same policy core.
 
+## Specifying Policies
+
+Policies can be authored in two ways. Both paths produce the same BESSER `Policy` / `PolicyRule` objects, which are validated and then serialized into the runtime JSON artifacts.
+
+### 1. Programmatically (Python)
+
+Since B-UML is the modeling backbone of BESSER, policies can be defined directly in Python by instantiating the metaclasses of the metamodel (`Role`, `PolicyRule`, `PermissionType`, `EffectType`, `Policy`) and referencing the target `NamedElement`s of the Structural and GUI models. This gives full, explicit control over every rule.
+
+
+
+### 2. Natural language (LLM-assisted)
+
+Alternatively, describe the intended access rules in plain natural language and let an LLM perform the transformation into the same metaclass instances.
+
+
 ## Installation
 Follow these steps to set up PolicyDSL locally.
 
