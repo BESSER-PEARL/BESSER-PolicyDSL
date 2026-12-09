@@ -11,25 +11,41 @@ The editor is available at: https://editor.besser-pearl.org
 import asyncio
 import logging
 import os
+from typing import Optional
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
 from starlette.responses import Response as StarletteResponse
 
-from besser.utilities.web_modeling_editor.backend.middleware import setup_middleware
+try:
+    from besser.llm.catalog import load_model_catalog
+except ImportError:
+    def load_model_catalog(): pass
+
+try:
+    from besser.utilities.provenance import get_besser_version, get_build_sha
+except ImportError:
+    def get_besser_version(): return "unknown"
+    def get_build_sha(): return "unknown"
+
+try:
+    from besser.utilities.web_modeling_editor.backend.middleware import setup_middleware
+except ImportError:
+    def setup_middleware(app): pass
 
 # Backend constants (no circular dependency risk)
 from besser.utilities.web_modeling_editor.backend.constants.constants import (
+    MAX_REQUEST_SIZE,
     API_VERSION,
     DEFAULT_CORS_ORIGINS,
 )
 
-# Pre-load services.converters before config to avoid circular import:
-# config -> baf_generator -> services.converters -> services/__init__ -> deployment -> config
+# Pre-load services.converters before config to avoid circular import
 import besser.utilities.web_modeling_editor.backend.services.converters  # noqa: F401
 
 # Backend configuration (safe now that converters are loaded)
@@ -55,23 +71,86 @@ from besser.utilities.web_modeling_editor.backend.services.cleanup import (
     schedule_cleanup,
 )
 
-# Deployment routers (already separate files)
-from besser.utilities.web_modeling_editor.backend.services.deployment import (
-    github_oauth_router,
-    github_deploy_router,
-)
-
-# Application routers
+# Application routers (always present)
 from besser.utilities.web_modeling_editor.backend.routers import (
+    github_oauth,
     generation_router,
     conversion_router,
     validation_router,
     deployment_router,
 )
 
-logger = logging.getLogger(__name__)
+try:
+    from besser.utilities.web_modeling_editor.backend.routers import github_deploy_api
+    _HAS_GITHUB_DEPLOY_ROUTER = True
+except ImportError:
+    _HAS_GITHUB_DEPLOY_ROUTER = False
 
-MAX_REQUEST_SIZE = 50 * 1024 * 1024  # 50MB
+# Optional routers (new in BESSER-master, present if installed)
+try:
+    from besser.utilities.web_modeling_editor.backend.routers import kg_router
+    _HAS_KG_ROUTER = True
+except ImportError:
+    _HAS_KG_ROUTER = False
+
+try:
+    from besser.utilities.web_modeling_editor.backend.routers import spec_driven_router
+    _HAS_SPEC_DRIVEN_ROUTER = True
+except ImportError:
+    _HAS_SPEC_DRIVEN_ROUTER = False
+
+try:
+    from besser.utilities.web_modeling_editor.backend.routers import telemetry_router
+    _HAS_TELEMETRY_ROUTER = True
+except ImportError:
+    _HAS_TELEMETRY_ROUTER = False
+
+try:
+    from besser.utilities.web_modeling_editor.backend.routers import agent_simulator_router
+    _HAS_AGENT_SIMULATOR_ROUTER = True
+except ImportError:
+    _HAS_AGENT_SIMULATOR_ROUTER = False
+
+# Per-app state, built in the lifespan
+from besser.utilities.web_modeling_editor.backend.services.agent_simulation import AgentSimulatorState
+from besser.utilities.web_modeling_editor.backend.services.deployment.session_store import GitHubSessions
+
+try:
+    from besser.utilities.web_modeling_editor.backend.services.kg.validation import consistency_check_slots
+    _HAS_KG_VALIDATION = True
+except ImportError:
+    _HAS_KG_VALIDATION = False
+    def consistency_check_slots(): return None
+
+try:
+    from besser.utilities.web_modeling_editor.backend.services.reverse_engineering import sdmx_import_slots
+    _HAS_REVERSE_ENGINEERING = True
+except ImportError:
+    _HAS_REVERSE_ENGINEERING = False
+    def sdmx_import_slots(): return None
+
+try:
+    from besser.utilities.web_modeling_editor.backend.services.validators.alloy.semantic_consistency import (
+        semantic_check_slots,
+    )
+    _HAS_SEMANTIC_CHECK = True
+except ImportError:
+    _HAS_SEMANTIC_CHECK = False
+    def semantic_check_slots(): return None
+
+try:
+    from besser.utilities.web_modeling_editor.backend.services.spec_driven import (
+        SpecDrivenRuntime,
+    )
+    from besser.utilities.web_modeling_editor.backend.services.spec_driven.run_record import enable_run_log
+    _HAS_SPEC_DRIVEN = True
+except ImportError:
+    _HAS_SPEC_DRIVEN = False
+    def enable_run_log(): pass
+
+from besser.utilities.web_modeling_editor.backend.settings import BackendSettings, get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -96,56 +175,61 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
-class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
-    """Reject requests that exceed MAX_REQUEST_SIZE."""
+class RequestSizeLimitMiddleware:
+    """Reject requests that exceed MAX_REQUEST_SIZE.
 
-    async def dispatch(self, request: Request, call_next):
-        content_length = request.headers.get("content-length")
-        if content_length and int(content_length) > MAX_REQUEST_SIZE:
-            return StarletteResponse("Request too large", status_code=413)
+    Pure ASGI on purpose, and not ``BaseHTTPMiddleware``. Inspects
+    ``content-length`` and counts bytes as they stream past, leaving the body
+    untouched for the application to read normally.
+    """
 
-        # For requests without content-length or to prevent spoofing,
-        # wrap the body stream to enforce the limit
-        if request.method in ("POST", "PUT", "PATCH"):
-            body = await request.body()
-            if len(body) > MAX_REQUEST_SIZE:
-                return StarletteResponse("Request too large", status_code=413)
+    def __init__(self, app, max_size: Optional[int] = None):
+        self.app = app
+        self.max_size = MAX_REQUEST_SIZE if max_size is None else max_size
 
-        return await call_next(request)
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http":
+            return await self.app(scope, receive, send)
 
+        headers = dict(scope.get("headers") or [])
+        declared = headers.get(b"content-length")
+        if declared:
+            try:
+                if int(declared) > self.max_size:
+                    return await StarletteResponse(
+                        "Request too large", status_code=413)(scope, receive, send)
+            except ValueError:
+                pass
 
-# ---------------------------------------------------------------------------
-# Startup: environment variable validation
-# ---------------------------------------------------------------------------
+        seen = 0
 
-_REQUIRED_ENV_VARS = [
-    "GITHUB_CLIENT_ID",
-    "GITHUB_CLIENT_SECRET",
-]
+        async def counting_receive():
+            nonlocal seen
+            message = await receive()
+            if message.get("type") == "http.request":
+                seen += len(message.get("body", b"") or b"")
+                if seen > self.max_size:
+                    logger.warning(
+                        "Request body exceeded %d bytes with content-length %r; "
+                        "cutting the stream", self.max_size, declared)
+                    return {"type": "http.disconnect"}
+            return message
 
-_OPTIONAL_ENV_VARS = [
-    "SMTP_PASSWORD",
-    "OPENAI_API_KEY",
-]
+        return await self.app(scope, counting_receive, send)
 
 
 def _validate_env_vars() -> None:
-    """Check that expected environment variables are set and log diagnostics.
-
-    Required variables trigger ``logger.error`` when absent; optional ones
-    trigger ``logger.warning``.  The application is **not** terminated so
-    that services which do not depend on the missing variables can still
-    operate (graceful degradation).
-    """
-    for var in _REQUIRED_ENV_VARS:
-        if not os.environ.get(var):
-            logger.error(
-                "Required environment variable %s is not set. "
-                "Features depending on it will not work.", var,
-            )
-
-    for var in _OPTIONAL_ENV_VARS:
-        if not os.environ.get(var):
+    """Log a warning for each optional environment variable that is not set."""
+    settings = BackendSettings()
+    optional = {
+        "GITHUB_CLIENT_ID": settings.github_client_id,
+        "GITHUB_CLIENT_SECRET": settings.github_client_secret.get_secret_value(),
+        "SMTP_PASSWORD": settings.smtp_password.get_secret_value(),
+        "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY"),
+        "AGENT_SIMULATOR_API_TOKEN": settings.agent_simulator_api_token.get_secret_value(),
+    }
+    for var, value in optional.items():
+        if not value:
             logger.warning(
                 "Optional environment variable %s is not set. "
                 "Related functionality will be unavailable.", var,
@@ -153,22 +237,60 @@ def _validate_env_vars() -> None:
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(app: FastAPI):
     _validate_env_vars()
+    if _HAS_SPEC_DRIVEN:
+        enable_run_log()
+    load_model_catalog()
 
-    # Run an immediate cleanup of stale temp files left from previous runs,
-    # then schedule a background task that repeats every hour.
     cleanup_old_temp_files()
     cleanup_task = schedule_cleanup()
 
+    app.state.github_sessions = GitHubSessions.create(get_settings())
+    app.state.agent_simulator = AgentSimulatorState.create(get_settings())
+    app.state.kg_consistency_slots = consistency_check_slots()
+    app.state.sdmx_import_slots = sdmx_import_slots()
+    app.state.semantic_check_slots = semantic_check_slots()
+
+    smart_gen_sweeper = None
+    durable_run_sweeper = None
+
+    if _HAS_SPEC_DRIVEN:
+        from besser.utilities.web_modeling_editor.backend.services.spec_driven import SpecDrivenRuntime
+        runtime = SpecDrivenRuntime.create(get_settings())
+        app.state.spec_driven = runtime
+        logger.info("Spec-driven runtime started (%d run slots)", get_settings().llm_max_concurrent_runs)
+        await runtime.registry.restore_persisted()
+        smart_gen_sweeper = asyncio.create_task(
+            runtime.registry.periodic_sweep(),
+            name="spec-driven-registry-sweeper",
+        )
+        durable_run_sweeper = asyncio.create_task(
+            runtime.durable_runs.periodic_sweep(get_settings().llm_download_ttl_seconds),
+            name="spec-driven-durable-run-sweeper",
+        )
+
     yield
 
-    # Cancel the periodic cleanup task on shutdown.
     cleanup_task.cancel()
     try:
         await cleanup_task
     except asyncio.CancelledError:
         pass
+
+    if _HAS_SPEC_DRIVEN and smart_gen_sweeper and durable_run_sweeper:
+        smart_gen_sweeper.cancel()
+        durable_run_sweeper.cancel()
+        try:
+            await smart_gen_sweeper
+        except asyncio.CancelledError:
+            pass
+        try:
+            await durable_run_sweeper
+        except asyncio.CancelledError:
+            pass
+        app.state.spec_driven.close()
+        logger.info("Spec-driven runtime stopped")
 
 
 # Initialize FastAPI application
@@ -184,33 +306,60 @@ app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestSizeLimitMiddleware)
 
 # Configure CORS middleware
-_cors_env = os.environ.get("CORS_ORIGINS", "")
+_cors_env = get_settings().cors_origins
 ALLOWED_ORIGINS = [origin.strip() for origin in _cors_env.split(",") if origin.strip()] if _cors_env else DEFAULT_CORS_ORIGINS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-GitHub-Session", "Content-Disposition", "Authorization"],
-    expose_headers=["Content-Disposition"],
+    allow_headers=["Content-Type", "X-GitHub-Session", "Content-Disposition",
+                   "Authorization", "Idempotency-Key"],
+    expose_headers=["Content-Disposition", "X-BESSER-Run-Id"],
 )
 
-# Request logging middleware (outermost – added last so it wraps everything)
+# Request logging middleware (outermost)
 setup_middleware(app)
 
-
 # Include GitHub OAuth and deployment routers
-app.include_router(github_oauth_router, prefix="/besser_api")
-app.include_router(github_deploy_router, prefix="/besser_api")
+app.include_router(github_oauth.router, prefix="/besser_api")
+if _HAS_GITHUB_DEPLOY_ROUTER:
+    app.include_router(github_deploy_api.router, prefix="/besser_api")
 
-# Include application routers
+# Include core application routers
 app.include_router(generation_router.router)
 app.include_router(conversion_router.router)
 app.include_router(validation_router.router)
 app.include_router(deployment_router.router)
 
+# Include optional routers (present when the corresponding service is installed)
+if _HAS_KG_ROUTER:
+    app.include_router(kg_router.router)
+    app.include_router(kg_router.legacy_router)
+
+if _HAS_SPEC_DRIVEN_ROUTER:
+    app.include_router(spec_driven_router.router)
+
+if _HAS_TELEMETRY_ROUTER:
+    app.include_router(telemetry_router.router)
+
+if _HAS_AGENT_SIMULATOR_ROUTER:
+    app.include_router(agent_simulator_router.router)
+
 
 # Exception handlers
+_REDACTED_VALIDATION_ERROR_KEYS = frozenset({"input", "ctx"})
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error_handler(request, exc):
+    errors = [
+        {key: value for key, value in error.items() if key not in _REDACTED_VALIDATION_ERROR_KEYS}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+
+
 @app.exception_handler(ConversionError)
 async def conversion_error_handler(request, exc):
     return JSONResponse(status_code=400, content={"detail": str(exc)})
@@ -237,15 +386,12 @@ async def health_check():
 # API Root Endpoint
 @app.get("/besser_api/", response_model=ApiInfoResponse)
 def get_api_root():
-    """
-    Get API root information.
-
-    Returns:
-        dict: Basic API information including available generators
-    """
+    """Get API root information."""
     return {
         "message": "BESSER Backend API",
         "version": API_VERSION,
+        "besser_version": get_besser_version(),
+        "besser_build": get_build_sha(),
         "supported_generators": list(SUPPORTED_GENERATORS.keys()),
         "endpoints": {
             "generate": "/besser_api/generate-output",
@@ -256,26 +402,23 @@ def get_api_root():
             "get_project_json_model": "/besser_api/get-project-json-model",
             "get_json_model": "/besser_api/get-json-model",
             "validate_diagram": "/besser_api/validate-diagram",
-            "csv_to_domain_model": "/besser_api/csv-to-domain-model",
-            "get_json_model_from_image": "/besser_api/get-json-model-from-image",
-            "get_json_model_from_kg": "/besser_api/get-json-model-from-kg",
-            "transform_agent_model": "/besser_api/transform-agent-model-json",
-            "recommend_agent_config_llm": "/besser_api/recommend-agent-config-llm",
-            "get_agent_config_manual_mapping": "/besser_api/agent-config-manual-mapping",
-            "recommend_agent_config_mapping": "/besser_api/recommend-agent-config-mapping",
-            "feedback": "/besser_api/feedback",
-            "check_ocl": "/besser_api/check-ocl (deprecated, use validate-diagram)"
         }
     }
 
 
+def run(host: str = "0.0.0.0", port: int = 9000, log_level: str = "info") -> None:
+    """Serve ``app`` with uvicorn until interrupted."""
+    import uvicorn
+    uvicorn.run(app, host=host, port=port, log_level=log_level)
+
+
+def main(argv: Optional[list] = None) -> None:
+    """Parse ``--host`` / ``--port`` / ``--log-level`` and run the server."""
+    from besser.utilities.web_modeling_editor.backend.cli import build_parser
+    args = build_parser().parse_args(argv)
+    run(host=args.host, port=args.port, log_level=args.log_level)
+
+
 # Main application entry point
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=9000,
-        log_level="info"
-    )
-#The editor is available at: https://editor.besser-pearl.org
+    main()
