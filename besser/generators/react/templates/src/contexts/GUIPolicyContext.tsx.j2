@@ -57,8 +57,14 @@ export const GUIPolicyProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     // ---------- helpers ----------
 
   const getRoleKey = (userRole: string): string => {
-    const normalized = userRole.trim().toLowerCase();
-    return normalized.startsWith("role_") ? normalized : `role_${normalized}`;
+    // Apply the same slug transformation as the Python generator (_slug):
+    // lowercase, replace any non-alphanumeric run with "_", strip leading/trailing "_".
+    const slug = userRole
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return slug.startsWith("role_") ? slug : `role_${slug}`;
   };
 
   const getRulesForResource = (resourceName: string, userRole: string): GUIPolicyRule[] => {

@@ -27,14 +27,14 @@ interface PolicyContextValue {
 
   canPerformAction: (resourceName: string, permission: string, userRole: string) => boolean;
   getUIEffect: (resourceName: string, userRole: string) => "enabled" | "disabled" | "hidden";
-  getViewableAttributes: (userRole: string) => string[];
+  getViewableAttributes: (userRole: string, entity?: string) => string[];
 }
 
 const PolicyContext = createContext<PolicyContextValue | undefined>(undefined);
 
 export const PolicyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [policies, setPolicies] = useState<Policy | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchPolicies = async () => {
@@ -42,7 +42,8 @@ export const PolicyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setLoading(true);
       setError(null);
 
-      const response = await fetch("http://localhost:8000/policies/");
+      const backendBase = (import.meta as any).env?.VITE_API_URL || "http://localhost:8000";
+      const response = await fetch(`${backendBase}/policies/`);
       if (!response.ok) {
         throw new Error(`Failed to fetch policies: ${response.status}`);
       }
@@ -70,7 +71,13 @@ export const PolicyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     rule.resource_name ?? (typeof rule.resource === "string" ? rule.resource : undefined);
 
   const canPerformAction = (resourceName: string, permission: string, userRole: string): boolean => {
-    if (!policies) return false;
+    // When the policy backend is unavailable (fetch failed) or hasn't responded
+    // yet, allow access — blocking all users because the policy endpoint is down
+    // would be worse than letting them through.
+    if (!policies) return true;
+
+    // If no rules exist at all, treat the app as unrestricted.
+    if (!policies.rules || policies.rules.length === 0) return true;
 
     const roleKey = getRoleKey(userRole);
     const relevantRules = policies.rules.filter(
@@ -78,6 +85,8 @@ export const PolicyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         getRuleResourceName(rule) === resourceName && getRuleRole(rule) === roleKey && rule.permission === permission
     );
 
+    // No rule covers this role+resource+permission combination — the policy
+    // uses an explicit-allow model, so an absent rule means no access.
     if (relevantRules.length === 0) return false;
     if (relevantRules.some((rule) => rule.effect === "DENY")) return false;
     return relevantRules.some((rule) => rule.effect === "ALLOW");
@@ -100,7 +109,7 @@ export const PolicyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return "hidden";
   };
 
-  const getViewableAttributes = (userRole: string): string[] => {
+  const getViewableAttributes = (userRole: string, entity?: string): string[] => {
     if (!policies) return [];
 
     const roleKey = getRoleKey(userRole);
@@ -110,11 +119,26 @@ export const PolicyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     if (attributeRules.length === 0) return [];
 
+    // Field-visibility resources are entity-scoped as "entity.attribute"
+    // (e.g. "author.name"). When an `entity` is provided we only return the
+    // attributes belonging to it; unscoped legacy entries (no ".") apply to
+    // any entity for backward compatibility.
+    const entityKey = entity ? entity.toLowerCase() : undefined;
     let allowedAttributes: string[] = [];
     attributeRules.forEach((rule) => {
-      if (rule.effect === "ALLOW") {
-        allowedAttributes.push(...(rule.resource as string[]));
-      }
+      if (rule.effect !== "ALLOW") return;
+      (rule.resource as string[]).forEach((entry) => {
+        const dot = entry.indexOf(".");
+        if (dot === -1) {
+          allowedAttributes.push(entry);
+        } else {
+          const ent = entry.slice(0, dot).toLowerCase();
+          const attr = entry.slice(dot + 1);
+          if (!entityKey || ent === entityKey) {
+            allowedAttributes.push(attr);
+          }
+        }
+      });
     });
 
     return allowedAttributes.filter((value, index, self) => self.indexOf(value) === index);

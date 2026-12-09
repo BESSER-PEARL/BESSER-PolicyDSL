@@ -31,8 +31,7 @@ const normalizeRole = (role: string | null | undefined): UserRole | null => {
   const trimmed = role.trim();
   if (!trimmed) return null;
   const withoutPrefix = trimmed.toLowerCase().startsWith("role_") ? trimmed.slice(5) : trimmed;
-  const normalized = withoutPrefix.charAt(0).toUpperCase() + withoutPrefix.slice(1).toLowerCase();
-  return normalized as UserRole;
+  return withoutPrefix as UserRole;
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
