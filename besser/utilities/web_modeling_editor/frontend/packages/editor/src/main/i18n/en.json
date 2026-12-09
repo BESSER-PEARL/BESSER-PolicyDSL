@@ -13,6 +13,7 @@
   "popup": {
     "attributes": "Attributes",
     "methods": "Methods",
+    "accessPolicies": "Access Control",
     "relationship": "Relationship",
     "association": "Association",
     "multiplicity": "Multiplicity",

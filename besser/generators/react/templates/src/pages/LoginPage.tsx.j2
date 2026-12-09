@@ -11,7 +11,7 @@ const LoginPage: React.FC = () => {
 
   // Redirect if already logged in
   React.useEffect(() => {
-    if (isAuthenticated) navigate("[[ default_route ]]", { replace: true });
+    if (isAuthenticated) navigate("/", { replace: true });
   }, [isAuthenticated, navigate]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -23,7 +23,7 @@ const LoginPage: React.FC = () => {
     }
     const result = login(username, password);
     if (result.success) {
-      navigate("[[ default_route ]]", { replace: true });
+      navigate("/", { replace: true });
     } else {
       setError(result.error || "Login failed");
     }

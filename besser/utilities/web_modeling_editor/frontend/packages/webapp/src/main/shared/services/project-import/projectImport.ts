@@ -1,20 +1,29 @@
 import {
+  ALL_DIAGRAM_TYPES,
   BesserProject,
+  DIAGRAM_KIND_BY_TYPE,
   ProjectDiagram,
   PROJECT_SCHEMA_VERSION,
   SupportedDiagramType,
   createDefaultPerspectives,
   createEmptyDiagram,
   getActiveDiagram,
+  toSupportedDiagramType,
+  isProject,
 } from '../../types/project';
 import { ProjectStorageRepository } from '../storage/ProjectStorageRepository';
 import { LocalStorageRepository } from '../storage/local-storage-repository';
+import { PROJECTS_BACKUP_KIND } from '../storage/resetStorage';
 import {
   StoredAgentConfiguration,
   StoredAgentProfileConfigurationMapping,
   StoredUserProfile,
 } from '../storage/local-storage-types';
-import { BACKEND_URL } from '../../constants/constant';
+import { isTraceabilityEnabled, mergeRepoTrace, readImportedTrace, replaceProjectTrace } from '../../traceability/traceStore';
+import { getProjectJsonModel } from '../../api/conversion';
+import { ApiError } from '../../api/api-client';
+import { restoreRedactedSecrets } from '../../utils/redactedSecrets';
+import { reportImportRepairs } from './reportImportRepairs';
 import { UMLDiagramType, UMLModel } from '@besser/wme';
 
 // Interface for V2 JSON export format
@@ -27,6 +36,8 @@ interface V2ExportData {
   agentProfileMappings?: StoredAgentProfileConfigurationMapping[];
   activeAgentConfigurationId?: string | null;
   agentBaseModels?: Record<string, UMLModel>;
+  /** The project trace, when it was exported with the project (validated on import). */
+  trace?: unknown;
 }
 
 // Interface for legacy import validation (V1 format)
@@ -51,12 +62,25 @@ function validateV2ExportData(data: any): data is V2ExportData {
 }
 
 // Check if this is an old webapp export (single diagrams instead of arrays, may have UserDiagram)
+/** A project with no export envelope: how the former "Share as gist" and the old GitHub sidebar saved it. */
+function isBareProject(data: any): boolean {
+  return (
+    !!data &&
+    typeof data === 'object' &&
+    !data.project &&
+    typeof data.id === 'string' &&
+    typeof data.name === 'string' &&
+    typeof data.diagrams === 'object' &&
+    data.diagrams !== null
+  );
+}
+
 function isOldWebappFormat(data: any): boolean {
   if (!data?.project?.diagrams) return false;
   const diagrams = data.project.diagrams;
   // Old format: diagrams are plain objects, not arrays
   return Object.values(diagrams).some(
-    (d: any) => d && typeof d === 'object' && !Array.isArray(d) && ('title' in d || 'model' in d || 'lastUpdate' in d)
+    (d: any) => d && typeof d === 'object' && !Array.isArray(d) && ('title' in d || 'model' in d || 'lastUpdate' in d),
   );
 }
 
@@ -68,8 +92,17 @@ function migrateOldWebappProject(data: any): BesserProject {
   // Build diagram arrays from single diagram objects
   const migratedDiagrams: any = {};
   const allTypes: SupportedDiagramType[] = [
-    'ClassDiagram', 'ObjectDiagram', 'StateMachineDiagram',
-    'AgentDiagram', 'UserDiagram', 'GUINoCodeDiagram', 'QuantumCircuitDiagram'
+    'ClassDiagram',
+    'ObjectDiagram',
+    'StateMachineDiagram',
+    'AgentDiagram',
+    'ComponentDiagram',
+    'DeploymentDiagram',
+    'UserDiagram',
+    'GUINoCodeDiagram',
+    'QuantumCircuitDiagram',
+    'NNDiagram',
+    'BPMN',
   ];
 
   for (const diagramType of allTypes) {
@@ -82,19 +115,29 @@ function migrateOldWebappProject(data: any): BesserProject {
     } else if (Array.isArray(existing)) {
       migratedDiagrams[diagramType] = existing;
     } else {
-      migratedDiagrams[diagramType] = [createEmptyDiagram(
-        diagramType.replace(/([A-Z])/g, ' $1').trim(),
-        diagramType === 'GUINoCodeDiagram' || diagramType === 'QuantumCircuitDiagram'
-          ? null
-          : (UMLDiagramType as any)[diagramType] ?? null,
-        diagramType === 'GUINoCodeDiagram' ? 'gui' : diagramType === 'QuantumCircuitDiagram' ? 'quantum' : undefined
-      )];
+      migratedDiagrams[diagramType] = [
+        createEmptyDiagram(
+          diagramType.replace(/([A-Z])/g, ' $1').trim(),
+          DIAGRAM_KIND_BY_TYPE[diagramType] ? null : ((UMLDiagramType as any)[diagramType] ?? null),
+          DIAGRAM_KIND_BY_TYPE[diagramType],
+        ),
+      ];
     }
   }
 
   const currentDiagramIndices: Record<SupportedDiagramType, number> = {
-    ClassDiagram: 0, ObjectDiagram: 0, StateMachineDiagram: 0,
-    AgentDiagram: 0, UserDiagram: 0, GUINoCodeDiagram: 0, QuantumCircuitDiagram: 0, NNDiagram: 0,
+    ClassDiagram: 0,
+    ObjectDiagram: 0,
+    StateMachineDiagram: 0,
+    AgentDiagram: 0,
+    ComponentDiagram: 0,
+    DeploymentDiagram: 0,
+    UserDiagram: 0,
+    GUINoCodeDiagram: 0,
+    QuantumCircuitDiagram: 0,
+    NNDiagram: 0,
+    BPMN: 0,
+    KnowledgeGraphDiagram: 0,
   };
 
   return {
@@ -131,10 +174,14 @@ function fillMissingDiagrams(project: BesserProject): BesserProject {
     'ObjectDiagram',
     'StateMachineDiagram',
     'AgentDiagram',
+    'ComponentDiagram',
+    'DeploymentDiagram',
     'NNDiagram',
     'UserDiagram',
     'GUINoCodeDiagram',
-    'QuantumCircuitDiagram'
+    'QuantumCircuitDiagram',
+    'BPMN',
+    'KnowledgeGraphDiagram',
   ];
 
   const diagramTypeToUMLType: Record<SupportedDiagramType, UMLDiagramType | null> = {
@@ -142,10 +189,14 @@ function fillMissingDiagrams(project: BesserProject): BesserProject {
     ObjectDiagram: UMLDiagramType.ObjectDiagram,
     StateMachineDiagram: UMLDiagramType.StateMachineDiagram,
     AgentDiagram: UMLDiagramType.AgentDiagram,
+    ComponentDiagram: UMLDiagramType.ComponentDiagram,
+    DeploymentDiagram: UMLDiagramType.DeploymentDiagram,
     NNDiagram: UMLDiagramType.NNDiagram,
     UserDiagram: UMLDiagramType.UserDiagram,
     GUINoCodeDiagram: null,
+    KnowledgeGraphDiagram: null,
     QuantumCircuitDiagram: null,
+    BPMN: UMLDiagramType.BPMN,
   };
 
   const diagramTitles: Record<SupportedDiagramType, string> = {
@@ -153,25 +204,23 @@ function fillMissingDiagrams(project: BesserProject): BesserProject {
     ObjectDiagram: 'Object Diagram',
     StateMachineDiagram: 'State Machine Diagram',
     AgentDiagram: 'Agent Diagram',
+    ComponentDiagram: 'Component Diagram',
+    DeploymentDiagram: 'Deployment Diagram',
     NNDiagram: 'NN Diagram',
     UserDiagram: 'User Diagram',
     GUINoCodeDiagram: 'GUI Diagram',
-    QuantumCircuitDiagram: 'Quantum Circuit'
-  };
-
-  const diagramKinds: Partial<Record<SupportedDiagramType, 'gui' | 'quantum'>> = {
-    GUINoCodeDiagram: 'gui',
-    QuantumCircuitDiagram: 'quantum',
+    QuantumCircuitDiagram: 'Quantum Circuit',
+    BPMN: 'BPMN Diagram',
+    KnowledgeGraphDiagram: 'Knowledge Graph',
   };
 
   // Ensure all diagram types exist as arrays
-  allDiagramTypes.forEach(diagramType => {
+  allDiagramTypes.forEach((diagramType) => {
     const existing = project.diagrams[diagramType];
     if (!existing) {
       const umlType = diagramTypeToUMLType[diagramType];
       const title = diagramTitles[diagramType];
-      const kind = diagramKinds[diagramType];
-      (project.diagrams as any)[diagramType] = [createEmptyDiagram(title, umlType, kind)];
+      (project.diagrams as any)[diagramType] = [createEmptyDiagram(title, umlType, DIAGRAM_KIND_BY_TYPE[diagramType])];
     } else if (!Array.isArray(existing)) {
       // Migrate single diagram to array
       (project.diagrams as any)[diagramType] = [existing];
@@ -237,9 +286,7 @@ function isGUIModelEmpty(guiModel: any): boolean {
 
         // Check if any frame has components
         for (const frame of page.frames) {
-          if (frame.component &&
-            frame.component.components &&
-            frame.component.components.length > 0) {
+          if (frame.component && frame.component.components && frame.component.components.length > 0) {
             return false; // Found a frame with components, not empty
           }
         }
@@ -266,8 +313,28 @@ interface ImportedPersonalization {
   agentBaseModels?: Record<string, UMLModel>;
 }
 
+/**
+ * Store an imported project with the trace its file carried, under the project's new id. The trace is checked
+ * first and stored only once the project itself is (a project that fails to import leaves no orphan trace). A
+ * B-UML file has no project settings, so a project imported from one with a trace goes on recording traces.
+ */
+function storeImportedProjectWithTrace(
+  project: BesserProject, imported: unknown, fromBuml: boolean, personalization?: ImportedPersonalization,
+): void {
+  const trace = imported == null ? undefined : readImportedTrace(imported);
+  if (trace && fromBuml) project.settings = { ...project.settings, traceabilityEnabled: true };
+  storeImportedProject(project, personalization);
+  if (trace) void replaceProjectTrace(project.id, { ...trace, projectId: project.id });
+}
+
 // Store imported project using the project storage system
 function storeImportedProject(project: BesserProject, personalization?: ImportedPersonalization): void {
+  // Loading runs this check too: without it here, a project is stored that can never be opened,
+  // and a repo's invalid model would replace a working local project.
+  if (!isProject(project)) {
+    throw new Error('This file is not a valid BESSER project.');
+  }
+
   // Check if the imported GUI model is empty
   const importedGUIDiagram = getActiveDiagram(project, 'GUINoCodeDiagram');
   const importedGUIModel = importedGUIDiagram?.model;
@@ -318,26 +385,19 @@ function extractPersonalization(data: V2ExportData): ImportedPersonalization | u
 
 // Import from BUML (.py)
 export async function importProjectFromBUML(file: File): Promise<BesserProject> {
-  const formData = new FormData();
-  formData.append("buml_file", file);
-
-  const response = await fetch(`${BACKEND_URL}/get-project-json-model`, {
-    method: 'POST',
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || `Import failed with status ${response.status}`);
+  let jsonData;
+  try {
+    jsonData = await getProjectJsonModel(file);
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    throw new Error(error.detail || `Import failed with status ${error.status}`);
   }
-
-  const jsonData = await response.json();
+  reportImportRepairs(jsonData.warnings);
 
   if (isOldWebappFormat(jsonData)) {
     const project = migrateOldWebappProject(jsonData);
     storeImportedProject(project);
     return project;
-
   } else if (validateV2ExportData(jsonData)) {
     const project = fillMissingDiagrams({
       ...jsonData.project,
@@ -345,17 +405,75 @@ export async function importProjectFromBUML(file: File): Promise<BesserProject> 
       name: `${jsonData.project.name}`,
       createdAt: new Date().toISOString(),
     });
-    storeImportedProject(project, extractPersonalization(jsonData));
+    storeImportedProjectWithTrace(project, jsonData.trace, true, extractPersonalization(jsonData));
     return project;
-
   } else if (validateLegacyImportData(jsonData)) {
     const convertedProject = fillMissingDiagrams(convertLegacyToProject(jsonData));
     storeImportedProject(convertedProject);
     return convertedProject;
-
   } else {
     throw new Error('Invalid BUML file structure');
   }
+}
+
+/**
+ * Store a repository's model file (`buml/diagrams.json`, a V2 export envelope,
+ * or an older repo's bare project file) as the project `projectId`, replacing
+ * it. Used to pull a linked repo or restore one of its versions in place.
+ * Agent credentials the repo holds as `[REDACTED]` keep their local values.
+ */
+export function storeRepoModelAsProject(data: unknown, projectId: string): BesserProject {
+  const { project: base, personalization } = readRepoModel(data);
+  const filled = fillMissingDiagrams({ ...base, id: projectId });
+  const local = ProjectStorageRepository.loadProject(projectId);
+  const restored = local ? restoreRedactedSecrets(filled, alignDiagramsById(filled, local)) : filled;
+  // This copy's usage is newest here; the repo's copy of it may predate the last turns.
+  const ownUsage = local?.assistantUsage?.[projectId];
+  const project = ownUsage ? { ...restored, assistantUsage: { ...restored.assistantUsage, [projectId]: ownUsage } } : restored;
+  storeImportedProject(project, personalization);
+  // A later push bundles the local trace: without the repo's operations, the three-way merge would delete them.
+  // A project that records no trace takes none, or a pull would bring back a cleared one.
+  const trace = (data as { trace?: unknown }).trace;
+  if (trace !== undefined && isTraceabilityEnabled(project)) mergeRepoTrace(projectId, trace);
+  return project;
+}
+
+/** The project in a repository's model file, in whichever format an editor saved it. */
+export function readRepoModel(data: unknown): { project: BesserProject; personalization?: ImportedPersonalization } {
+  if (isOldWebappFormat(data)) return { project: migrateOldWebappProject(data) };
+  if (validateV2ExportData(data)) return { project: data.project, personalization: extractPersonalization(data) };
+  if (data && typeof data === 'object' && typeof (data as BesserProject).diagrams === 'object') {
+    return { project: data as BesserProject };
+  }
+  throw new Error('This file is not a BESSER model.');
+}
+
+/** A repository's model as a whole project, to read without storing it. */
+export const readRepoProject = (data: unknown): BesserProject => fillMissingDiagrams(readRepoModel(data).project);
+
+/** `local` with each diagram list in the order of `incoming`'s ids, so values compare diagram by diagram. */
+function alignDiagramsById(incoming: BesserProject, local: BesserProject): BesserProject {
+  const diagrams = Object.fromEntries(
+    Object.entries(incoming.diagrams ?? {}).map(([type, list]) => {
+      const localList = ((local.diagrams as Record<string, unknown>)?.[type] ?? []) as { id?: string }[];
+      const ids = (Array.isArray(list) ? list : []) as { id?: string }[];
+      return [type, ids.map((diagram) => localList.find((candidate) => candidate.id === diagram.id))];
+    }),
+  );
+  return { ...local, diagrams } as BesserProject;
+}
+
+/** Store a V2 export under a new id, so it cannot overwrite a project already here. */
+function storeV2Export(data: V2ExportData): BesserProject {
+  const newProjectId = `project_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  const importedProject: BesserProject = fillMissingDiagrams({
+    ...data.project,
+    id: newProjectId,
+    name: `${data.project.name}`,
+    createdAt: new Date().toISOString(),
+  });
+  storeImportedProjectWithTrace(importedProject, data.trace, false, extractPersonalization(data));
+  return importedProject;
 }
 
 // Import from JSON file
@@ -365,7 +483,8 @@ export async function importProjectFromJson(file: File): Promise<BesserProject> 
 
     reader.onload = (e) => {
       try {
-        const jsonData = JSON.parse(e.target?.result as string);
+        const parsed = JSON.parse(e.target?.result as string);
+        const jsonData = isBareProject(parsed) ? { project: parsed } : parsed;
 
         // Check for old webapp format (single diagrams, not arrays) before V2 check
         if (isOldWebappFormat(jsonData)) {
@@ -373,26 +492,15 @@ export async function importProjectFromJson(file: File): Promise<BesserProject> 
           storeImportedProject(importedProject);
           console.log(`Project "${importedProject.name}" imported successfully (old webapp format migrated)`);
           resolve(importedProject);
-
         } else if (validateV2ExportData(jsonData)) {
-          // V2 format - project already contains diagrams
-          const project = jsonData.project;
-
-          // Generate new ID for the project to avoid conflicts
-          const newProjectId = `project_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-          const importedProject: BesserProject = fillMissingDiagrams({
-            ...project,
-            id: newProjectId,
-            name: `${project.name}`,
-            createdAt: new Date().toISOString()
-          });
-
-          // Store using project storage
-          storeImportedProject(importedProject, extractPersonalization(jsonData));
-
+          const importedProject = storeV2Export(jsonData);
           console.log(`Project "${importedProject.name}" imported successfully (V2 format)`);
           resolve(importedProject);
-
+        } else if (jsonData?.kind === PROJECTS_BACKUP_KIND && Array.isArray(jsonData.projects)) {
+          // The crash screen's backup: one V2 envelope per project; the first one opens.
+          const imported = jsonData.projects.filter(validateV2ExportData).map(storeV2Export);
+          if (!imported.length) throw new Error('this backup holds no project that can be imported');
+          resolve(imported[0]);
         } else if (validateLegacyImportData(jsonData)) {
           // Legacy V1 format - convert to new format and store
           const convertedProject = fillMissingDiagrams(convertLegacyToProject(jsonData));
@@ -400,32 +508,66 @@ export async function importProjectFromJson(file: File): Promise<BesserProject> 
 
           console.log(`Project "${convertedProject.name}" imported successfully (Legacy format converted)`);
           resolve(convertedProject);
-
         } else if (jsonData && jsonData.model && typeof jsonData.model === 'object' && jsonData.model.type) {
-          // Raw single-diagram JSON (e.g., exported from old editor as bare diagram)
-          const diagramType = (jsonData.model.type as string) || 'ClassDiagram';
-          const supportedType = (diagramType in UMLDiagramType ? diagramType : 'ClassDiagram') as SupportedDiagramType;
+          // Raw single-diagram JSON (e.g., exported from old editor as bare diagram).
+          // Legacy: pre-`BPMNDiagram` BPMN files used `type: 'BPMN'` — normalize.
+          const rawType = (jsonData.model.type as string) || UMLDiagramType.ClassDiagram;
+          const wireType = rawType === 'BPMN' ? UMLDiagramType.BPMN : rawType;
+          // Map wire type → SupportedDiagramType (bucket key). Unknown types fall
+          // back to ClassDiagram; the previous `in UMLDiagramType` check tested
+          // *keys* and incorrectly missed entries where key ≠ value (BPMN).
+          const knownWireType = (Object.values(UMLDiagramType) as string[]).includes(wireType);
+          const supportedType: SupportedDiagramType = knownWireType
+            ? toSupportedDiagramType(wireType as UMLDiagramType)
+            : 'ClassDiagram';
           const newProjectId = `project_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-          const allTypes: SupportedDiagramType[] = [
-            'ClassDiagram', 'ObjectDiagram', 'StateMachineDiagram',
-            'AgentDiagram', 'UserDiagram', 'GUINoCodeDiagram', 'QuantumCircuitDiagram'
-          ];
+          const diagramTypeToUMLType: Record<SupportedDiagramType, UMLDiagramType | null> = {
+            ClassDiagram: UMLDiagramType.ClassDiagram,
+            ObjectDiagram: UMLDiagramType.ObjectDiagram,
+            StateMachineDiagram: UMLDiagramType.StateMachineDiagram,
+            AgentDiagram: UMLDiagramType.AgentDiagram,
+              ComponentDiagram: UMLDiagramType.ComponentDiagram,
+              DeploymentDiagram: UMLDiagramType.DeploymentDiagram,
+            UserDiagram: UMLDiagramType.UserDiagram,
+            GUINoCodeDiagram: null,
+            QuantumCircuitDiagram: null,
+            NNDiagram: UMLDiagramType.NNDiagram,
+            BPMN: UMLDiagramType.BPMN,
+            KnowledgeGraphDiagram: null,
+          };
+          const diagramTitles: Record<SupportedDiagramType, string> = {
+            ClassDiagram: 'Class Diagram',
+            ObjectDiagram: 'Object Diagram',
+            StateMachineDiagram: 'State Machine Diagram',
+            AgentDiagram: 'Agent Diagram',
+            ComponentDiagram: 'Component Diagram',
+            DeploymentDiagram: 'Deployment Diagram',
+            UserDiagram: 'User Diagram',
+            GUINoCodeDiagram: 'GUI Diagram',
+            QuantumCircuitDiagram: 'Quantum Circuit',
+            NNDiagram: 'NN Diagram',
+            BPMN: 'BPMN Diagram',
+            KnowledgeGraphDiagram: 'Knowledge Graph',
+          };
 
+
+          // ALL_DIAGRAM_TYPES (incl. BPMN) — the prior local list silently
+          // dropped BPMN, which produced a project without a BPMN bucket and
+          // failed isProject() validation on the next load.
           const diagrams: any = {};
-          for (const t of allTypes) {
+          for (const t of ALL_DIAGRAM_TYPES) {
             if (t === supportedType) {
-              diagrams[t] = [{
-                id: jsonData.id || `${t}_${Date.now()}`,
-                title: jsonData.title || t.replace(/([A-Z])/g, ' $1').trim(),
-                model: jsonData.model,
-                lastUpdate: jsonData.lastUpdate || new Date().toISOString(),
-              }];
+              diagrams[t] = [
+                {
+                  id: jsonData.id || `${t}_${Date.now()}`,
+                  title: jsonData.title || diagramTitles[t],
+                  model: jsonData.model,
+                  lastUpdate: jsonData.lastUpdate || new Date().toISOString(),
+                },
+              ];
             } else {
-              const umlType = t === 'GUINoCodeDiagram' || t === 'QuantumCircuitDiagram'
-                ? null : (UMLDiagramType as any)[t] ?? null;
-              const kind = t === 'GUINoCodeDiagram' ? 'gui' : t === 'QuantumCircuitDiagram' ? 'quantum' : undefined;
-              diagrams[t] = [createEmptyDiagram(t.replace(/([A-Z])/g, ' $1').trim(), umlType, kind)];
+              diagrams[t] = [createEmptyDiagram(diagramTitles[t], diagramTypeToUMLType[t], DIAGRAM_KIND_BY_TYPE[t])];
             }
           }
 
@@ -439,8 +581,18 @@ export async function importProjectFromJson(file: File): Promise<BesserProject> 
             createdAt: new Date().toISOString(),
             currentDiagramType: supportedType,
             currentDiagramIndices: {
-              ClassDiagram: 0, ObjectDiagram: 0, StateMachineDiagram: 0,
-              AgentDiagram: 0, UserDiagram: 0, GUINoCodeDiagram: 0, QuantumCircuitDiagram: 0, NNDiagram: 0,
+              ClassDiagram: 0,
+              ObjectDiagram: 0,
+              StateMachineDiagram: 0,
+              AgentDiagram: 0,
+              ComponentDiagram: 0,
+              DeploymentDiagram: 0,
+              UserDiagram: 0,
+              GUINoCodeDiagram: 0,
+              QuantumCircuitDiagram: 0,
+              NNDiagram: 0,
+              BPMN: 0,
+              KnowledgeGraphDiagram: 0,
             },
             diagrams,
             settings: {
@@ -454,14 +606,13 @@ export async function importProjectFromJson(file: File): Promise<BesserProject> 
           storeImportedProject(importedProject);
           console.log(`Project "${importedProject.name}" imported successfully (raw diagram format)`);
           resolve(importedProject);
-
         } else {
-          throw new Error('Invalid project file format - unsupported structure');
+          throw new Error('this file is not a BESSER project');
         }
-
       } catch (error) {
         console.error('JSON import failed:', error);
-        reject(new Error('Failed to import project: Invalid JSON format'));
+        const reason = error instanceof SyntaxError ? 'Invalid JSON format' : (error as Error)?.message || 'unknown error';
+        reject(new Error(`Failed to import project: ${reason}`));
       }
     };
 

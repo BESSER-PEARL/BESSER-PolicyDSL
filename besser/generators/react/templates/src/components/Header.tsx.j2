@@ -1,0 +1,71 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth, DEMO_USERS } from "../contexts/AuthContext";
+
+const Header: React.FC = () => {
+  const { user, logout, setUserRole } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <header style={styles.header}>
+      <div style={styles.brand} onClick={() => navigate("/")}>Policy-Aware App</div>
+      <div style={styles.controls}>
+        <select
+          value={user?.role ?? ""}
+          onChange={(e) => setUserRole(e.target.value as any)}
+          style={styles.select}
+        >
+          {% if policy_role_names %}{% for role in policy_role_names %}
+          <option value="[[ role ]]">[[ role ]]</option>
+          {% endfor %}{% else %}
+          {Object.keys(DEMO_USERS).map((r) => (
+            <option key={r} value={r}>{r}</option>
+          ))}
+          {% endif %}
+        </select>
+        <button onClick={handleSignOut} style={styles.signout}>Sign Out</button>
+      </div>
+    </header>
+  );
+};
+
+const styles: Record<string, React.CSSProperties> = {
+  header: {
+    height: 64,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "0 16px",
+    background: "#111827",
+    color: "#fff",
+  },
+  brand: {
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  controls: {
+    display: "flex",
+    gap: 8,
+    alignItems: "center",
+  },
+  select: {
+    padding: "6px 8px",
+    borderRadius: 6,
+    border: "none",
+  },
+  signout: {
+    padding: "6px 10px",
+    borderRadius: 6,
+    border: "none",
+    background: "#ef4444",
+    color: "white",
+    cursor: "pointer",
+  },
+};
+
+export default Header;

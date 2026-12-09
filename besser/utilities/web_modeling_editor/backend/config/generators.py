@@ -9,22 +9,38 @@ from besser.generators.java_classes import JavaGenerator
 from besser.generators.pydantic_classes import PydanticGenerator
 from besser.generators.sql_alchemy import SQLAlchemyGenerator
 from besser.generators.sql import SQLGenerator
-from besser.generators.supabase import SupabaseGenerator
 from besser.generators.backend import BackendGenerator
 from besser.generators.json import JSONSchemaGenerator, JSONObjectGenerator
 from besser.generators.agents.baf_generator import BAFGenerator
 from besser.generators.web_app import WebAppGenerator
-from besser.generators.qiskit import QiskitGenerator
-from besser.generators.rdf import RDFGenerator
 from besser.generators.rest_api import RESTAPIGenerator
 from besser.generators.react import ReactGenerator
-from besser.generators.flutter import FlutterGenerator
-from besser.generators.terraform import TerraformGenerator
+
+# Optional generators guarded so the backend still serves core generators when absent.
+try:
+    from besser.generators.supabase import SupabaseGenerator
+except ImportError:
+    SupabaseGenerator = None
+try:
+    from besser.generators.qiskit import QiskitGenerator
+except ImportError:
+    QiskitGenerator = None
+try:
+    from besser.generators.rdf import RDFGenerator
+except ImportError:
+    RDFGenerator = None
+try:
+    from besser.generators.flutter import FlutterGenerator
+except ImportError:
+    FlutterGenerator = None
+try:
+    from besser.generators.terraform import TerraformGenerator
+except ImportError:
+    TerraformGenerator = None
 try:
     from besser.generators.nn.pytorch.pytorch_code_generator import PytorchGenerator
 except ImportError:
     PytorchGenerator = None
-
 try:
     from besser.generators.nn.tf.tf_code_generator import TFGenerator
 except ImportError:
@@ -40,10 +56,17 @@ class GeneratorInfo(NamedTuple):
     requires_class_diagram: bool = True
     # Non-class diagram type this generator consumes (e.g. ``NNDiagram``,
     # ``QuantumCircuitDiagram``, ``AgentDiagram``). ``None`` means the
-    # generator works off the project's active class diagram. Used by the
-    # project endpoint to dispatch to the right diagram without branching
-    # on generator-name string literals.
+    # generator works off the project's active class diagram.
     required_diagram_type: Optional[str] = None
+    # Name of the downloaded file (``Content-Disposition``). ``None`` falls
+    # back to ``<generator_type>_output<file_extension>``.
+    download_filename: Optional[str] = None
+    # Single-file generators only: ship the file under the name the generator
+    # chose instead of ``download_filename``.
+    keep_generated_filename: bool = False
+    # What the generator needs besides one diagram, so ``/generate-output``
+    # refuses it.
+    needs_beyond_one_diagram: Optional[str] = None
 
 
 # Generator configuration mapping
@@ -54,21 +77,23 @@ SUPPORTED_GENERATORS: Dict[str, GeneratorInfo] = {
         output_type="file",
         file_extension=".py",
         category="object_oriented",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="classes.py",
     ),
     "java": GeneratorInfo(
         generator_class=JavaGenerator,
         output_type="zip",
         file_extension=".zip",
         category="object_oriented",
-        requires_class_diagram=True
+        requires_class_diagram=True,
     ),
     "pydantic": GeneratorInfo(
         generator_class=PydanticGenerator,
         output_type="file",
         file_extension=".py",
         category="object_oriented",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="pydantic_classes.py",
     ),
 
     # Web framework generators (class diagram based)
@@ -77,21 +102,21 @@ SUPPORTED_GENERATORS: Dict[str, GeneratorInfo] = {
         output_type="zip",
         file_extension=".zip",
         category="web_framework",
-        requires_class_diagram=True
+        requires_class_diagram=True,
     ),
     "backend": GeneratorInfo(
         generator_class=BackendGenerator,
         output_type="zip",
         file_extension=".zip",
         category="web_framework",
-        requires_class_diagram=True
+        requires_class_diagram=True,
     ),
     "web_app": GeneratorInfo(
         generator_class=WebAppGenerator,
         output_type="zip",
         file_extension=".zip",
         category="web_framework",
-        requires_class_diagram=True
+        requires_class_diagram=True,
     ),
 
     # Database generators (class diagram based)
@@ -100,39 +125,34 @@ SUPPORTED_GENERATORS: Dict[str, GeneratorInfo] = {
         output_type="file",
         file_extension=".py",
         category="database",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="sql_alchemy.py",
     ),
     "sql": GeneratorInfo(
         generator_class=SQLGenerator,
         output_type="file",
         file_extension=".sql",
         category="database",
-        requires_class_diagram=True
-    ),
-    "supabase": GeneratorInfo(
-        generator_class=SupabaseGenerator,
-        output_type="file",
-        file_extension=".sql",
-        category="database",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="tables.sql",
     ),
 
     # Data format generators (class diagram based)
-    # Note: "Smart Data Models" in the frontend uses this same generator with mode="smart_data".
-    # There is no separate "smartdata" generator entry; the mode is passed via config.
     "jsonschema": GeneratorInfo(
         generator_class=JSONSchemaGenerator,
-        output_type="file",  # file for regular mode, zip for smart_data mode
+        output_type="file",
         file_extension=".json",
         category="data_format",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="json_schema.json",
     ),
     "jsonobject": GeneratorInfo(
         generator_class=JSONObjectGenerator,
         output_type="file",
         file_extension=".json",
         category="object_model",
-        requires_class_diagram=False
+        requires_class_diagram=False,
+        download_filename="object_model.json",
     ),
 
     # AI/Agent generators (agent diagram based)
@@ -141,26 +161,7 @@ SUPPORTED_GENERATORS: Dict[str, GeneratorInfo] = {
         output_type="zip",
         file_extension=".zip",
         category="ai_agent",
-        requires_class_diagram=False
-    ),
-
-    # Quantum generators
-    "qiskit": GeneratorInfo(
-        generator_class=QiskitGenerator,
-        output_type="file",
-        file_extension=".py",
-        category="quantum",
         requires_class_diagram=False,
-        required_diagram_type="QuantumCircuitDiagram",
-    ),
-
-    # RDF generator (class diagram based)
-    "rdf": GeneratorInfo(
-        generator_class=RDFGenerator,
-        output_type="file",
-        file_extension=".ttl",
-        category="data_format",
-        requires_class_diagram=True
     ),
 
     # REST API generator (class diagram based)
@@ -169,7 +170,8 @@ SUPPORTED_GENERATORS: Dict[str, GeneratorInfo] = {
         output_type="zip",
         file_extension=".zip",
         category="web_framework",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="rest_api.zip",
     ),
 
     # React generator (requires class diagram + GUI model)
@@ -178,30 +180,63 @@ SUPPORTED_GENERATORS: Dict[str, GeneratorInfo] = {
         output_type="zip",
         file_extension=".zip",
         category="frontend",
-        requires_class_diagram=True
+        requires_class_diagram=True,
+        download_filename="react_app.zip",
     ),
+}
 
-    # Flutter generator (requires class diagram + GUI model)
-    "flutter": GeneratorInfo(
+# Conditionally register optional generators
+if SupabaseGenerator is not None:
+    SUPPORTED_GENERATORS["supabase"] = GeneratorInfo(
+        generator_class=SupabaseGenerator,
+        output_type="file",
+        file_extension=".sql",
+        category="database",
+        requires_class_diagram=True,
+        keep_generated_filename=True,
+    )
+
+if QiskitGenerator is not None:
+    SUPPORTED_GENERATORS["qiskit"] = GeneratorInfo(
+        generator_class=QiskitGenerator,
+        output_type="file",
+        file_extension=".py",
+        category="quantum",
+        requires_class_diagram=False,
+        required_diagram_type="QuantumCircuitDiagram",
+        download_filename="qiskit_circuit.py",
+    )
+
+if RDFGenerator is not None:
+    SUPPORTED_GENERATORS["rdf"] = GeneratorInfo(
+        generator_class=RDFGenerator,
+        output_type="file",
+        file_extension=".ttl",
+        category="data_format",
+        requires_class_diagram=True,
+        download_filename="vocabulary.ttl",
+    )
+
+if FlutterGenerator is not None:
+    SUPPORTED_GENERATORS["flutter"] = GeneratorInfo(
         generator_class=FlutterGenerator,
         output_type="zip",
         file_extension=".zip",
         category="frontend",
-        requires_class_diagram=True
-    ),
+        requires_class_diagram=True,
+        download_filename="flutter_app.zip",
+    )
 
-    # Terraform generator (deployment model based)
-    "terraform": GeneratorInfo(
+if TerraformGenerator is not None:
+    SUPPORTED_GENERATORS["terraform"] = GeneratorInfo(
         generator_class=TerraformGenerator,
         output_type="zip",
         file_extension=".zip",
         category="deployment",
-        requires_class_diagram=False
-    ),
-}
+        requires_class_diagram=False,
+        download_filename="terraform.zip",
+    )
 
-# Neural network generators are conditionally registered since they
-# require optional dependencies (torch, tensorflow) that may not be installed.
 if PytorchGenerator is not None:
     SUPPORTED_GENERATORS["pytorch"] = GeneratorInfo(
         generator_class=PytorchGenerator,
@@ -223,12 +258,7 @@ if TFGenerator is not None:
     )
 
 
-# Filename prefix for NN generator output. The NN generator strips the
-# trailing ".py" from its configured file_name and appends
-# ``_{generation_type}.py``, so the artifact for ``pytorch`` /
-# ``tensorflow`` is e.g. ``pytorch_nn_subclassing.py`` /
-# ``tf_nn_sequential.py``. Centralizing the mapping here keeps the router
-# free of hard-coded string switches.
+# Filename prefix for NN generator output.
 _NN_FILENAME_PREFIX: Dict[str, str] = {
     "pytorch": "pytorch",
     "tensorflow": "tf",
@@ -248,41 +278,16 @@ def get_generator_info(generator_type: str) -> GeneratorInfo | None:
 
 
 def get_filename_for_generator(generator_type: str, base_name: str = "output") -> str:
-    """Get the appropriate filename for a generator."""
+    """Return the download filename for a generator.
+
+    Uses ``GeneratorInfo.download_filename`` when set, otherwise
+    ``<generator_type>_output<file_extension>``; an unknown generator gets
+    ``<base_name>.txt``.
+    """
     info = get_generator_info(generator_type)
     if not info:
         return f"{base_name}.txt"
-
-    if generator_type == "python":
-        return "classes.py"
-    elif generator_type == "pydantic":
-        return "pydantic_classes.py"
-    elif generator_type == "sqlalchemy":
-        return "sql_alchemy.py"
-    elif generator_type == "sql":
-        return "tables.sql"
-    elif generator_type == "jsonschema":
-        return "json_schema.json"
-    elif generator_type == "jsonobject":
-        return "object_model.json"
-    elif generator_type == "qiskit":
-        return "qiskit_circuit.py"
-    elif generator_type == "rdf":
-        return "vocabulary.ttl"
-    elif generator_type == "rest_api":
-        return "rest_api.zip"
-    elif generator_type == "react":
-        return "react_app.zip"
-    elif generator_type == "flutter":
-        return "flutter_app.zip"
-    elif generator_type == "terraform":
-        return "terraform.zip"
-    elif generator_type == "pytorch":
-        return "pytorch_nn.py"
-    elif generator_type == "tensorflow":
-        return "tf_nn.py"
-    else:
-        return f"{generator_type}_output{info.file_extension}"
+    return info.download_filename or f"{generator_type}_output{info.file_extension}"
 
 
 def is_generator_supported(generator_type: str) -> bool:

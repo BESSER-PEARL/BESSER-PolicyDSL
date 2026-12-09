@@ -194,6 +194,14 @@ export class ModelState {
     // Include reference diagram data for ObjectDiagrams
     const referenceDiagramData = (state.diagram.type === 'ObjectDiagram') ? diagramBridge.getClassDiagramData() : undefined;
 
+    // Derive policyEnabled from per-element flags — any classifier with
+    // policies.enabled === true means access-control is active for this diagram.
+    // This replaces the old global settingsService.policyEnforcement approach so
+    // the generated backend correctly reflects the per-element toggle state.
+    const policyEnabled = apollonElementsArray.some(
+      (el: any) => el && el.policies && el.policies.enabled === true,
+    );
+
     return {
       version: '3.0.0' as const,
       type: state.diagram.type,
@@ -203,6 +211,7 @@ export class ModelState {
       relationships: Object.fromEntries(apollonRelationships.map((relationship) => [relationship.id, relationship])),
       assessments,
       ...(referenceDiagramData && { referenceDiagramData }),
+      policyEnabled,
     };
   }
 }

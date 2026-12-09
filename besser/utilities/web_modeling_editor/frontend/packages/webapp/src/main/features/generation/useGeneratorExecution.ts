@@ -195,11 +195,18 @@ function buildWebAppChecklist(project: BesserProject | undefined): WebAppCheckli
   // canGenerate does NOT depend on agent diagrams -- they are optional and per-component
   const canGenerate = classDiagramExists && guiDiagramExists;
 
+  // Check if any class element in the class diagram has access-control policies enabled
+  const classDiagramElements = (classDiagram?.model as any)?.elements ?? {};
+  const hasPolicies = Object.values(classDiagramElements).some(
+    (el: any) => el?.policies?.enabled === true,
+  );
+
   return {
     classDiagram: classDiagramInfo,
     guiDiagram: guiDiagramInfo,
     agentDiagram: agentDiagramInfo,
     canGenerate,
+    hasPolicies,
   };
 }
 
@@ -293,6 +300,8 @@ export interface WebAppChecklistInfo {
   agentDiagram: WebAppChecklistDiagramInfo;
   /** True when all required diagrams exist (generation can proceed). */
   canGenerate: boolean;
+  /** True when at least one class has access-control policies enabled. */
+  hasPolicies: boolean;
 }
 
 interface AgentModelVariantSnapshot {
@@ -366,6 +375,8 @@ export interface GeneratorConfigState {
 
   // ── SQLAlchemy ───────────────────────────────────────────────────────────
   sqlAlchemyDbms: SQLAlchemyConfig['dbms'];
+  sqlAlchemyDbAccessControl: boolean;
+  onSqlAlchemyDbAccessControlChange: (value: boolean) => void;
 
   // ── JSON Schema ──────────────────────────────────────────────────────────
   jsonSchemaMode: JSONSchemaConfig['mode'];
@@ -419,6 +430,11 @@ export interface GeneratorConfigState {
   // ── Web App checklist ──────────────────────────────────────────────────
   /** Pre-generation checklist info for the web_app generator. */
   webAppChecklist: WebAppChecklistInfo | null;
+
+  // ── Web App DB access-control ──────────────────────────────────────────
+  /** Whether to also generate SQL access-control (GRANT/REVOKE or SQLite views). */
+  dbAccessControl: boolean;
+  onDbAccessControlChange: (value: boolean) => void;
 
   // ── Execution callbacks (one per generator) ──────────────────────────────
   /** Validate inputs, call the backend, and close the dialog on success. */
@@ -486,6 +502,7 @@ export function useGeneratorExecution(editor: ApollonEditor | undefined): UseGen
   const [sqlDialect, setSqlDialect] = useState<SQLConfig['dialect']>('sqlite');
   const [supabaseUserRoot, setSupabaseUserRoot] = useState<string>('User');
   const [sqlAlchemyDbms, setSqlAlchemyDbms] = useState<SQLAlchemyConfig['dbms']>('sqlite');
+  const [sqlAlchemyDbAccessControl, setSqlAlchemyDbAccessControl] = useState(false);
   const [jsonSchemaMode, setJsonSchemaMode] = useState<JSONSchemaConfig['mode']>('regular');
   const [sourceLanguage, setSourceLanguage] = useState('none');
   const [selectedAgentLanguages, setSelectedAgentLanguages] = useState<string[]>([]);
@@ -500,6 +517,9 @@ export function useGeneratorExecution(editor: ApollonEditor | undefined): UseGen
   const [agentVariantOptions, setAgentVariantOptions] = useState<AgentGenerationVariantOption[]>([]);
   const [selectedAgentVariantId, setSelectedAgentVariantId] = useState('');
   const [agentGenerationMode, setAgentGenerationMode] = useState<AgentGenerationMode>('none');
+
+  // ── Web App DB access-control options ─────────────────────────────────────
+  const [dbAccessControl, setDbAccessControl] = useState(false);
 
   // ── Web App checklist (computed from current project) ─────────────────────
   const webAppChecklist = useMemo(
@@ -903,9 +923,12 @@ export function useGeneratorExecution(editor: ApollonEditor | undefined): UseGen
   }, [supabaseUserRoot, executeGenerator]);
 
   const handleSqlAlchemyGenerate = useCallback(async () => {
-    await executeGenerator('sqlalchemy', { dbms: sqlAlchemyDbms } as SQLAlchemyConfig);
+    await executeGenerator('sqlalchemy', {
+      dbms: sqlAlchemyDbms,
+      db_access_control: sqlAlchemyDbAccessControl,
+    } as SQLAlchemyConfig);
     setConfigDialog('none');
-  }, [sqlAlchemyDbms, executeGenerator]);
+  }, [sqlAlchemyDbms, sqlAlchemyDbAccessControl, executeGenerator]);
 
   const handleJsonSchemaGenerate = useCallback(async () => {
     await executeGenerator('jsonschema', { mode: jsonSchemaMode } as JSONSchemaConfig);
@@ -1076,9 +1099,12 @@ export function useGeneratorExecution(editor: ApollonEditor | undefined): UseGen
   }, [qiskitBackend, qiskitShots, executeGenerator]);
 
   const handleWebAppGenerate = useCallback(async () => {
-    await executeGenerator('web_app');
+    await executeGenerator('web_app', {
+      db_access_control: dbAccessControl,
+      db_dialect: 'postgresql',
+    });
     setConfigDialog('none');
-  }, [executeGenerator]);
+  }, [executeGenerator, dbAccessControl]);
 
   // ── Return ─────────────────────────────────────────────────────────────────
 
@@ -1097,6 +1123,8 @@ export function useGeneratorExecution(editor: ApollonEditor | undefined): UseGen
     sqlDialect,
     supabaseUserRoot,
     sqlAlchemyDbms,
+    sqlAlchemyDbAccessControl,
+    onSqlAlchemyDbAccessControlChange: setSqlAlchemyDbAccessControl,
     jsonSchemaMode,
     sourceLanguage,
     pendingAgentLanguage,
@@ -1112,6 +1140,8 @@ export function useGeneratorExecution(editor: ApollonEditor | undefined): UseGen
     selectedAgentVariantId,
     agentGenerationMode,
     webAppChecklist,
+    dbAccessControl,
+    onDbAccessControlChange: setDbAccessControl,
     onDjangoProjectNameChange: setDjangoProjectName,
     onDjangoAppNameChange: setDjangoAppName,
     onUseDockerChange: setUseDocker,

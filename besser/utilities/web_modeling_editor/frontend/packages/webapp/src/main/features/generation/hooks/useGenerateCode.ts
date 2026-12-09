@@ -105,6 +105,12 @@ export const useGenerateCode = () => {
       // Send full project with diagram arrays — backend uses currentDiagramIndices
       const flatProject = buildProjectPayloadForBackend(projectForBackend);
 
+      // The class-diagram per-element `policies.enabled` flag is now the
+      // authoritative toggle (set by the access-control popup in the editor).
+      // We no longer inject a model-level `policyEnabled` override here —
+      // doing so would shadow the per-element flags with a stale global setting.
+      // The backend derives policy-active status directly from those flags.
+
       // Add generator and config to project settings
       const projectWithSettings = {
         ...flatProject,

@@ -513,7 +513,18 @@ export const ChartBlock: React.FC<ChartBlockProps> = ({
       })
       .catch((err) => {
         console.error("[ChartBlock] Error loading data:", err);
-        setError("Error loading data");
+        const detail =
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.response?.data?.detail;
+        const status = err?.response?.status;
+        if (status === 503 && detail) {
+          setError(`Database not configured: ${detail}`);
+        } else if (status === 403 && detail) {
+          setError(`Access denied: ${detail}`);
+        } else {
+          setError("Error loading data");
+        }
         setChartData([]);
       })
       .finally(() => setLoading(false));

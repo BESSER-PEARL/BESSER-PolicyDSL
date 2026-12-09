@@ -1,0 +1,226 @@
+================================================================================
+BACKEND UPDATE LOG
+================================================================================
+Source (master):  D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final_december\BESSER-master\BESSER-master\besser\utilities\web_modeling_editor\backend
+Target (PolicyML): D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final_december\BESSER-PolicyML\besser\utilities\web_modeling_editor\backend
+Date: 2026-11-30
+Strategy: Update PolicyML backend to latest BESSER-master while preserving ALL policy/RBAC integration additions.
+================================================================================
+
+OVERVIEW
+--------
+The PolicyML backend was updated to match the BESSER-master version.
+All policy/RBAC integration work (policy_diagram_processor, gui_policy_diagram_processor,
+SQLAccessControlGenerator, patch helpers, DiagramInput policy fields) was preserved.
+New features from master (Spring generator, BPMN, Forecaster, Deployment diagrams,
+multi-version web app, spec-driven runtime, KG router, telemetry, agent simulator, etc.)
+were added on top of the policy integration.
+
+================================================================================
+SECTION 1: NEW FILES COPIED FROM MASTER (35 files)
+================================================================================
+These files did not exist in PolicyML and were copied verbatim from master.
+
+--- Infrastructure / Entry points ---
+  cli.py                          Console-script entry point (besser-wme-backend)
+  dependencies.py                 FastAPI dependency injection for app.state
+  settings.py                     BackendSettings / get_settings() (env-based config)
+
+--- New Routers ---
+  routers/kg_router.py            Knowledge Graph validation endpoints
+  routers/spec_driven_router.py   Spec-driven LLM generation endpoints
+  routers/telemetry_router.py     Telemetry / analytics endpoints
+  routers/agent_simulator_router.py  Agent simulator endpoints
+  routers/auth.py                 GitHub session auth helpers (require_github_session)
+
+--- New Models ---
+  models/responses.py             ApiInfoResponse and other response models
+  models/project.py               ProjectInput and DiagramEntry Pydantic models
+
+--- New Services ---
+  services/cleanup.py             Temp-file cleanup scheduler
+  services/agent_simulation.py    AgentSimulatorState
+  services/deployment/session_store.py  GitHubSessions store
+  services/exceptions.py          ConversionError, ValidationError, GenerationError
+  services/generation/__init__.py GeneratedOutput re-export
+  services/generation/downloads.py  GeneratedOutput, file_output, zip_output, with_version_comment
+  services/generation/agents.py   generate_agent_output, has_agent_components
+  services/converters/__init__.py (merged — see Section 3)
+  services/converters/json_to_buml/__init__.py (merged — see Section 3)
+  services/utils/agent_generation_utils.py  collect_agents_from_diagrams, normalize_personalization_mapping
+  services/utils/agent_config_recommendation_utils.py  LLM config recommendation helpers
+  services/utils/agent_config_manual_mapping_utils.py  Rule-based config mapping
+  services/utils/user_profile_utils.py  User profile document generation
+  services/utils/gui_personalization_utils.py  GUI page personalization (optional)
+
+--- New Constants ---
+  constants/constants.py          All backend constants (MAX_REQUEST_SIZE, DEFAULT_* values, etc.)
+  constants/user_buml_model.py    User reference domain model for UserDiagram generation
+
+--- New Config ---
+  config/__init__.py              Re-exports from config package
+
+--- Error Handling ---
+  routers/error_handler.py        handle_endpoint_errors decorator
+
+================================================================================
+SECTION 2: NON-POLICY SHARED FILES — REPLACED WITH MASTER VERSION (23 files)
+================================================================================
+These files existed in PolicyML but had no policy integration; replaced with master.
+
+  routers/__init__.py
+  routers/conversion_router.py
+  routers/validation_router.py
+  routers/deployment_router.py
+  routers/github_oauth.py
+  routers/github_deploy_api.py
+  services/__init__.py
+  services/converters/json_to_buml/agent_diagram_processor.py
+  services/converters/json_to_buml/class_diagram_processor.py
+  services/converters/json_to_buml/gui_diagram_processor.py
+  services/converters/json_to_buml/nn_diagram_processor.py
+  services/converters/json_to_buml/object_diagram_processor.py
+  services/converters/json_to_buml/quantum_diagram_processor.py
+  services/converters/json_to_buml/bpmn_diagram_processor.py
+  services/converters/json_to_buml/deployment_diagram_processor.py
+  services/generation/dispatch.py  (merged — see Section 4)
+  middleware.py
+  __init__.py
+  requirements.txt
+  Dockerfile
+  docker-compose.yml
+  .env.example
+
+================================================================================
+SECTION 3: MERGED FILES — MASTER FEATURES + POLICY INTEGRATION PRESERVED
+================================================================================
+
+3a. services/converters/__init__.py
+    - ADDED from master: process_bpmn_diagram, process_deployment_diagram,
+      annotate_agent_with_a2a, link_method_neural_networks exports
+    - KEPT from PolicyML: build_policy_from_class_diagram export
+
+3b. services/converters/json_to_buml/__init__.py
+    - ADDED from master: bpmn_diagram_processor, deployment_diagram_processor,
+      annotate_agent_with_a2a, link_method_neural_networks imports/exports
+    - KEPT from PolicyML: policy_diagram_processor import/export
+
+3c. models/diagram.py
+    - ADDED from master: configYaml field (Optional[str])
+    - KEPT from PolicyML: guiPolicy field (GUI-level access-control policy)
+    - KEPT from PolicyML: userRoleModel field (user-role model for ClassDiagram)
+
+================================================================================
+SECTION 4: COMPLEX MERGED FILES — WRITTEN FROM SCRATCH
+================================================================================
+
+4a. backend.py (429 lines)
+    Base: BESSER-master version
+    Additions / Guards:
+    - try/except for optional services (kg.validation, reverse_engineering,
+      validators.alloy.semantic_consistency, spec_driven, spec_driven.run_record)
+    - try/except for optional routers (kg_router, spec_driven_router,
+      telemetry_router, agent_simulator_router)
+    - Conditional router registration (if _HAS_*_ROUTER)
+    - Conditional SpecDrivenRuntime in lifespan with graceful degradation
+    - Uses BackendSettings / get_settings() for CORS configuration
+    - RequestSizeLimitMiddleware (pure ASGI, not BaseHTTPMiddleware)
+    - SecurityHeadersMiddleware from master
+    - setup_middleware try/except guard
+
+4b. routers/generation_router.py (395 lines)
+    Base: BESSER-master thin router (322 lines)
+    Additions:
+    - try/except guard for auth module (routers/auth, dependencies.GitHubSessionsDep)
+    - if/else endpoint definitions for auth-required vs open endpoints
+    - try/except guard for gui_personalization_utils
+    - _HAS_GUI_PERSONALIZATION guard for /personalize-gui-page endpoint
+    - _require_github_session_simple fallback when auth module absent
+    - _attachment() RFC 6266 UTF-8 filename helper
+    - Kept all master endpoints: recommend-agent-config-llm,
+      agent-config-manual-mapping, recommend-agent-config-mapping
+
+4c. services/generation/dispatch.py (550 lines)
+    Base: PolicyML version (783 lines WITH policy integration)
+    Policy kept from PolicyML:
+    - build_policy_from_class_diagram import and call in _handle_web_app_project_generation
+    - build_gui_policy_from_gui_diagram import and call
+    - policy_model validation (validate_policy try/except)
+    - gui_policy_model passed to _generate_web_app
+    - _generate_web_app(policy_model=, gui_policy_model=) signature
+    - SQLAccessControlGenerator try/except guard (_HAS_SQL_AC_GENERATOR)
+    - db_access_control config → SQLAccessControlGenerator generation
+    - _patch_main_api_for_sqlite_views helper
+    - _prebuild_sqlite_db_with_views helper
+    - _patch_main_api_for_db_enforcement helper
+    Added from master:
+    - sanitize_config try/except (from besser.utilities.secret_redaction)
+    - _HAS_SWARM_BINDINGS try/except (swarm_bindings module)
+    - _HAS_USER_CRITERIA try/except (user_criteria_comparators)
+    - process_bpmn_diagram, process_deployment_diagram,
+      annotate_agent_with_a2a, link_method_neural_networks imports
+    - Spring Boot constants (DEFAULT_SPRING_*)
+    - DEPLOYMENT_DIAGRAM_TYPE constant
+    - _generate_spring() — Spring Boot project generation
+    - _generate_bpmn() — BPMN 2.0 XML generation
+    - _generate_forecaster() — Forecaster NN generation
+    - _handle_backend_project_generation() — with NN method linking
+    - _handle_deployment_project_generation() — Docker Compose + agents + BPMN governance
+    - _handle_deployment_diagram_generation() — single deployment diagram
+    - _process_deployment_payload() — error wrapper
+    - _run_web_app_generator() — multi-version (without policy, for new feature)
+    - Multi-version web app: config["webAppVersions"] check in _handle_web_app_project_generation
+    - generate_from_project() updated for DEPLOYMENT_DIAGRAM_TYPE and backend types
+    - generate_from_diagram() updated for business_process category and DEPLOYMENT_DIAGRAM_TYPE
+    - "spring" added to _CLASS_DIAGRAM_BUILDERS
+
+4d. config/generators.py
+    DECISION: KEPT PolicyML's 296-line hardcoded version (not replaced with master's 97-line dynamic registry).
+    REASON: Master's version depends on besser.generators.registry.GENERATORS which may not be
+    fully compatible with the PolicyML generator set. PolicyML version is functionally equivalent
+    and explicitly lists all supported generators with their metadata.
+
+================================================================================
+SECTION 5: POLICY INTEGRATION FILES — UNCHANGED (kept as-is)
+================================================================================
+These files contain the core policy integration work and were not modified:
+
+  services/converters/json_to_buml/policy_diagram_processor.py
+      Core converter: build_policy_from_class_diagram()
+      Reads per-class access-control matrices from class diagram JSON.
+
+  services/converters/json_to_buml/gui_policy_diagram_processor.py
+      Core converter: build_gui_policy_from_gui_diagram()
+      Reads guiPolicy field from GUINoCodeDiagram JSON.
+
+================================================================================
+SECTION 6: DESIGN DECISIONS
+================================================================================
+
+1. Try/except guards for all optional master modules
+   PolicyML does not have: services/kg, services/reverse_engineering,
+   services/validators/alloy, services/spec_driven.
+   All imports of these are wrapped in try/except so the backend starts cleanly
+   without them, with the missing features simply disabled.
+
+2. Fat router → thin router
+   PolicyML's generation_router.py was 1801 lines with all generation logic inline.
+   Master's is 322 lines delegating to dispatch.py.
+   Since PolicyML already had dispatch.py with policy logic, the fat router was
+   replaced with the thin router and dispatch.py was given all policy + new features.
+
+3. Policy integration in dispatch.py is single-version only
+   Multi-version personalization (config["webAppVersions"]) is new in master and
+   generates one web app per version without policy. This is acceptable because
+   multi-version is a new feature that didn't exist when policy integration was built.
+   Single-version web app generation retains full policy integration.
+
+4. config/generators.py kept as PolicyML version
+   See Section 4d above.
+
+5. guiPolicy and userRoleModel fields kept in DiagramInput
+   These are essential for the policy integration data flow and must not be removed.
+
+================================================================================
+END OF LOG
+================================================================================

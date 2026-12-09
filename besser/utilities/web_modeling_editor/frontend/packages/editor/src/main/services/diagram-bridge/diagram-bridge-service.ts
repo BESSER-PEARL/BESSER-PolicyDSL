@@ -1,5 +1,6 @@
 import { UMLElementType } from '../../packages/uml-element-type';
 import { UMLRelationshipType } from '../../packages/uml-relationship-type';
+import { isHiddenUserModelContainer } from '../../packages/user-modeling/hidden-containers';
 
 /*
 Updated inside model-state.ts
@@ -53,6 +54,38 @@ export interface IAssociationInfo {
 }
 
 /**
+ * Represents a GUI object defined in the agent's components panel.
+ */
+export interface AgentGUIInfo {
+  name: string;
+  gui_id: string;
+  is_form: boolean;
+}
+
+/**
+ * Represents an Intent object defined in the agent's components panel.
+ */
+export interface AgentIntentInfo {
+  name: string;
+  id: string;
+}
+
+/**
+ * Represents an LLM object defined in the agent's components panel.
+ */
+export interface AgentLLMInfo {
+  name: string;
+  provider: string;
+}
+
+/**
+ * Represents a RAG database defined in the agent's components panel.
+ */
+export interface AgentRAGInfo {
+  name: string;
+}
+
+/**
  * Interface for diagram references (state machines, quantum circuits, etc.)
  * Used to reference diagrams from method implementations
  */
@@ -83,7 +116,7 @@ export interface IDiagramBridgeService {
   /**
    * Get available associations between two specific classes
    */
-  getAvailableAssociations(sourceClassId: string, targetClassId: string): IAssociationInfo[];
+  getAvailableAssociations(sourceClassId: string, targetClassId: string, userProfile?: boolean): IAssociationInfo[];
 
   /**
    * Clear all stored diagram data
@@ -118,6 +151,81 @@ export interface IDiagramBridgeService {
    * Set available quantum circuit diagram references
    */
   setQuantumCircuitDiagrams(diagrams: IDiagramReference[]): void;
+
+  /**
+   * Get available neural network diagram references
+   */
+  getNeuralNetworkDiagrams(): IDiagramReference[];
+
+  /**
+   * Set available neural network diagram references
+   */
+  setNeuralNetworkDiagrams(diagrams: IDiagramReference[]): void;
+
+  /**
+   * Build a display name for a relationship (name, roles, multiplicities or object names)
+   */
+  getRelationshipDisplayName(relationship: IAssociationInfo, sourceObjectName?: string, targetObjectName?: string): string;
+
+  /**
+   * Get a class by id from the stored class diagram
+   */
+  getClassById(classId: string): IClassInfo | null;
+
+  /**
+   * Get the inheritance hierarchy (class names) of a class
+   */
+  getClassHierarchy(classId: string): string[];
+
+  // ── Agent diagram data (populated by the webapp from the agent components panel) ──
+
+  /** Get the configured agent platform (e.g. 'websocket', 'telegram') */
+  getAgentPlatform(): string;
+
+  /** Set the configured agent platform */
+  setAgentPlatform(platform: string): void;
+
+  /** Get the GUIs defined in the agent components panel */
+  getAgentGUIs(): AgentGUIInfo[];
+
+  /** Set the GUIs defined in the agent components panel */
+  setAgentGUIs(guis: AgentGUIInfo[]): void;
+
+  /** Get the intents defined in the agent components panel */
+  getAgentIntents(): AgentIntentInfo[];
+
+  /** Set the intents defined in the agent components panel */
+  setAgentIntents(intents: AgentIntentInfo[]): void;
+
+  /** Get the LLMs defined in the agent components panel */
+  getAgentLLMs(): AgentLLMInfo[];
+
+  /** Set the LLMs defined in the agent components panel */
+  setAgentLLMs(llms: AgentLLMInfo[]): void;
+
+  /** Get the RAG databases defined in the agent components panel */
+  getAgentRAGs(): AgentRAGInfo[];
+
+  /** Set the RAG databases defined in the agent components panel */
+  setAgentRAGs(rags: AgentRAGInfo[]): void;
+
+  /** Get predefined role names (synced from ClassDiagram userRoleModel) */
+  getPredefinedRoles(): string[];
+
+  /** Set predefined role names */
+  setPredefinedRoles(roles: string[]): void;
+
+  /** Get predefined user names (synced from UserDiagram elements) */
+  getPredefinedUsers(): string[];
+
+  /** Set predefined user names */
+  setPredefinedUsers(users: string[]): void;
+
+  /** Subscribe to user/role rename events; returns an unsubscribe function */
+  onUserRename(cb: (oldName: string, newName: string) => void): () => void;
+
+  /** Notify all subscribers of a user/role rename */
+  notifyUserRename(oldName: string, newName: string): void;
 }
 
 /**
@@ -182,6 +290,7 @@ export class DiagramBridgeService implements IDiagramBridgeService {
   private readonly STORAGE_KEY = 'besser-class-diagram-bridge-data';
   private stateMachineDiagrams: IDiagramReference[] = [];
   private quantumCircuitDiagrams: IDiagramReference[] = [];
+  private neuralNetworkDiagrams: IDiagramReference[] = [];
 
   /**
    * Parse attribute name to extract type (for legacy data format)
@@ -354,9 +463,41 @@ export class DiagramBridgeService implements IDiagramBridgeService {
     return Array.from(uniqueAttributes.values());
   }
   /**
-   * Get associations between two specific classes, including inherited associations
+   * Get associations between two specific classes, including inherited associations.
+   *
+   * On top of associations declared directly between the two classes, this also
+   * returns **bridged** associations that route through a "hidden" grouping
+   * container (see `hidden-containers.ts`). The user-profile canvas hides the
+   * `Accessibility` / `Competence` containers and lets modellers attach their
+   * children (`Disability`, `Skill`, `Language`, `Education`) directly under
+   * `User`. The metamodel has no direct `User→Disability` association, so without
+   * bridging the connection port never appears. For every hidden container `C`
+   * that has a direct association to both endpoints, we synthesize an
+   * `source→target` association so the connection is offered on the canvas and
+   * labellable in the link popup. Bridging is enabled only for user-profile elements.
    */
-  getAvailableAssociations(sourceClassId: string, targetClassId: string): IAssociationInfo[] {
+  getAvailableAssociations(sourceClassId: string, targetClassId: string, userProfile = false): IAssociationInfo[] {
+    const direct = this.getDirectAssociations(sourceClassId, targetClassId);
+    const bridged = userProfile ? this.getBridgedAssociations(sourceClassId, targetClassId) : [];
+    if (bridged.length === 0) return direct;
+
+    const seen = new Set(direct.map((a) => a.id));
+    const merged = [...direct];
+    bridged.forEach((assoc) => {
+      if (!seen.has(assoc.id)) {
+        seen.add(assoc.id);
+        merged.push(assoc);
+      }
+    });
+    return merged;
+  }
+
+  /**
+   * Associations declared directly between two classes (incl. their inheritance
+   * hierarchies), in either direction. This is the raw metamodel lookup, without
+   * any hidden-container bridging.
+   */
+  private getDirectAssociations(sourceClassId: string, targetClassId: string): IAssociationInfo[] {
     const data = this.getClassDiagramData();
     if (!data?.relationships) {
       return [];
@@ -415,6 +556,47 @@ export class DiagramBridgeService implements IDiagramBridgeService {
       console.error('Error extracting associations from diagram data:', error);
       return [];
     }
+  }
+
+  /**
+   * Synthesize associations that route `source → target` through a hidden
+   * grouping container `C` (one that carries no attributes and is suppressed on
+   * the canvas). Returns one bridged association per hidden container that has a
+   * direct association to both endpoints. Empty when no hidden-container class
+   * exists or none bridges the two endpoints (the common case for non-user
+   * diagrams), so callers pay almost nothing there.
+   */
+  private getBridgedAssociations(sourceClassId: string, targetClassId: string): IAssociationInfo[] {
+    if (sourceClassId === targetClassId) return [];
+
+    const containers = this.getAvailableClasses().filter((cls) => isHiddenUserModelContainer(cls.name));
+    if (containers.length === 0) return [];
+
+    const bridged: IAssociationInfo[] = [];
+    const seen = new Set<string>();
+    containers.forEach((container) => {
+      if (container.id === sourceClassId || container.id === targetClassId) return;
+      const sourceToContainer = this.getDirectAssociations(sourceClassId, container.id);
+      if (sourceToContainer.length === 0) return;
+      const containerToTarget = this.getDirectAssociations(container.id, targetClassId);
+      if (containerToTarget.length === 0) return;
+
+      // Present the container→child association as a direct source→target one so
+      // the link popup can label it, but keep a stable synthetic id so it never
+      // collides with (or is mistaken for) a real relationship.
+      containerToTarget.forEach((assoc) => {
+        const id = `bridge:${sourceClassId}:${assoc.id}`;
+        if (seen.has(id)) return;
+        seen.add(id);
+        bridged.push({
+          id,
+          name: assoc.name,
+          source: { element: sourceClassId },
+          target: { element: targetClassId, role: assoc.target?.role, multiplicity: assoc.target?.multiplicity },
+        });
+      });
+    });
+    return bridged;
   }
 
   /**
@@ -609,6 +791,136 @@ export class DiagramBridgeService implements IDiagramBridgeService {
    */
   setQuantumCircuitDiagrams(diagrams: IDiagramReference[]): void {
     this.quantumCircuitDiagrams = diagrams;
+  }
+
+  /**
+   * Get available neural network diagram references
+   */
+  getNeuralNetworkDiagrams(): IDiagramReference[] {
+    return this.neuralNetworkDiagrams;
+  }
+
+  /**
+   * Set available neural network diagram references
+   */
+  setNeuralNetworkDiagrams(diagrams: IDiagramReference[]): void {
+    this.neuralNetworkDiagrams = diagrams;
+  }
+
+  private agentPlatform: string = 'websocket';
+
+  /**
+   * Get the currently configured agent platform (e.g. 'websocket', 'telegram').
+   * Set by the webapp whenever the active diagram's platform config changes.
+   */
+  getAgentPlatform(): string {
+    return this.agentPlatform;
+  }
+
+  /**
+   * Set the active agent platform so editor components can react to it.
+   */
+  setAgentPlatform(platform: string): void {
+    this.agentPlatform = platform || 'websocket';
+  }
+
+  private agentGUIs: AgentGUIInfo[] = [];
+
+  /**
+   * Get the list of AgentGUI objects defined in the current agent diagram.
+   * Set by the webapp (AgentComponentsPanel) whenever GUIs change.
+   */
+  getAgentGUIs(): AgentGUIInfo[] {
+    return this.agentGUIs;
+  }
+
+  /**
+   * Set the AgentGUI list so editor components can offer GUI dropdowns.
+   */
+  setAgentGUIs(guis: AgentGUIInfo[]): void {
+    this.agentGUIs = guis || [];
+  }
+
+  private agentIntents: AgentIntentInfo[] = [];
+
+  /**
+   * Get the list of AgentIntent objects defined in the current agent diagram.
+   * Set by the webapp (AgentComponentsPanel) whenever intents change.
+   */
+  getAgentIntents(): AgentIntentInfo[] {
+    return this.agentIntents;
+  }
+
+  /**
+   * Set the AgentIntent list so editor components can offer intent dropdowns.
+   */
+  setAgentIntents(intents: AgentIntentInfo[]): void {
+    this.agentIntents = intents || [];
+  }
+
+  private agentLLMs: AgentLLMInfo[] = [];
+
+  /**
+   * Get the list of LLM objects defined in the current agent diagram.
+   * Set by the webapp (AgentComponentsPanel) whenever LLMs change.
+   */
+  getAgentLLMs(): AgentLLMInfo[] {
+    return this.agentLLMs;
+  }
+
+  /**
+   * Set the LLM list so editor components can offer LLM dropdowns.
+   */
+  setAgentLLMs(llms: AgentLLMInfo[]): void {
+    this.agentLLMs = llms || [];
+  }
+
+  private agentRAGs: AgentRAGInfo[] = [];
+
+  /**
+   * Get the list of RAG database objects defined in the current agent diagram.
+   * Set by the webapp (AgentComponentsPanel) whenever RAGs change.
+   */
+  getAgentRAGs(): AgentRAGInfo[] {
+    return this.agentRAGs;
+  }
+
+  /**
+   * Set the RAG list so editor components can offer RAG dropdowns.
+   */
+  setAgentRAGs(rags: AgentRAGInfo[]): void {
+    this.agentRAGs = rags || [];
+  }
+
+  private predefinedRoles: string[] = [];
+  private predefinedUsers: string[] = [];
+  private userRenameCallbacks: Array<(oldName: string, newName: string) => void> = [];
+
+  getPredefinedRoles(): string[] {
+    return this.predefinedRoles;
+  }
+
+  setPredefinedRoles(roles: string[]): void {
+    this.predefinedRoles = roles;
+  }
+
+  getPredefinedUsers(): string[] {
+    return this.predefinedUsers;
+  }
+
+  setPredefinedUsers(users: string[]): void {
+    this.predefinedUsers = users;
+  }
+
+  onUserRename(cb: (oldName: string, newName: string) => void): () => void {
+    this.userRenameCallbacks.push(cb);
+    return () => {
+      this.userRenameCallbacks = this.userRenameCallbacks.filter((fn) => fn !== cb);
+    };
+  }
+
+  notifyUserRename(oldName: string, newName: string): void {
+    this.userRenameCallbacks.forEach((cb) => cb(oldName, newName));
   }
 }
 

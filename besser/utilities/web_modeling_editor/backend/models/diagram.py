@@ -21,8 +21,11 @@ class DiagramInput(BaseModel):
     lastUpdate: Optional[datetime] = None
     generator: Optional[str] = None
     config: Optional[dict] = None
+    configYaml: Optional[str] = None
     referenceDiagramData: Optional[Dict[str, Any]] = None
     references: Optional[Dict[str, str]] = None  # Per-diagram cross-references by ID (e.g. {"ClassDiagram": "uuid-..."})
+    guiPolicy: Optional[Dict[str, Any]] = None  # GUI-level access-control policy (GUINoCodeDiagram only)
+    userRoleModel: Optional[Dict[str, Any]] = None  # User-role model (ClassDiagram only)
 
 
 class FeedbackSubmission(BaseModel):

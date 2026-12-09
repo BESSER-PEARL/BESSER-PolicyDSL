@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { UMLDiagramType } from '@besser/wme';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { ShieldCheck } from 'lucide-react';
 import type { BesserProject, SupportedDiagramType } from '../../shared/types/project';
 import { isPerspectiveVisible, toSupportedDiagramType } from '../../shared/types/project';
 import {
@@ -30,6 +31,7 @@ interface WorkspaceSidebarProps {
   onSwitchDiagramType: (type: SupportedDiagramType) => void;
   onNavigate: (path: string) => void;
   onToggleExpanded: () => void;
+  accessControlEnabled?: boolean;
 }
 
 /** Wraps children with a Tooltip when sidebar is collapsed, otherwise renders children directly. */
@@ -64,6 +66,7 @@ const WorkspaceSidebarInner: React.FC<WorkspaceSidebarProps> = ({
   onSwitchDiagramType,
   onNavigate,
   onToggleExpanded,
+  accessControlEnabled = false,
 }) => {
   // When a non-UML editor (GUI / Quantum) is active, no UML button should appear selected
   const isNonUmlActive = activeDiagramType === 'GUINoCodeDiagram' || activeDiagramType === 'QuantumCircuitDiagram';
@@ -213,6 +216,21 @@ const WorkspaceSidebarInner: React.FC<WorkspaceSidebarProps> = ({
             </SidebarTooltip>
           );
         })}
+
+        {accessControlEnabled && (
+          <SidebarTooltip label="Access Control" collapsed={isCollapsed}>
+            <button
+              type="button"
+              className={navButtonClass(locationPath === '/access-control', isSidebarExpanded, isDarkTheme)}
+              onClick={() => onNavigate('/access-control')}
+              title={isSidebarExpanded ? 'Access Control' : undefined}
+              aria-label="Access Control"
+            >
+              <ShieldCheck className="size-4" />
+              {isSidebarExpanded && <span>Access Control</span>}
+            </button>
+          </SidebarTooltip>
+        )}
 
         <SidebarTooltip label={isSidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'} collapsed={isCollapsed}>
           <button

@@ -1,10 +1,14 @@
 import { updateDiagramModelThunk } from '../../../app/store/workspaceSlice';
 import type { AppDispatch } from '../../../app/store/store';
 import { ConverterFactory } from './converters';
+import { reuseExistingClassIds } from './converters/reuseClassIds';
+import { mergeSystemIntoModel } from './systemMerge';
 import type { DiagramType } from './shared-types';
 import { ModifierFactory, ModelModification } from './modifiers';
+import { PolicyModifier } from './modifiers/PolicyModifier';
 import { LAYOUT_COLUMNS, LAYOUT_H_GAP, LAYOUT_V_GAP, LAYOUT_START_X, LAYOUT_START_Y } from './shared/layoutUtils';
 import { pushUndoSnapshot } from './undoStack';
+import type { UserRoleModelData } from '../../../shared/types/project';
 
 // Re-export ModelModification for backward compatibility
 export type { ModelModification };
@@ -40,6 +44,8 @@ export interface SystemSpec {
     sourceMultiplicity?: string;
     targetMultiplicity?: string;
     name?: string;
+    sourceRole?: string;
+    associationClass?: string | null;
   }>;
 }
 
@@ -77,10 +83,36 @@ export class UMLModelingService {
   private dispatch: AppDispatch;
   private currentModel: BESSERModel | null = null;
   private currentDiagramType: string = 'ClassDiagram';
+  private policyModifier: PolicyModifier = new PolicyModifier();
+  private policyDiagramIndex: number = 0;
+  private userRoleModelGetter: (() => UserRoleModelData | undefined) | null = null;
 
   constructor(editor: any, dispatch: AppDispatch) {
     this.editor = editor;
     this.dispatch = dispatch;
+  }
+
+  /** Expose the PolicyModifier instance so injection hooks can reuse it. */
+  getPolicyModifier(): PolicyModifier {
+    return this.policyModifier;
+  }
+
+  /**
+   * Update the policy context so PolicyModifier can dispatch role/user changes.
+   * Call this whenever the active diagram index or userRoleModel may have changed.
+   */
+  setPolicyContext(
+    diagramIndex: number,
+    userRoleModelGetter: () => UserRoleModelData | undefined,
+  ) {
+    this.policyDiagramIndex = diagramIndex;
+    this.userRoleModelGetter = userRoleModelGetter;
+    this.policyModifier.configure(
+      this.dispatch,
+      this.currentDiagramType,
+      diagramIndex,
+      userRoleModelGetter,
+    );
   }
 
   /**
@@ -188,7 +220,11 @@ export class UMLModelingService {
         : `Create ${systemName} system`;
       pushUndoSnapshot(currentModel, undoLabel);
 
-      const completeSystem = converter.convertCompleteSystem(systemSpec);
+      const completeSystem = converter.convertCompleteSystem(
+        type === 'ClassDiagram'
+          ? reuseExistingClassIds(systemSpec, currentModel, { guessRenames: !!replaceExisting })
+          : systemSpec,
+      );
       const shouldKeepExplicitLayout = this.hasExplicitSystemLayout(systemSpec, type);
       const shiftedSystem = shouldKeepExplicitLayout
         ? completeSystem
@@ -245,6 +281,22 @@ export class UMLModelingService {
 
       // Snapshot before changes
       pushUndoSnapshot(currentModel, `Modify ${targetName}`);
+
+      // Check policy actions first (they span all diagram types)
+      if (this.policyModifier.canHandle(modification.action)) {
+        this.policyModifier.configure(
+          this.dispatch,
+          this.currentDiagramType,
+          this.policyDiagramIndex,
+          this.userRoleModelGetter ?? (() => undefined),
+        );
+        const updatedModel = this.policyModifier.applyModification(currentModel, modification);
+        return {
+          type: 'modification',
+          data: updatedModel,
+          message: `✅ Applied ${modification.action} (policy) in ${diagramType}`,
+        };
+      }
 
       // Get diagram-specific modifier
       const modifier = ModifierFactory.getModifier(diagramType);
@@ -335,7 +387,7 @@ export class UMLModelingService {
         case 'complete_system':
           updatedModel = update.replaceExisting
             ? update.data  // Replace: use system data as the entire model
-            : this.mergeSystemIntoModel(currentModel, update.data);
+            : mergeSystemIntoModel(currentModel, update.data);
           break;
         case 'modification':
           updatedModel = update.data;
@@ -347,6 +399,7 @@ export class UMLModelingService {
       // Persist to Redux store first, then update editor
       await this.dispatch(updateDiagramModelThunk({
         model: updatedModel as any,
+        traceSource: 'assistant',
       })).unwrap();
 
       if (this.editor) {
@@ -412,6 +465,7 @@ export class UMLModelingService {
     // Persist to Redux store first, then update editor
     await this.dispatch(updateDiagramModelThunk({
       model: mergedModel as any,
+      traceSource: 'assistant',
     })).unwrap();
 
     if (this.editor) {
@@ -678,23 +732,5 @@ export class UMLModelingService {
       relationships: updatedRelationships
     };
   }
-
-  /**
-   * Merge complete system into existing model
-   */
-  private mergeSystemIntoModel(currentModel: BESSERModel, systemData: any): BESSERModel {
-    return {
-      ...currentModel,
-      elements: {
-        ...currentModel.elements,
-        ...systemData.elements
-      },
-      relationships: {
-        ...currentModel.relationships,
-        ...systemData.relationships
-      },
-      size: systemData.size || currentModel.size
-    };
-  }
-
 }
+

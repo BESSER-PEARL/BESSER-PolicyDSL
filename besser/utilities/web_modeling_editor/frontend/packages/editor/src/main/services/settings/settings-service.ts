@@ -19,9 +19,8 @@ export interface IApplicationSettings {
   usePropertiesPanel: boolean;
   /** Rendering flavor for class diagrams */
   classNotation: ClassNotation;
-  /** Other settings can be added here */
-  // theme: 'light' | 'dark';
-  // autoSave: boolean;
+  /** Whether access-control enforcement is enabled for the current class diagram */
+  policyEnforcement: boolean;
 }
 
 /**
@@ -33,6 +32,7 @@ export const DEFAULT_SETTINGS: IApplicationSettings = {
   showAssociationNames: false, // Default to false to hide association names
   usePropertiesPanel: true, // Default to true to use the right-side properties panel
   classNotation: 'UML', // Default to UML notation for class diagrams
+  policyEnforcement: false, // Default to disabled — open access for everyone
 };
 
 /**
@@ -207,6 +207,13 @@ export class SettingsService implements ISettingsService {
    */
   getClassNotation(): ClassNotation {
     return this.settings.classNotation;
+  }
+
+  /**
+   * Whether access-control enforcement is enabled for the current class diagram
+   */
+  isPolicyEnforcementEnabled(): boolean {
+    return this.settings.policyEnforcement;
   }
 }
 

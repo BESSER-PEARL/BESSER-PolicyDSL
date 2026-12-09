@@ -187,6 +187,18 @@ def root():
     }
 
 
+@app.get("/about", tags=["System"])
+def about():
+    """Identify this running instance — use this to confirm the correct backend is serving requests."""
+    db_url = os.getenv("DATABASE_URL", "sqlite:///./data/{{name}}.db")
+    mode = "postgresql" if db_url.startswith(("postgresql", "postgres")) else "sqlite"
+    return {
+        "app": "{{name}}",
+        "policy_mode": mode,
+        "database_url_prefix": db_url[:db_url.index("@")] if "@" in db_url else db_url[:40],
+    }
+
+
 @app.get("/health", tags=["System"])
 def health_check():
     """Health check endpoint for monitoring"""
@@ -302,11 +314,185 @@ def _agent_policy_extension_file_path() -> Path:
 
 
 def load_policies() -> dict:
+    db_url = os.getenv("DATABASE_URL", "")
+    if db_url.startswith(("postgresql", "postgres")):
+        try:
+            return _load_policies_from_pg(db_url)
+        except Exception:
+            pass
     policy_path = _policy_file_path()
     if not policy_path.exists():
         return {}
     with open(policy_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+# Cache for live PG policy to avoid a DB round-trip on every request
+_pg_policy_cache: dict = {}
+_pg_policy_cache_ts: float = 0.0
+_PG_POLICY_CACHE_TTL = 30.0  # seconds
+
+# Maps resource-ID suffix → SQL privilege keyword used in information_schema
+_RESOURCE_SUFFIX_TO_SQL_PRIV = {
+    "_list_view":     "SELECT",
+    "_create_action": "INSERT",
+    "_edit_action":   "UPDATE",
+    "_delete_action": "DELETE",
+}
+
+
+def _load_policies_from_pg(db_url: str) -> dict:
+    """Return policy rules whose effects reflect live PostgreSQL role_table_grants.
+
+    Uses policies.json as the template (so field-visibility rules and metadata
+    are preserved) but overrides ALLOW/DENY for table-action rules based on
+    what PostgreSQL actually grants.  Falls back to the static file on error.
+    """
+    global _pg_policy_cache, _pg_policy_cache_ts
+    now = time_module.time()
+    if _pg_policy_cache and (now - _pg_policy_cache_ts) < _PG_POLICY_CACHE_TTL:
+        return _pg_policy_cache
+
+    policy_path = _policy_file_path()
+    if not policy_path.exists():
+        return {}
+    with open(policy_path, "r", encoding="utf-8") as f:
+        static = json.load(f)
+
+    # Collect app-level role names (strip the "role_" prefix stored in subject)
+    app_roles = {
+        rule["subject"][5:]
+        for rule in static.get("rules", [])
+        if isinstance(rule.get("subject"), str) and rule["subject"].startswith("role_")
+    }
+    if not app_roles:
+        return static
+
+    # Query live grants from PostgreSQL information_schema
+    from sqlalchemy import create_engine as _ce, text as _text
+    _engine = _ce(db_url)
+    with _engine.connect() as conn:
+        rows = conn.execute(_text(
+            "SELECT LOWER(grantee) AS r, LOWER(table_name) AS t, privilege_type AS p "
+            "FROM information_schema.role_table_grants "
+            "WHERE table_schema = 'public' AND grantee = ANY(:roles)"
+        ), {"roles": list(app_roles)}).fetchall()
+        # Also collect column-level SELECT grants: the SQL generator emits
+        # GRANT SELECT (col1, col2) ON TABLE t TO role when field-visibility
+        # rules are defined.  Those appear only in column_privileges, not in
+        # role_table_grants.  We fetch column names here so field-visibility rules
+        # can be updated to reflect exactly which columns PostgreSQL actually grants.
+        col_rows = conn.execute(_text(
+            "SELECT LOWER(grantee) AS r, LOWER(table_name) AS t, LOWER(column_name) AS c "
+            "FROM information_schema.column_privileges "
+            "WHERE table_schema = 'public' AND privilege_type = 'SELECT' AND grantee = ANY(:roles)"
+        ), {"roles": list(app_roles)}).fetchall()
+    _engine.dispose()
+
+    # Build set of (role, table, PRIVILEGE) tuples that are actually granted
+    granted = {(row.r, row.t, row.p) for row in rows}
+
+    # full_table_select: (role, table) pairs with a table-level SELECT grant
+    # (distinct from column-level — used to decide field-visibility behaviour)
+    full_table_select = {(row.r, row.t) for row in rows if row.p == "SELECT"}
+
+    # col_grants: (role, table) → set of column names with column-level SELECT
+    col_grants: dict = {}
+    for row in col_rows:
+        col_grants.setdefault((row.r, row.t), set()).add(row.c)
+        # Synthesise a table-level SELECT so VIEW-resource checks still work
+        granted.add((row.r, row.t, "SELECT"))
+
+    # If PostgreSQL returned no grants at all for our roles the access-control SQL
+    # has likely not been applied yet.  Fall back to the static file so we don't
+    # lock everyone out.
+    if not granted:
+        return static
+
+    # Index of (role, table) pairs that have ANY grant — used for per-rule fallback.
+    # If a (role, table) pair has zero grants (SQL not yet applied for that combo),
+    # we keep the static rule instead of converting it to DENY, so stale grants from
+    # a previous app's SQL never lock users out of unrelated tables.
+    granted_role_tables = {(r, t) for r, t, _ in granted}
+
+    new_rules = []
+    for rule in static.get("rules", []):
+        subj = rule.get("subject", "")
+        resource = rule.get("resource")
+
+        if not isinstance(subj, str) or not subj.startswith("role_"):
+            new_rules.append(rule)
+            continue
+
+        role_name = subj[5:].lower()
+
+        # ── Field-visibility rules (resource is a list of "entity.field" items) ──
+        if isinstance(resource, list):
+            # Extract table name from the first well-formed item id
+            table_name = None
+            for item in resource:
+                item_id = item if isinstance(item, str) else (item.get("id", "") if isinstance(item, dict) else "")
+                if item_id and "." in str(item_id):
+                    table_name = str(item_id).split(".", 1)[0].lower()
+                    break
+
+            if not table_name or (role_name, table_name) not in granted_role_tables:
+                # No grants context yet — keep static rule unchanged
+                new_rules.append(rule)
+                continue
+
+            if (role_name, table_name) in full_table_select:
+                # Full table-level SELECT: DB exposes all columns, so keep the
+                # static policy rule as-is (it may intentionally hide some fields
+                # in the UI even though the DB grants them all).
+                new_rules.append(rule)
+            elif (role_name, table_name) in col_grants:
+                # Column-level SELECT only: filter the resource list to the columns
+                # PostgreSQL actually grants, so the UI never shows a field that
+                # the DB would reject.
+                granted_cols = col_grants[(role_name, table_name)]
+                new_resource = []
+                for item in resource:
+                    item_id = item if isinstance(item, str) else (item.get("id", "") if isinstance(item, dict) else "")
+                    col = str(item_id).split(".", 1)[-1] if "." in str(item_id) else ""
+                    if col and col in granted_cols:
+                        new_resource.append(item)
+                if new_resource:
+                    new_rules.append({**rule, "resource": new_resource, "effect": "ALLOW"})
+                else:
+                    new_rules.append({**rule, "effect": "DENY"})
+            else:
+                # No SELECT grant at all for this (role, table): hide all fields
+                new_rules.append({**rule, "effect": "DENY"})
+            continue
+
+        # ── Table-action rules (VIEW / CREATE / EDIT / DELETE) ──
+        sql_priv = None
+        table_name = None
+        for suffix, priv in _RESOURCE_SUFFIX_TO_SQL_PRIV.items():
+            if isinstance(resource, str) and resource.endswith(suffix):
+                table_name = resource[: -len(suffix)]
+                sql_priv = priv
+                break
+
+        if sql_priv is None or not table_name:
+            new_rules.append(rule)
+            continue
+
+        # If this (role, table) pair has no grants at all in PostgreSQL, the
+        # access-control SQL for this combination has not been applied yet —
+        # keep the static rule rather than converting it to DENY.
+        if (role_name, table_name) not in granted_role_tables:
+            new_rules.append(rule)
+            continue
+
+        is_granted = (role_name, table_name, sql_priv) in granted
+        new_rules.append({**rule, "effect": "ALLOW" if is_granted else "DENY"})
+
+    result = {**static, "rules": new_rules}
+    _pg_policy_cache = result
+    _pg_policy_cache_ts = now
+    return result
 
 #agent_extnsion:
 def load_agent_policy_extension() -> dict:
@@ -343,7 +529,7 @@ def evaluate_policy(role: str, resource: str, permission: str) -> bool:
     rules = data.get("rules", [])
 
     if not rules:
-        return True
+        return True  # No rules defined, allow by default (no-policies mode)
 
     role_key = f"role_{role.lower()}"
     permission_key = permission.upper()
@@ -367,6 +553,119 @@ def require_policy(current_user: User, resource: str, permission: str) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Policy denied: role={current_user.role}, resource={resource}, permission={permission}"
         )
+
+# ── Field-level access control (server-side attribute masking) ──────────
+# Declared attributes per entity, used to distinguish policy-governed fields
+# from relationships/foreign keys (which are never masked).
+ENTITY_ATTRIBUTES = {
+    {% for class in classes %}"{{ class.name | lower }}": [{% for attribute in class.attributes %}"{{ attribute.name }}", {% endfor %}],
+    {% endfor %}
+}
+
+def viewable_attributes(role: str, entity: str):
+    """Return the set of attribute names of `entity` viewable by `role`, or
+    None when no field-visibility rule constrains this (entity, role) pair.
+
+    Field-visibility rules carry a list resource of entity-scoped attribute
+    names ("author.name"); unscoped legacy entries apply to any entity.
+    """
+    data = load_policies()
+    subject = f"role_{role.lower()}"
+    constrained = False
+    allowed = set()
+    for rule in data.get("rules", []):
+        if rule.get("subject") != subject:
+            continue
+        if str(rule.get("permission", "")).upper() != "VIEW":
+            continue
+        resource = rule.get("resource")
+        if not isinstance(resource, list):
+            continue
+        is_allow = str(rule.get("effect", "")).upper() == "ALLOW"
+        for entry in resource:
+            if "." in entry:
+                ent, _, attr = entry.partition(".")
+                if ent.lower() != entity.lower():
+                    continue
+            else:
+                attr = entry
+            constrained = True
+            if is_allow:
+                allowed.add(attr)
+    return allowed if constrained else None
+
+def editable_attributes(role: str, entity: str, permission: str):
+    """Return set of attribute names of `entity` that `role` may write for `permission`.
+    Returns None when no field-level rule constrains this (allow by default).
+    """
+    data = load_policies()
+    subject = f"role_{role.lower()}"
+    constrained = False
+    allowed = set()
+    for rule in data.get("rules", []):
+        if rule.get("subject") != subject:
+            continue
+        if str(rule.get("permission", "")).upper() != permission.upper():
+            continue
+        resource = rule.get("resource")
+        if not isinstance(resource, list):
+            continue
+        is_allow = str(rule.get("effect", "")).upper() == "ALLOW"
+        for entry in resource:
+            if "." in entry:
+                ent, _, attr = entry.partition(".")
+                if ent.lower() != entity.lower():
+                    continue
+            else:
+                attr = entry
+            constrained = True
+            if is_allow:
+                allowed.add(attr)
+    return allowed if constrained else None
+
+def enforce_writable_fields(entity: str, role: str, permission: str, provided: dict):
+    """Raise 403 if `provided` attempts to write attributes the role may not."""
+    editable = editable_attributes(role, entity, permission)
+    if editable is None:
+        return
+    provided_keys = set(k for k in provided.keys())
+    declared = set(ENTITY_ATTRIBUTES.get(entity.lower(), []))
+    attempted_attrs = declared & provided_keys
+    disallowed = attempted_attrs - editable
+    if disallowed:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"Field write denied for role={role}, entity={entity}, fields={list(disallowed)}")
+
+def _row_to_dict(obj):
+    if isinstance(obj, dict):
+        return dict(obj)
+    data = getattr(obj, "__dict__", None)
+    if data is None:
+        return obj
+    data = dict(data)
+    data.pop("_sa_instance_state", None)
+    return data
+
+def apply_field_policy(entity: str, role: str, data):
+    """Mask (drop) attributes the `role` may not view from a record or list of
+    records for `entity`. Relationships and unknown keys are left untouched."""
+    viewable = viewable_attributes(role, entity)
+    if viewable is None:
+        return data
+    hidden = set(ENTITY_ATTRIBUTES.get(entity.lower(), [])) - viewable
+    if not hidden:
+        return data
+
+    def _mask(item):
+        row = _row_to_dict(item)
+        if not isinstance(row, dict):
+            return row
+        for key in hidden:
+            row.pop(key, None)
+        return row
+
+    if isinstance(data, list):
+        return [_mask(item) for item in data]
+    return _mask(data)
 
 #agent_extnsion:
 def evaluate_agent_authorization(
@@ -580,8 +879,9 @@ def evaluate_agent_policies(payload: AgentExecutionRequest):
 
 {% if "GET" in http_methods %}
 @app.get("/{{ class.name | lower}}/", response_model=None, tags=["{{ class.name }}"])
-def get_all_{{ class.name | lower}}(detailed: bool = False, database: Session = Depends(get_db)) -> list:
+def get_all_{{ class.name | lower}}(detailed: bool = False, database: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> list:
     from sqlalchemy.orm import joinedload
+    require_policy(current_user, "{{ class.name | lower }}_list_view", "VIEW")
 
     {% if ns.end_name_one or ns.end_name_multiple or ns.one_to_many %}
     # Use detailed=true to get entities with eagerly loaded relationships (for tables with lookup columns)
@@ -589,7 +889,8 @@ def get_all_{{ class.name | lower}}(detailed: bool = False, database: Session = 
         # Eagerly load all relationships to avoid N+1 queries
         query = database.query({{ class.name }})
         {% for x in ns.end_name_one %}
-        query = query.options(joinedload({{ class.name }}.{{ x[2] }}))
+        if evaluate_policy(current_user.role, "{{ x[0] | lower }}_list_view", "VIEW"):
+            query = query.options(joinedload({{ class.name }}.{{ x[2] }}))
         {% endfor %}
         {{ class.name | lower}}_list = query.all()
 
@@ -601,42 +902,45 @@ def get_all_{{ class.name | lower}}(detailed: bool = False, database: Session = 
 
             # Add many-to-one relationships (foreign keys for lookup columns)
             {% for x in ns.end_name_one %}
-            if {{ class.name | lower}}_item.{{ x[2] }}:
-                related_obj = {{ class.name | lower}}_item.{{ x[2] }}
-                related_dict = related_obj.__dict__.copy()
-                related_dict.pop('_sa_instance_state', None)
-                item_dict['{{ x[2] }}'] = related_dict
-            else:
-                item_dict['{{ x[2] }}'] = None
+            if evaluate_policy(current_user.role, "{{ x[0] | lower }}_list_view", "VIEW"):
+                if {{ class.name | lower}}_item.{{ x[2] }}:
+                    related_obj = {{ class.name | lower}}_item.{{ x[2] }}
+                    related_dict = related_obj.__dict__.copy()
+                    related_dict.pop('_sa_instance_state', None)
+                    item_dict['{{ x[2] }}'] = apply_field_policy("{{ x[0] | lower }}", current_user.role, related_dict)
+                else:
+                    item_dict['{{ x[2] }}'] = None
             {% endfor %}
 
             {% if ns.end_name_multiple or ns.one_to_many %}
             # Add many-to-many and one-to-many relationship objects (full details)
             {% for x in ns.end_name_multiple %}
-            {{x[1] | lower}}_list = database.query({{x[1]}}).join({{x[4]}}, {{x[1]}}.id == {{x[4]}}.c.{{x[3]}}).filter({{x[4]}}.c.{{x[2]}} == {{ class.name | lower}}_item.id).all()
-            item_dict['{{x[3]}}'] = []
-            for {{x[1] | lower}}_obj in {{x[1] | lower}}_list:
-                {{x[1] | lower}}_dict = {{x[1] | lower}}_obj.__dict__.copy()
-                {{x[1] | lower}}_dict.pop('_sa_instance_state', None)
-                item_dict['{{x[3]}}'].append({{x[1] | lower}}_dict)
+            if evaluate_policy(current_user.role, "{{ x[1] | lower }}_list_view", "VIEW"):
+                {{x[1] | lower}}_list = database.query({{x[1]}}).join({{x[4]}}, {{x[1]}}.id == {{x[4]}}.c.{{x[3]}}).filter({{x[4]}}.c.{{x[2]}} == {{ class.name | lower}}_item.id).all()
+                item_dict['{{x[3]}}'] = []
+                for {{x[1] | lower}}_obj in {{x[1] | lower}}_list:
+                    {{x[1] | lower}}_dict = {{x[1] | lower}}_obj.__dict__.copy()
+                    {{x[1] | lower}}_dict.pop('_sa_instance_state', None)
+                    item_dict['{{x[3]}}'].append(apply_field_policy("{{ x[1] | lower }}", current_user.role, {{x[1] | lower}}_dict))
             {% endfor %}
             {% for x in ns.one_to_many %}
-            {{x[0] | lower}}_list = database.query({{x[0]}}).filter({{x[0]}}.{{x[1]}}_id == {{ class.name | lower}}_item.id).all()
-            item_dict['{{x[2]}}'] = []
-            for {{x[0] | lower}}_obj in {{x[0] | lower}}_list:
-                {{x[0] | lower}}_dict = {{x[0] | lower}}_obj.__dict__.copy()
-                {{x[0] | lower}}_dict.pop('_sa_instance_state', None)
-                item_dict['{{x[2]}}'].append({{x[0] | lower}}_dict)
+            if evaluate_policy(current_user.role, "{{ x[0] | lower }}_list_view", "VIEW"):
+                {{x[0] | lower}}_list = database.query({{x[0]}}).filter({{x[0]}}.{{x[1]}}_id == {{ class.name | lower}}_item.id).all()
+                item_dict['{{x[2]}}'] = []
+                for {{x[0] | lower}}_obj in {{x[0] | lower}}_list:
+                    {{x[0] | lower}}_dict = {{x[0] | lower}}_obj.__dict__.copy()
+                    {{x[0] | lower}}_dict.pop('_sa_instance_state', None)
+                    item_dict['{{x[2]}}'].append(apply_field_policy("{{ x[0] | lower }}", current_user.role, {{x[0] | lower}}_dict))
             {% endfor %}
             {% endif %}
 
             result.append(item_dict)
-        return result
+        return apply_field_policy("{{ class.name | lower }}", current_user.role, result)
     else:
         # Default: return flat entities (faster for charts/widgets without lookup columns)
-        return database.query({{ class.name }}).all()
+        return apply_field_policy("{{ class.name | lower }}", current_user.role, database.query({{ class.name }}).all())
     {% else %}
-    return database.query({{ class.name }}).all()
+    return apply_field_policy("{{ class.name | lower }}", current_user.role, database.query({{ class.name }}).all())
     {% endif %}
 
 
@@ -725,7 +1029,8 @@ def search_{{ class.name | lower}}(
 
 
 @app.get("/{{ class.name | lower}}/{% raw %}{{% endraw %}{{ class.name | lower}}_id{% raw %}}{% endraw %}/", response_model=None, tags=["{{ class.name }}"])
-async def get_{{ class.name | lower}}({{ class.name | lower}}_id: int, database: Session = Depends(get_db)) -> {{ class.name }}:
+async def get_{{ class.name | lower}}({{ class.name | lower}}_id: int, database: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> {{ class.name }}:
+    require_policy(current_user, "{{ class.name | lower }}_list_view", "VIEW")
     db_{{ class.name | lower}} = database.query({{ class.name }}).filter({{ class.name }}.id == {{ class.name | lower}}_id).first()
     if db_{{ class.name | lower}} is None:
         raise HTTPException(status_code=404, detail="{{ class.name }} not found")
@@ -741,7 +1046,7 @@ async def get_{{ class.name | lower}}({{ class.name | lower}}_id: int, database:
     {% endfor %}
     {% endif %}
     response_data = {
-        "{{class.name | lower}}": db_{{ class.name | lower}},
+        "{{class.name | lower}}": apply_field_policy("{{ class.name | lower }}", current_user.role, db_{{ class.name | lower}}),
         {% for x in ns.end_name_multiple %}
         "{{x[1] | lower}}_ids": [x[0] for x in {{x[1] | lower}}_ids],
         {% endfor %}
@@ -960,7 +1265,7 @@ async def create_{{ class.name | lower}}(
     {{x[2]}}_ids = database.query({{x[0]}}.id).filter({{x[0]}}.{{x[1]}}_id == db_{{ class.name | lower}}.id).all()
     {% endfor %}
     response_data = {
-        "{{class.name | lower}}": db_{{ class.name | lower}},
+        "{{class.name | lower}}": apply_field_policy("{{ class.name | lower }}", current_user.role, db_{{ class.name | lower}}),
         {% for x in ns.end_name_multiple %}
         "{{x[1] | lower}}_ids": [x[0] for x in {{x[1] | lower}}_ids],
         {% endfor %}
@@ -1212,7 +1517,7 @@ async def update_{{ class.name | lower }}(
     {{x[2]}}_ids = database.query({{x[0]}}.id).filter({{x[0]}}.{{x[1]}}_id == db_{{ class.name | lower}}.id).all()
     {% endfor %}
     response_data = {
-        "{{class.name | lower}}": db_{{ class.name | lower}},
+        "{{class.name | lower}}": apply_field_policy("{{ class.name | lower }}", current_user.role, db_{{ class.name | lower}}),
         {% for x in ns.end_name_multiple %}
         "{{x[1] | lower}}_ids": [x[0] for x in {{x[1] | lower}}_ids],
         {% endfor %}

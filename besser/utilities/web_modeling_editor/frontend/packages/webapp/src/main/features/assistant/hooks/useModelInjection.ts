@@ -11,9 +11,11 @@
 
 import { useCallback, useState } from 'react';
 import { toast } from 'react-toastify';
+import { reportError } from '../../../shared/services/errors/reportError';
+import { errorProperties, track } from '../../../shared/services/analytics/events';
 import type { Message as ChatKitMessage } from '@/components/chatbot-kit/ui/chat-message';
 import type { AppDispatch } from '../../../app/store/store';
-import type { InjectionCommand, UMLModelingService, ClassSpec, ModelModification } from '../services';
+import type { InjectionCommand, UMLModelingService, ClassSpec, ModelModification, ModelUpdate } from '../services';
 import {
   updateDiagramModelThunk,
   switchDiagramIndexThunk,
@@ -21,21 +23,120 @@ import {
   bumpEditorRevision,
 } from '../../../app/store/workspaceSlice';
 import { popUndo, canUndo, pushUndoSnapshot } from '../services/undoStack';
+
+/** User-facing notice for a modification batch that only partly applied. */
+export function describeSkippedChanges(appliedCount: number, skipped: string[]): string {
+  return `Applied ${appliedCount} of ${appliedCount + skipped.length} requested changes; ` +
+    `skipped: ${skipped.join(', ')}.`;
+}
+
+/** User-facing notice for classes a modification removed without being asked to. */
+export function describeCollateralRemoval(classNames: string[]): string {
+  return `This change also removed ${classNames.join(', ')}, which you did not ask to delete. ` +
+    'Check the diagram before continuing.';
+}
+import { requestAutoLayoutOnNextSetup } from '../../../shared/utils/autoLayoutSignal';
+import { markTextEditable } from '../../../shared/utils/markTextEditable';
 import type { ProjectDiagram, SupportedDiagramType } from '../../../shared/types/project';
 import type { MessageMeta, SuggestedAction } from './useAssistantLogic';
 import { stopTimer, startTimer } from './useStreamingResponse';
+import { canAssistantWriteTo } from '../services/assistantSupport';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
+
+type ModelBounds = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  centerX: number;
+  centerY: number;
+  width: number;
+  height: number;
+};
+
+function getModelBounds(model: any): ModelBounds | null {
+  const elements = Object.values((model?.elements || {}) as Record<string, any>);
+  if (!elements.length) return null;
+
+  const xs = elements.flatMap((e: any) => [e.bounds?.x ?? 0, (e.bounds?.x ?? 0) + (e.bounds?.width ?? 0)]);
+  const ys = elements.flatMap((e: any) => [e.bounds?.y ?? 0, (e.bounds?.y ?? 0) + (e.bounds?.height ?? 0)]);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const maxX = Math.max(...xs);
+  const maxY = Math.max(...ys);
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    centerX: (minX + maxX) / 2,
+    centerY: (minY + maxY) / 2,
+    width: maxX - minX,
+    height: maxY - minY,
+  };
+}
+
+/**
+ * Scroll the editor canvas so the content bounding-box centre is visible.
+ * The editor's inner SVG places model coordinate (0,0) at exactly
+ * (scrollWidth/2, scrollHeight/2) of the StyledEditor scroll container
+ * (tagged data-editor-scroll="1").  For content centred near the origin
+ * (all AI-generated models after the §1.1 centering fix) this keeps the
+ * diagram in view without a manual pan.
+ */
+function centerEditorViewport(model: any, delayMs = 200): void {
+  setTimeout(() => {
+    const sc = document.querySelector('[data-editor-scroll="1"]') as HTMLElement | null;
+    if (!sc) return;
+    const bounds = getModelBounds(model);
+    const cx = bounds?.centerX ?? 0;
+    const cy = bounds?.centerY ?? 0;
+    sc.scrollLeft = Math.max(0, (sc.scrollWidth - sc.clientWidth) / 2 + cx);
+    sc.scrollTop = Math.max(0, (sc.scrollHeight - sc.clientHeight) / 2 + cy);
+  }, delayMs);
+}
 
 const UML_DIAGRAM_TYPES = new Set([
   'ClassDiagram',
   'ObjectDiagram',
   'StateMachineDiagram',
   'AgentDiagram',
+  'UserDiagram',
+  'BPMN',
+  'ComponentDiagram',
+  'DeploymentDiagram',
 ]);
 const isUmlDiagramType = (t?: string): boolean => (t ? UML_DIAGRAM_TYPES.has(t) : false);
+
+function shouldCenterViewportAfterInjection(command: InjectionCommand, previousModel: any, nextModel: any): boolean {
+  if (command.action === 'inject_complete_system') {
+    return true;
+  }
+
+  const previousBounds = getModelBounds(previousModel);
+  const nextBounds = getModelBounds(nextModel);
+
+  if (!previousBounds && nextBounds) {
+    return true;
+  }
+
+  if (!previousBounds || !nextBounds) {
+    return false;
+  }
+
+  const centerShiftX = Math.abs(nextBounds.centerX - previousBounds.centerX);
+  const centerShiftY = Math.abs(nextBounds.centerY - previousBounds.centerY);
+  const widthGrowth = nextBounds.width - previousBounds.width;
+  const heightGrowth = nextBounds.height - previousBounds.height;
+
+  // Re-center when the assistant change effectively reframes the whole diagram,
+  // not when it is just a small local tweak.
+  return centerShiftX > 240 || centerShiftY > 180 || widthGrowth > 320 || heightGrowth > 240;
+}
 
 const createMessageId = (): string => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -48,10 +149,7 @@ const toKitMessage = (
   role: 'user' | 'assistant',
   content: string,
   extras?: Partial<
-    Pick<
-      ChatKitMessage,
-      'isProgress' | 'progressStep' | 'progressTotal' | 'isError' | 'isStreaming' | 'injectionType'
-    >
+    Pick<ChatKitMessage, 'isProgress' | 'progressStep' | 'progressTotal' | 'isError' | 'isStreaming' | 'injectionType'>
   >,
 ): ChatKitMessage => ({
   id: createMessageId(),
@@ -61,8 +159,7 @@ const toKitMessage = (
   ...extras,
 });
 
-const sanitizeForDisplay = (text: string): string =>
-  text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const sanitizeForDisplay = (text: string): string => text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const waitForSwitchRender = (): Promise<void> =>
   new Promise((resolve) => {
@@ -88,6 +185,13 @@ export interface UseModelInjectionOptions {
   setMessages: React.Dispatch<React.SetStateAction<ChatKitMessage[]>>;
   setMessageMeta: React.Dispatch<React.SetStateAction<Record<string, MessageMeta>>>;
   setProgressMessage: React.Dispatch<React.SetStateAction<string>>;
+  /** Called after an assistant model update was successfully applied, with
+   *  the model as it now stands. Used by the orchestrator's post-injection
+   *  validate-and-repair loop. Must never throw into the injection path. */
+  onModelApplied?: (info: { action: string; diagramType: string; model: any }) => void;
+  /** Called when an assistant model update could not be applied. Returns true
+   *  when it reported the failure itself, which skips the generic error reply. */
+  onModelApplyFailed?: (info: { action: string; diagramType?: string; turnId?: string }) => boolean;
 }
 
 export interface UseModelInjectionReturn {
@@ -113,6 +217,8 @@ export function useModelInjection({
   setMessages,
   setMessageMeta,
   setProgressMessage,
+  onModelApplied,
+  onModelApplyFailed,
 }: UseModelInjectionOptions): UseModelInjectionReturn {
   const [undoAvailable, setUndoAvailable] = useState(false);
 
@@ -132,15 +238,14 @@ export function useModelInjection({
     return diagrams.findIndex((d: ProjectDiagram) => d.id === diagramId);
   };
 
-  const ensureTargetDiagramReady = async (
-    targetType?: string,
-    targetDiagramId?: string,
-  ): Promise<boolean> => {
+  const ensureTargetDiagramReady = async (targetType?: string, targetDiagramId?: string): Promise<boolean> => {
     // Step 1: switch diagram type if needed
     if (targetType && targetType !== currentDiagramTypeRef.current) {
       const switched = await switchDiagramRef.current(targetType);
       if (!switched) return false;
       await waitForSwitchRender();
+      // Never write the model into whatever diagram happens to be open instead.
+      if (currentDiagramTypeRef.current !== targetType) return false;
     }
 
     // Step 2: switch to the specific tab if diagramId is provided
@@ -148,8 +253,7 @@ export function useModelInjection({
       const tabIndex = findDiagramIndexById(targetType, targetDiagramId);
       if (tabIndex >= 0) {
         const project = currentProjectRef.current;
-        const currentIndex =
-          project?.currentDiagramIndices?.[targetType as SupportedDiagramType] ?? 0;
+        const currentIndex = project?.currentDiagramIndices?.[targetType as SupportedDiagramType] ?? 0;
         if (tabIndex !== currentIndex) {
           try {
             await dispatch(
@@ -198,11 +302,14 @@ export function useModelInjection({
   const handleInjection = async (command: InjectionCommand) => {
     try {
       startTimer('injection', 'Model injection');
-      const targetDiagramType =
-        command.diagramType || currentDiagramTypeRef.current || 'ClassDiagram';
+      const targetDiagramType = command.diagramType || currentDiagramTypeRef.current || 'ClassDiagram';
+      if (!canAssistantWriteTo(targetDiagramType)) {
+        throw new Error('the assistant cannot edit a Knowledge Graph; use Import or Refine KG instead');
+      }
 
       const targetIsUml = isUmlDiagramType(targetDiagramType);
       let applied = false;
+      let appliedModel: any = null;
 
       // New tab: create it, convert systemSpec -> model, write to Redux directly.
       if ((command as any).createNewTab) {
@@ -210,6 +317,7 @@ export function useModelInjection({
           const tabResult = await dispatch(
             addDiagramThunk({
               diagramType: targetDiagramType as SupportedDiagramType,
+              traceSource: 'assistant',
             }),
           ).unwrap();
           if (tabResult?.index !== undefined) {
@@ -224,9 +332,20 @@ export function useModelInjection({
             const { ConverterFactory } = await import('../services/converters');
             const converter = ConverterFactory.getConverter(targetDiagramType as any);
             const convertedModel = converter.convertCompleteSystem(command.systemSpec);
-            await dispatch(updateDiagramModelThunk({ model: convertedModel }));
+            // This tab bypasses the GUI editor's load path, so mark agent text
+            // editable here too (no-op for UML models). See markTextEditable.
+            if (targetDiagramType === 'GUINoCodeDiagram') markTextEditable(convertedModel);
+            await dispatch(updateDiagramModelThunk({ model: convertedModel, traceSource: 'assistant' }));
+            appliedModel = convertedModel;
           } else if (command.model) {
-            await dispatch(updateDiagramModelThunk({ model: command.model as any }));
+            if (targetDiagramType === 'GUINoCodeDiagram') markTextEditable(command.model as any);
+            await dispatch(updateDiagramModelThunk({ model: command.model as any, traceSource: 'assistant' }));
+            appliedModel = command.model;
+          }
+          // Freshly generated class diagram in a new tab -> let ELK arrange it
+          // once the new editor instance has the model.
+          if (targetDiagramType === 'ClassDiagram' && (command.systemSpec || command.model)) {
+            requestAutoLayoutOnNextSetup();
           }
           dispatch(bumpEditorRevision());
           applied = true;
@@ -237,14 +356,9 @@ export function useModelInjection({
       }
 
       if (!applied) {
-        const diagramReady = await ensureTargetDiagramReady(
-          command.diagramType,
-          command.diagramId,
-        );
+        const diagramReady = await ensureTargetDiagramReady(command.diagramType, command.diagramId);
         if (!diagramReady) {
-          throw new Error(
-            `Could not switch to ${command.diagramType || 'the target diagram'}`,
-          );
+          throw new Error(`Could not switch to ${command.diagramType || 'the target diagram'}`);
         }
       }
 
@@ -256,6 +370,25 @@ export function useModelInjection({
         }
 
         let newModel: any = null;
+        let snapshotUpdate: ModelUpdate | undefined;
+
+        // A rebuild of the open diagram keeps its element ids;
+        // replaceExisting=false keeps its content as well.
+        const rebuildsOpenDiagram =
+          currentModel?.type === targetDiagramType && Object.keys(currentModel?.elements || {}).length > 0;
+        const mergeIntoCurrent = command.replaceExisting === false && rebuildsOpenDiagram;
+        const buildCompleteSystem = async () => {
+          const { ConverterFactory } = await import('../services/converters');
+          const { reuseExistingClassIds } = await import('../services/converters/reuseClassIds');
+          const { mergeSystemIntoModel, placeBelow } = await import('../services/systemMerge');
+          const converter = ConverterFactory.getConverter(targetDiagramType as any);
+          const spec =
+            targetDiagramType === 'ClassDiagram' && rebuildsOpenDiagram
+              ? reuseExistingClassIds(command.systemSpec, currentModel, { guessRenames: !mergeIntoCurrent })
+              : command.systemSpec;
+          const built = converter.convertCompleteSystem(spec);
+          return mergeIntoCurrent ? mergeSystemIntoModel(currentModel, placeBelow(built, currentModel)) : built;
+        };
 
         switch (command.action) {
           case 'inject_complete_system':
@@ -266,24 +399,26 @@ export function useModelInjection({
                 command.systemSpec.classes ??
                   command.systemSpec.states ??
                   command.systemSpec.objects ??
-                  command.systemSpec.intents,
+                  command.systemSpec.profiles ??
+                  command.systemSpec.intents ??
+                  command.systemSpec.nodes,
               )
             ) {
-              const { ConverterFactory } = await import('../services/converters');
-              const converter = ConverterFactory.getConverter(targetDiagramType as any);
-              newModel = converter.convertCompleteSystem(command.systemSpec);
+              newModel = await buildCompleteSystem();
             } else if (
               command.systemSpec &&
               typeof command.systemSpec === 'object' &&
               Object.keys(command.systemSpec).length > 0
             ) {
-              const { ConverterFactory } = await import('../services/converters');
-              const converter = ConverterFactory.getConverter(targetDiagramType as any);
-              newModel = converter.convertCompleteSystem(command.systemSpec);
+              newModel = await buildCompleteSystem();
             } else if (command.systemSpec) {
               throw new Error(
-                'inject_complete_system payload is missing a valid classes/states/objects/intents array',
+                'inject_complete_system payload is missing a valid classes/states/objects/intents/nodes array',
               );
+            } else if (targetDiagramType === 'ComponentDiagram' && command.model) {
+              const { prepareComponentSnapshot } = await import('../services/converters/ComponentDiagramConverter');
+              snapshotUpdate = prepareComponentSnapshot(command.model, command.message);
+              newModel = snapshotUpdate?.data;
             }
             break;
 
@@ -311,38 +446,101 @@ export function useModelInjection({
                 newModel = converter.convertSingleElement(command.element);
               }
             } else if (command.element) {
-              throw new Error(
-                'inject_element payload is missing a recognizable element specification',
-              );
+              throw new Error('inject_element payload is missing a recognizable element specification');
             }
             break;
 
           case 'modify_model':
+            // elementFound: false = agent refusal (no matching element).
+            // Surface the message as a text reply without touching the model.
+            if (
+              Array.isArray(command.modifications) &&
+              command.modifications.length === 0 &&
+              (command as any).elementFound === false
+            ) {
+              applied = true;
+              break;
+            }
             if (Array.isArray(command.modifications) && command.modifications.length > 0) {
               const { ModifierFactory } = await import('../services/modifiers/factory');
+              const { PolicyModifier: _PolicyModifier } = await import('../services/modifiers/PolicyModifier');
               const modifier = ModifierFactory.getModifier(targetDiagramType as any);
-              let modifiedModel = currentModel
-                ? JSON.parse(JSON.stringify(currentModel))
-                : {};
+              const policyModifier = modelingServiceRef.current
+                ? modelingServiceRef.current.getPolicyModifier()
+                : new _PolicyModifier();
+              let modifiedModel = currentModel ? JSON.parse(JSON.stringify(currentModel)) : {};
               const appliedActions: string[] = [];
+              const failedActions: string[] = [];
+              // Apply each modification independently: a single bad sub-op
+              // (e.g. an unsupported action or a failed transition) must NOT
+              // discard the valid ones in the same batch. Commit what applies,
+              // skip + log what doesn't, and only fail if nothing applied.
               for (const mod of command.modifications) {
                 if (!mod || !mod.action) {
-                  throw new Error('modify_model contains a modification with no action');
+                  failedActions.push('(missing action)');
+                  continue;
+                }
+                if (policyModifier.canHandle(mod.action)) {
+                  try {
+                    modifiedModel = policyModifier.applyModification(modifiedModel, mod as ModelModification);
+                    appliedActions.push(mod.action);
+                  } catch (modErr) {
+                    failedActions.push(mod.action);
+                    console.warn(`[modify_model] policy action '${mod.action}' failed — skipping:`, modErr);
+                  }
+                  continue;
                 }
                 if (!modifier.canHandle(mod.action)) {
-                  throw new Error(
-                    `Unsupported modification action '${mod.action}' for ${targetDiagramType}`,
-                  );
+                  failedActions.push(mod.action);
+                  console.warn(`[modify_model] unsupported action '${mod.action}' for ${targetDiagramType} — skipping`);
+                  continue;
                 }
-                modifiedModel = modifier.applyModification(
-                  modifiedModel,
-                  mod as ModelModification,
-                );
-                appliedActions.push(mod.action);
+                try {
+                  modifiedModel = modifier.applyModification(modifiedModel, mod as ModelModification);
+                  appliedActions.push(mod.action);
+                } catch (modErr) {
+                  failedActions.push(mod.action);
+                  console.warn(`[modify_model] action '${mod.action}' failed — skipping:`, modErr);
+                }
               }
               if (appliedActions.length === 0) {
-                throw new Error('modify_model did not apply any modifications');
+                throw new Error(
+                  failedActions.length
+                    ? `Could not apply any of the requested changes (${failedActions.join(', ')}).`
+                    : 'modify_model did not apply any modifications',
+                );
               }
+              if (failedActions.length > 0) {
+                console.warn(
+                  `[modify_model] applied ${appliedActions.length}, skipped ${failedActions.length}: ${failedActions.join(', ')}`,
+                );
+                // The agent's summary describes intent, so a partial apply must be visible.
+                toast.warning(describeSkippedChanges(appliedActions.length, failedActions));
+              }
+
+              // What the batch ACTUALLY did, independent of what it claimed.
+              // The user-facing summary is written by the agent from intent, so
+              // a modification that does something else still reads as success.
+              const { summarizeModelDiff, classesNamedForRemoval } = await import(
+                '../services/modifiers/base'
+              );
+              const diff = summarizeModelDiff(currentModel, modifiedModel);
+              const intended = classesNamedForRemoval(command.modifications);
+              const collateral = diff.removedClasses.filter((name) => !intended.has(name));
+              console.info(
+                `[modify_model] diff: -${diff.removedClasses.length} class(es), ` +
+                `+${diff.addedClasses.length} class(es), ` +
+                `-${diff.removedRelationships} / +${diff.addedRelationships} relationship(s)`,
+              );
+              if (collateral.length > 0) {
+                console.error(
+                  `[modify_model] ${collateral.length} class(es) were deleted that no ` +
+                  `modification asked to remove: ${collateral.join(', ')}. ` +
+                  `Requested: ${[...intended].join(', ') || '(none)'}.`,
+                );
+                toast.warning(describeCollateralRemoval(collateral));
+              }
+
               newModel = modifiedModel;
             } else if (
               command.modification &&
@@ -351,27 +549,25 @@ export function useModelInjection({
               command.modification.target
             ) {
               const { ModifierFactory } = await import('../services/modifiers/factory');
+              const { PolicyModifier: _PolicyModifier2 } = await import('../services/modifiers/PolicyModifier');
               const modifier = ModifierFactory.getModifier(targetDiagramType as any);
-              if (!modifier.canHandle(command.modification.action)) {
+              const policyModifier2 = modelingServiceRef.current
+                ? modelingServiceRef.current.getPolicyModifier()
+                : new _PolicyModifier2();
+              const modifiedModel2 = currentModel ? JSON.parse(JSON.stringify(currentModel)) : {};
+              if (policyModifier2.canHandle(command.modification.action)) {
+                newModel = policyModifier2.applyModification(modifiedModel2, command.modification as ModelModification);
+              } else if (modifier.canHandle(command.modification.action)) {
+                newModel = modifier.applyModification(modifiedModel2, command.modification as ModelModification);
+              } else {
                 throw new Error(
                   `Unsupported modification action '${command.modification.action}' for ${targetDiagramType}`,
                 );
               }
-              const modifiedModel = currentModel
-                ? JSON.parse(JSON.stringify(currentModel))
-                : {};
-              newModel = modifier.applyModification(
-                modifiedModel,
-                command.modification as ModelModification,
-              );
             } else if (command.modification) {
-              throw new Error(
-                'modify_model payload is missing required action or target fields',
-              );
+              throw new Error('modify_model payload is missing required action or target fields');
             } else {
-              throw new Error(
-                'modify_model payload is missing modifications or modification field',
-              );
+              throw new Error('modify_model payload is missing modifications or modification field');
             }
             break;
 
@@ -384,20 +580,31 @@ export function useModelInjection({
           // being destroyed and re-created. The editor-reinit path
           // (bumpEditorRevision) is only used as a fallback when the service
           // isn't available yet.
-          if (command.action === 'modify_model' && modelingServiceRef.current) {
-            await modelingServiceRef.current.injectToEditor({
-              type: 'modification',
-              data: newModel,
-              message:
-                typeof command.message === 'string' && command.message.trim()
-                  ? command.message
-                  : 'Applied model modification',
-            });
+          if ((command.action === 'modify_model' || snapshotUpdate) && modelingServiceRef.current) {
+            await modelingServiceRef.current.injectToEditor(
+              snapshotUpdate ?? {
+                type: 'modification',
+                data: newModel,
+                message:
+                  typeof command.message === 'string' && command.message.trim()
+                    ? command.message
+                    : 'Applied model modification',
+              },
+            );
           } else {
-            await dispatch(updateDiagramModelThunk({ model: newModel }));
+            await dispatch(updateDiagramModelThunk({ model: newModel, traceSource: 'assistant' }));
+            // A freshly generated complete class diagram should be ELK-arranged
+            // on the recreated editor. Incremental edits and merges keep their positions.
+            if (command.action === 'inject_complete_system' && targetDiagramType === 'ClassDiagram' && !mergeIntoCurrent) {
+              requestAutoLayoutOnNextSetup();
+            }
             dispatch(bumpEditorRevision());
           }
           applied = true;
+          appliedModel = newModel;
+          if (shouldCenterViewportAfterInjection(command, currentModel, newModel)) {
+            centerEditorViewport(newModel);
+          }
         }
       }
 
@@ -427,13 +634,16 @@ export function useModelInjection({
           }
           applied = true;
         } else {
-          const result = await dispatch(
-            updateDiagramModelThunk({ model: command.model as any }),
-          );
+          // Editor-not-ready fallback: persist straight to storage. This also
+          // bypasses the GUI editor's load path, so mark agent text editable
+          // before persisting so the reloaded GUI is double-click editable.
+          if (targetDiagramIsGui) markTextEditable(command.model as any);
+          const result = await dispatch(updateDiagramModelThunk({ model: command.model as any, traceSource: 'assistant' }));
           if (updateDiagramModelThunk.rejected.match(result)) {
             throw new Error(result.error.message || 'Failed to persist assistant model update');
           }
           applied = true;
+          appliedModel = command.model;
         }
       }
 
@@ -441,9 +651,22 @@ export function useModelInjection({
         throw new Error('Assistant did not provide a valid update payload');
       }
 
+      track('assistant_model_applied', { action: command.action, diagram_type: targetDiagramType });
+
       // Refresh undo state after successful injection
       refreshUndoState();
       setProgressMessage('');
+
+      // Post-injection quality check: hand the applied model to the
+      // orchestrator so it can run the backend validator and, when needed,
+      // ask the agent to repair its own output (validate-and-repair loop).
+      if (onModelApplied && appliedModel) {
+        try {
+          onModelApplied({ action: command.action, diagramType: targetDiagramType, model: appliedModel });
+        } catch (hookError) {
+          console.warn('[useModelInjection] onModelApplied hook failed:', hookError);
+        }
+      }
 
       const injectionTiming = stopTimer('injection');
       const totalTiming = stopTimer('total');
@@ -456,8 +679,7 @@ export function useModelInjection({
         injectionType: command.action,
       });
       setMessages((prev) => [...prev, injMsg]);
-      const diagramLabel =
-        command.diagramType || currentDiagramTypeRef.current || 'Diagram';
+      const diagramLabel = command.diagramType || currentDiagramTypeRef.current || 'Diagram';
       attachMetaFromPayload(
         injMsg.id,
         command as unknown as Record<string, unknown>,
@@ -468,17 +690,26 @@ export function useModelInjection({
       // Show timing summary after injection
       if (injectionTiming || totalTiming) {
         const timingText = [injectionTiming, totalTiming].filter(Boolean).join(' \u00b7 ');
-        setMessages((prev) => [
-          ...prev,
-          toKitMessage('assistant', timingText, { isProgress: true }),
-        ]);
+        setMessages((prev) => [...prev, toKitMessage('assistant', timingText, { isProgress: true })]);
       }
     } catch (error) {
       setProgressMessage('');
-      const errorMessage = sanitizeForDisplay(
-        error instanceof Error ? error.message : 'Unknown error',
-      );
-      toast.error(`Could not apply assistant update: ${errorMessage}`);
+      track('assistant_model_apply_failed', {
+        action: command.action,
+        diagram_type: command.diagramType,
+        ...errorProperties(error),
+      });
+      const errorMessage = sanitizeForDisplay(error instanceof Error ? error.message : 'Unknown error');
+      reportError(`Could not apply assistant update: ${errorMessage}`, { error });
+      let reported = false;
+      try {
+        reported =
+          onModelApplyFailed?.({ action: command.action, diagramType: command.diagramType, turnId: command.turnId }) ===
+          true;
+      } catch (hookError) {
+        console.warn('[useModelInjection] onModelApplyFailed hook failed:', hookError);
+      }
+      if (reported) return;
       const errMsg = toKitMessage(
         'assistant',
         `I wasn't able to apply that change \u2014 ${errorMessage}. Try rephrasing your request.`,
@@ -499,12 +730,11 @@ export function useModelInjection({
       if (editor) {
         editor.model = snapshot.model;
       }
-      dispatch(updateDiagramModelThunk({ model: snapshot.model }));
+      // The user undoes the assistant's edit: the reverting changes are the user's, not the assistant's, and they
+      // answer no request.
+      dispatch(updateDiagramModelThunk({ model: snapshot.model, traceSource: 'user', undoesAssistantEdit: true }));
 
-      setMessages((prev) => [
-        ...prev,
-        toKitMessage('assistant', `Undone: ${snapshot.description}`),
-      ]);
+      setMessages((prev) => [...prev, toKitMessage('assistant', `Undone: ${snapshot.description}`)]);
     } catch (error) {
       console.error('[useModelInjection] Undo failed:', error);
     }

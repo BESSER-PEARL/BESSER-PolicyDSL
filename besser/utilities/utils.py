@@ -1,6 +1,35 @@
+import datetime as _datetime
 import pickle
 import os
+from typing import Optional as _Optional, Any as _Any
 from besser.BUML.metamodel.structural import DomainModel
+
+
+def timestamp_to_iso(timestamp: _Any) -> _Optional[str]:
+    """Return an ISO 8601 string for a datetime, or None."""
+    if isinstance(timestamp, _datetime.datetime):
+        return timestamp.isoformat()
+    return None
+
+
+def explicit_timestamp_iso(element: _Any) -> _Optional[str]:
+    """ISO 8601 form of element.timestamp only when it was set explicitly."""
+    if not getattr(element, "has_explicit_timestamp", False):
+        return None
+    return timestamp_to_iso(getattr(element, "timestamp", None))
+
+
+def parse_iso_timestamp(value: _Any) -> _Optional[_datetime.datetime]:
+    """Parse an ISO 8601 string back to a naive UTC datetime, or None."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = _datetime.datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    if parsed.tzinfo is not None:
+        parsed = parsed.astimezone(_datetime.timezone.utc).replace(tzinfo=None)
+    return parsed
 
 def sort_by_timestamp(obj_set: set) -> list:
     """

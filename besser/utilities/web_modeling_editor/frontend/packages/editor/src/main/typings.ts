@@ -94,9 +94,22 @@ export type UMLRelationship = UMLModelElement & {
   isManuallyLayouted?: boolean;
 };
 
+export type ClassPolicyRule = {
+  view?: 'allow' | 'deny';
+  create?: 'allow' | 'deny';
+  edit?: 'allow' | 'deny';
+  delete?: 'allow' | 'deny';
+  fields?: string[];
+};
+
+export type ClassPolicies = {
+  rules: { [roleName: string]: ClassPolicyRule };
+};
+
 export type UMLClassifier = UMLElement & {
   attributes: string[];
   methods: string[];
+  policies?: ClassPolicies;
 };
 
 export type Visibility = 'public' | 'private' | 'protected' | 'package';

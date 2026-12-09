@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UMLDiagramType } from '@besser/wme';
 import { toast } from 'react-toastify';
@@ -163,6 +164,17 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   // collapse it with the bottom toggle to reclaim canvas space.
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [accessControlEnabled, setAccessControlEnabled] = useState(
+    () => localStorage.getItem('besser_accessControlEnabled') !== 'false',
+  );
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      setAccessControlEnabled((e as CustomEvent<{ enabled: boolean }>).detail.enabled);
+    };
+    window.addEventListener('besser:access-control-changed', handler);
+    return () => window.removeEventListener('besser:access-control-changed', handler);
+  }, []);
   const [projectNameDraft, setProjectNameDraft] = useState(currentProject?.name ?? '');
   const [diagramTitleDraft, setDiagramTitleDraft] = useState(diagram?.title ?? '');
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(() => isDarkThemeEnabled());
@@ -728,6 +740,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   );
 
   return (
+    <TooltipProvider delayDuration={300}>
     <div className={`flex h-screen flex-col overflow-hidden ${shellBackgroundClass}`}>
       <WorkspaceTopBar
         isDarkTheme={isDarkTheme}
@@ -844,6 +857,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             onSwitchDiagramType={handleMobileSwitchDiagramType}
             onNavigate={handleMobileNavigate}
             onToggleExpanded={closeMobileDrawer}
+            accessControlEnabled={accessControlEnabled}
           />
         </div>
       </div>
@@ -871,6 +885,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             void handleSafeNavigate(path);
           }}
           onToggleExpanded={() => setIsSidebarExpanded((previous) => !previous)}
+          accessControlEnabled={accessControlEnabled}
         />
 
         <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -1006,5 +1021,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         actions={commandPaletteActions}
       />
     </div>
+    </TooltipProvider>
   );
 };

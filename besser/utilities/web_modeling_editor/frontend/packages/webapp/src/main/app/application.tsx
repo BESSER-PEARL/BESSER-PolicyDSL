@@ -39,6 +39,10 @@ const ProjectSettingsPanel = React.lazy(() =>
   import('../features/project/ProjectSettingsPanel').then((m) => ({ default: m.ProjectSettingsPanel })),
 );
 
+const UserRolesPanel = React.lazy(() =>
+  import('../features/editors/uml/UserRolesPanel').then((m) => ({ default: m.UserRolesPanel })),
+);
+
 // Lazy-loaded dialogs (only fetched when opened)
 const ProjectHubDialog = React.lazy(() =>
   import('../features/project/ProjectHubDialog').then((m) => ({ default: m.ProjectHubDialog })),
@@ -133,6 +137,7 @@ function AppContentInner() {
             <Route path="/" element={<EditorView />} />
             <Route path="/agent-config" element={<AgentConfigurationPanel />} />
             <Route path="/project-settings" element={<ProjectSettingsPanel />} />
+            <Route path="/access-control" element={<UserRolesPanel onClose={() => {}} />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -172,6 +177,8 @@ function AppContentInner() {
         // ── SQL / SQLAlchemy / JSON Schema config ────────────────────
         sqlDialect={configState.sqlDialect}
         sqlAlchemyDbms={configState.sqlAlchemyDbms}
+        sqlAlchemyDbAccessControl={configState.sqlAlchemyDbAccessControl}
+        onSqlAlchemyDbAccessControlChange={configState.onSqlAlchemyDbAccessControlChange}
         jsonSchemaMode={configState.jsonSchemaMode}
         supabaseUserRoot={configState.supabaseUserRoot}
         // ── Agent config (languages + advanced/personalization) ──────
@@ -191,6 +198,9 @@ function AppContentInner() {
         qiskitShots={configState.qiskitShots}
         // ── Web App checklist ────────────────────────────────────────
         webAppChecklist={configState.webAppChecklist}
+        // ── Web App DB access-control ────────────────────────────────
+        dbAccessControl={configState.dbAccessControl}
+        onDbAccessControlChange={configState.onDbAccessControlChange}
         // ── Field change handlers ────────────────────────────────────
         onDjangoProjectNameChange={configState.onDjangoProjectNameChange}
         onDjangoAppNameChange={configState.onDjangoAppNameChange}

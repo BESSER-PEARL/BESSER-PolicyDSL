@@ -1,0 +1,171 @@
+PolicyDSL Integration Changes
+==============================
+Project:  BESSER-PolicyML
+Path:     besser/utilities/web_modeling_editor/
+Date:     2026-11-30
+
+Overview
+--------
+These changes integrate per-class and GUI-level access control (policyDSL / RBAC)
+into the BESSER Web Modeling Editor. Users can define role-based access rules on
+Class Diagram elements and on GUI pages/buttons/fields, then generate a
+policy-aware application (SQL access control + DB enforcement patches).
+
+
+=============================================================================
+FRONTEND  (besser/utilities/web_modeling_editor/frontend/)
+=============================================================================
+
+NEW FILES
+---------
+
+1. packages/editor/src/main/packages/common/uml-classifier/policy-matrix-editor.tsx
+   - Per-class backend access-control matrix editor (React class component)
+   - Renders a table of roles × CRUD actions (view / create / edit / delete)
+   - Each cell cycles: Allow → Deny → unset on click
+   - Reads predefined roles from diagramBridge.getPredefinedRoles()
+   - Shows field-visibility checkboxes when "view: allow" is set for a role
+
+2. packages/webapp/src/main/features/editors/uml/UserRolesPanel.tsx
+   - Functional component for managing users and roles in the Class Diagram editor
+   - Uses Redux: selectActiveClassDiagramUserRoleModel, updateUserRoleModelThunk
+   - Allows adding/removing roles and users, and assigning roles to users
+   - Imports RoleDefinition, UserDefinition, UserRoleModelData from project.ts
+
+3. packages/webapp/src/main/features/editors/gui/components/GuiPolicyPanel.tsx
+   - GUI-level access control panel (new components/ subfolder created)
+   - Reads live GrapesJS pages, buttons, form fields, and widgets
+   - Reads roles from the class diagram's user-role model and policy matrix
+   - Saves GuiPolicyData to ProjectStorageRepository on the GUINoCodeDiagram
+   - Supports custom roles, role deletion, and per-element permission dropdowns
+     (screens: Allow/Deny-hide; buttons: Enabled/Disabled/Hidden;
+      fields: Visible/Masked/Hidden; widgets: Visible/Hidden)
+
+
+MODIFIED FILES
+--------------
+
+4. packages/editor/src/main/packages/common/uml-classifier/uml-classifier.ts
+   - Added type:      PolicyEffect = 'allow' | 'deny'
+   - Added interface: ClassPolicyRule { view?, create?, edit?, delete?, fields? }
+   - Added interface: ClassPolicies { enabled?, rules }
+   - Added policies?: ClassPolicies to IUMLClassifier interface
+   - Added policies: ClassPolicies = { rules: {} } property to UMLClassifier class
+   - Updated serialize() to include policies when rules are non-empty
+   - Added deserialize() method to restore policies from saved model
+
+5. packages/editor/src/main/packages/common/uml-classifier/uml-classifier-update.tsx
+   - Added import: PolicyMatrixEditor from './policy-matrix-editor'
+   - Added styled components: PolicyToggleRow, PolicyToggleButton, PolicyOffNote
+   - Added togglePolicyEnforcement() private method
+   - Added policy section at the end of render() (after the methods section):
+       · "Access Control" section header (i18n key: popup.classifier.accessPolicies)
+       · ON/OFF toggle for policy enforcement
+       · PolicyMatrixEditor when enforcement is ON
+       · Explanatory note when enforcement is OFF
+
+6. packages/editor/src/main/services/diagram-bridge/diagram-bridge-service.ts
+   - Added getPredefinedRoles() / setPredefinedRoles() to IDiagramBridgeService interface
+   - Added implementation in DiagramBridgeService with private predefinedRoles: string[] field
+   - Called by webapp (ApollonEditorComponent) whenever the user-role model changes
+
+7. packages/webapp/src/main/shared/types/project.ts
+   - Added interfaces: RoleDefinition, UserDefinition, UserRoleModelData
+   - Added interfaces: GuiPolicyRuleData, GuiPolicyData
+   - Added to ProjectDiagram interface:
+       guiPolicy?: GuiPolicyData
+       userRoleModel?: UserRoleModelData
+
+8. packages/webapp/src/main/app/store/workspaceSlice.ts
+   - Added updateUserRoleModelThunk (defined before the slice so addCase can reference it):
+       Persists a UserRoleModelData update to storage and Redux state
+   - Added reducer cases: updateUserRoleModelThunk.fulfilled / .rejected
+   - Added selector: selectActiveClassDiagramUserRoleModel
+       Returns diagram.userRoleModel only when activeDiagramType === 'ClassDiagram'
+
+9. packages/i18n/en/editor.json  (or packages/editor/src/main/i18n/en/editor.json)
+   - Added to popup.classifier section:
+       "accessPolicies": "Access Control"
+
+10. packages/webapp/src/main/features/editors/uml/ApollonEditorComponent.tsx
+    - Added useState to React imports
+    - Added selectActiveDiagramIndex, selectActiveDiagramType,
+      selectActiveClassDiagramUserRoleModel, updateUserRoleModelThunk to slice imports
+    - Added import: UserRolesPanel from './UserRolesPanel'
+    - Added state: showUserRolesPanel / setShowUserRolesPanel
+    - Added selectors: activeDiagramType, activeDiagramIndex, userRoleModel, isClassDiagram
+    - Added useEffect to sync predefined roles into diagramBridge on userRoleModel change
+    - Wrapped return in outer div; added floating "Users & Roles" button (ClassDiagram only)
+    - Added UserRolesPanel overlay panel (shown when button is clicked)
+
+11. packages/webapp/src/main/features/editors/gui/GraphicalUIEditor.tsx
+    - Added useCallback to React imports
+    - Added import: GuiPolicyPanel from './components/GuiPolicyPanel'
+    - Added state: showGuiPolicyPanel / setShowGuiPolicyPanel
+    - Added handleOpenGuiPolicy callback and useEffect event listener
+        (listens for CustomEvent 'wme:open-gui-policy-panel')
+    - Added GuiPolicyPanel in JSX (shown when showGuiPolicyPanel is true)
+    - In addAutoGenerateGUIButton(): added gui-policy button to devices-c panel
+        (shield icon, title "GUI Access Control")
+    - Added 'open-gui-policy' GrapesJS command
+        (dispatches CustomEvent 'wme:open-gui-policy-panel')
+
+
+=============================================================================
+BACKEND  (besser/utilities/web_modeling_editor/backend/)
+=============================================================================
+
+NEW FILES (policy-specific)
+----------------------------
+
+1. routers/generation_router.py
+   - Policy-aware generation router
+   - Endpoints: /generate (class diagram + policy rules → code), /generate_gui_policy
+
+2. routers/generation_router_db_ac_patch.py
+   - DB-level access control patch router
+   - Applies SQL access control enforcement patches to the generated application
+
+3. services/converters/json_to_buml/policy_diagram_processor.py
+   - Converts class diagram JSON (with policyDSL rules) into BUML model + policy rules
+   - Calls SQLAccessControlGenerator to produce role-based SQL enforcement code
+
+4. services/converters/json_to_buml/gui_policy_diagram_processor.py
+   - Converts GUI policy JSON (screen/button/field permissions per role) into
+     BUML-level GUI policy model used by the GUI code generator
+
+5. services/generation/dispatch.py
+   - Policy-aware generation dispatcher
+   - build_policy_from_class_diagram(): extracts ClassPolicies from JSON, calls generator
+   - build_gui_policy_from_gui_diagram(): extracts GuiPolicyData, calls GUI generator
+   - SQLAccessControlGenerator integration
+
+6. services/generation/__init__.py
+   - Exports: GeneratedOutput, generate_from_diagram, generate_from_project
+
+7. services/generation/downloads.py
+   - GeneratedOutput dataclass: wraps generated ZIP / single-file download
+
+8. services/generation/agents.py
+   - Agent (BAF) generation logic extracted into service layer
+
+
+MODIFIED FILES (backend)
+------------------------
+
+9. backend.py
+   - Updated to latest architecture (lifespan, routers, middleware)
+   - Keeps policy-aware generation_router and generation_router_db_ac_patch mounted
+
+10. constants/constants.py
+    - Updated with new constants from latest BESSER-master
+
+
+=============================================================================
+Notes
+=============================================================================
+- The read-only reference workspace (BESSER-Policy-Aware_test_repository_final)
+  was NEVER modified.
+- BESSER-master directories were used as read-only source only.
+- All policy-specific files listed above must be preserved when updating the
+  WME base to a newer version.

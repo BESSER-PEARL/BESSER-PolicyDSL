@@ -3,6 +3,8 @@ import { UMLRelationshipCenteredDescription } from '../../../services/uml-relati
 import * as Apollon from '../../../typings';
 import { DeepPartial } from 'redux';
 
+export const NEW_TRANSITION_PREDEFINED_TYPE = 'auto';
+
 export interface IUMLStateTransition {
   params: { [id: string]: string };
 }

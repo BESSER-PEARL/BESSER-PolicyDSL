@@ -1,0 +1,188 @@
+================================================================================
+SESSION HANDOFF — BESSER PolicyML Integration Project
+Date: 2026-11-30
+================================================================================
+
+PROJECT OVERVIEW
+----------------
+Working directory:
+  D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final_december\BESSER-PolicyML
+
+This is a fork of BESSER-PolicyML (policy-aware variant) that has been updated
+with the latest BESSER-master backend files. The goal is a fully working
+policy-aware web modeling editor.
+
+CRITICAL CONSTRAINTS — NEVER VIOLATE
+--------------------------------------
+- D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final\         READ ONLY
+- D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final_december\BESSER-master\   READ ONLY (source reference only)
+- Policy integration files must always be preserved
+
+RUN COMMANDS
+------------
+Backend:
+  cd D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final_december\BESSER-PolicyML
+  .\venv\Scripts\Activate.ps1
+  $env:GITHUB_CLIENT_ID="dummy"
+  $env:GITHUB_CLIENT_SECRET="dummy"
+  python -m besser.utilities.web_modeling_editor.backend.backend
+  (runs on http://0.0.0.0:9000)
+
+Frontend:
+  cd D:\VSCodeBESSER\BESSER-Policy-Aware_test_repository_final_december\BESSER-PolicyML\besser\utilities\web_modeling_editor\frontend
+  npm run dev
+
+If port 9000 is already in use:
+  Stop-Process -Id (Get-NetTCPConnection -LocalPort 9000 -State Listen).OwningProcess -Force
+
+
+WHAT WAS DONE (3 major parts)
+------------------------------
+
+PART 1 — PolicyDSL Frontend Integration (COMPLETED)
+  Migrated policy-aware frontend changes from the original policy repo into
+  BESSER-PolicyML. Policy diagram support is integrated into the editor.
+  Documentation: besser\utilities\web_modeling_editor\policy-integration-changes.txt
+
+PART 2 — Backend Update from BESSER-master (COMPLETED, working as of this session)
+  Updated all backend files from BESSER-master. This introduced many missing
+  module errors because BESSER-master depends on newer BUML metamodels and
+  utilities not present in the older BESSER-PolicyML installation.
+
+  Strategy used: guard every missing import with try/except so the backend
+  degrades gracefully. Core features (class diagram, GUI, policy, generate app)
+  work. Advanced features (BPMN, KG, NN, Quantum, Alloy, spec-driven agent,
+  SDMX) are stubbed out with NotImplementedError.
+
+PART 3 — Frontend Update from BESSER-Web-Modeling-Editor-main (PENDING)
+  The comparison agent found BESSER-Web-Modeling-Editor-main already has the
+  merged result. A bulk robocopy from that source to the local frontend was
+  proposed but NOT yet done — user moved to testing first.
+  Needs confirmation before proceeding.
+
+
+FILES MODIFIED IN THIS SESSION (backend startup repair)
+--------------------------------------------------------
+All in: besser\utilities\web_modeling_editor\backend\
+
+1. services\converters\parsers\multiplicity_parser.py
+   ADDED: format_multiplicity_label() function
+
+2. services\converters\buml_to_json\class_diagram_converter.py
+   (unchanged, now imports work after multiplicity fix)
+
+3. services\converters\json_to_buml\class_diagram_processor.py
+   REMOVED: id= keyword argument from Class(), Enumeration(), EnumerationLiteral(),
+            Property(), Method(), Association(), Generalization() constructor calls
+            (local BUML metamodel doesn't support this kwarg)
+
+4. services\converters\json_to_buml\__init__.py
+   WRAPPED: bpmn, quantum, nn, kg, component, deployment, method_nn_linker,
+            project_converter in try/except (missing BUML metamodels)
+
+5. services\converters\buml_to_json\__init__.py
+   WRAPPED: quantum, nn, bpmn, kg, component, deployment converters in try/except
+
+6. services\spec_driven\__init__.py
+   WRAPPED: model_assembly, runner, run_manager, runtime in try/except
+            (entire spec_driven package needs besser.spec_driven_agent)
+
+7. services\spec_driven\sse_events.py
+   WRAPPED: besser.utilities.secret_redaction import in try/except
+
+8. services\spec_driven\model_assembly.py
+   WRAPPED: bpmn, nn, quantum diagram processor imports in try/except
+
+9. services\reverse_engineering\__init__.py
+   WRAPPED: ai_reverse (needs besser.spec_driven_agent), code_reverse,
+            csv_reverse, sdmx_reverse (needs besser.utilities.sdmx_to_buml)
+
+10. services\kg\payloads.py
+    WRAPPED: besser.BUML.metamodel.kg and besser.BUML.notations.kg_to_buml
+             in try/except
+
+11. routers\conversion_router.py
+    WRAPPED: bpmn, kg, component, deployment model builders in try/except
+    WRAPPED: services.kg.payloads import in try/except
+
+12. routers\validation_router.py
+    WRAPPED: services.kg (payloads + validation) in try/except
+    WRAPPED: services.validators.alloy in try/except
+              (needs besser.generators.alloy which doesn't exist locally)
+
+13. routers\generation_router.py
+    (no changes in this session, was fixed in previous session)
+
+14. models\spec_driven.py
+    WRAPPED: besser.spec_driven_agent.planning.specification import
+    WRAPPED: besser.utilities.path_utils import
+    ADDED fallbacks: MAX_SPECIFICATION_CHARS=50000, is_repo_json_path()
+
+15. dependencies.py
+    WRAPPED: services.spec_driven.runtime import in try/except
+
+16. constants\constants.py
+    WRAPPED: uml_component, uml_deployment, besser.llm, kg consistency,
+             spring generator imports in try/except (done in earlier session)
+
+17. backend.py
+    MADE OPTIONAL: github_deploy_api router (needs missing deps)
+
+Also modified in BESSER core files:
+18. besser\utilities\utils.py
+    ADDED: timestamp_to_iso(), explicit_timestamp_iso(), parse_iso_timestamp()
+
+19. besser\utilities\buml_code_builder\common.py
+    ADDED: identifier_part(), attribute_var_name(), method_var_name(),
+           bind_domain_field(), build_data_binding(), bind_association_end(),
+           bind_data_source(), _resolve_domain_class(), _association_end_of()
+
+20. besser\BUML\metamodel\gui\graphical_ui.py
+    ADDED: AlertSeverity enum, Alert class (ViewComponent subclass)
+
+INSTALLED PACKAGE:
+  pydantic-settings (pip install pydantic-settings into the venv)
+  — required by besser\utilities\web_modeling_editor\backend\settings.py
+
+
+CURRENT STATUS
+--------------
+- Backend starts successfully ✓
+- Generate app works ✓ (tested by user)
+- Frontend: not yet retested after generate fix
+
+PENDING TASKS
+-------------
+1. TEST: Full end-to-end test of policy-aware generate app feature
+   - Draw a class diagram with policy annotations
+   - Click generate → verify output includes policy-aware code
+   - Test other diagram types that existed in original PolicyML
+
+2. FRONTEND UPDATE (Part 3): Copy updated frontend from
+   D:\VSCodeBESSER\BESSER-Web-Modeling-Editor-main\
+   to the local frontend directory. Use robocopy to sync.
+   User needs to confirm before proceeding.
+
+3. VERIFY: policy_diagram_processor.py and policy_diagram_converter.py
+   are still intact and working (these are the core policy integration files)
+
+4. DOCUMENTATION: Update policy-integration-changes.txt with all the
+   backend startup fixes made in this session
+
+
+HOW TO START TOMORROW
+---------------------
+1. Open this file to recall context.
+2. Run backend (commands above).
+3. Run frontend (commands above).
+4. Continue from PENDING TASKS above.
+5. Tell Claude: "Continue the BESSER PolicyML integration. Read SESSION_HANDOFF.txt
+   in the backend folder for full context."
+
+Key files to understand the project:
+  besser\utilities\web_modeling_editor\policy-integration-changes.txt  — policy integration doc
+  besser\utilities\web_modeling_editor\backend\services\converters\json_to_buml\policy_diagram_processor.py
+  besser\utilities\web_modeling_editor\backend\services\converters\buml_to_json\(no policy converter yet?)
+  besser\generators\  — code generators (class diagram → Django/FastAPI/etc.)
+
+================================================================================

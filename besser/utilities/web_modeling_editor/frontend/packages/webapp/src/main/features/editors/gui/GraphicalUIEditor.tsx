@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { GuiPolicyPanel } from './components/GuiPolicyPanel';
 import type { Editor } from 'grapesjs';
 import './grapesjs-styles.css';
 import { getClassOptions, getEndsByClassId, getClassMetadata, getMethodsByClassId } from './diagram-helpers';
@@ -27,8 +28,16 @@ export const GraphicalUIEditor: React.FC = () => {
   const editorRef = useRef<Editor | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [showGuiPolicyPanel, setShowGuiPolicyPanel] = useState(false);
   const saveIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleOpenGuiPolicy = useCallback(() => setShowGuiPolicyPanel(true), []);
+
+  useEffect(() => {
+    window.addEventListener('wme:open-gui-policy-panel', handleOpenGuiPolicy);
+    return () => window.removeEventListener('wme:open-gui-policy-panel', handleOpenGuiPolicy);
+  }, [handleOpenGuiPolicy]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -234,7 +243,15 @@ export const GraphicalUIEditor: React.FC = () => {
   }, []);
 
   return (
-    <div ref={containerRef} id="gjs"></div>
+    <>
+      <div ref={containerRef} id="gjs"></div>
+      {showGuiPolicyPanel && editorRef.current && (
+        <GuiPolicyPanel
+          editor={editorRef.current}
+          onClose={() => setShowGuiPolicyPanel(false)}
+        />
+      )}
+    </>
   );
 };
 
@@ -951,9 +968,26 @@ function addAutoGenerateGUIButton(editor: Editor) {
         label: '<svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z" /></svg>',
       });
     }
-    
+
+    // GUI Access Control policy button
+    if (!panelManager.getButton('devices-c', 'gui-policy')) {
+      panelManager.addButton('devices-c', {
+        id: 'gui-policy',
+        command: 'open-gui-policy',
+        attributes: { title: 'GUI Access Control' },
+        label: '<svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12V11c0 4.52-3.03 8.15-7 9.29C8.03 19.15 5 15.52 5 11V6.3l7-3.12zM11 7v2H9v2h2v2h2v-2h2v-2h-2V7h-2z"/></svg>',
+      });
+    }
+
   });
   
+  // Command that opens the GUI Access Control policy panel (via React state bridge)
+  editor.Commands.add('open-gui-policy', {
+    run() {
+      window.dispatchEvent(new CustomEvent('wme:open-gui-policy-panel'));
+    },
+  });
+
   // Define the command for auto-generating GUI
   editor.Commands.add('auto-generate-gui', {
     run(editor: Editor) {

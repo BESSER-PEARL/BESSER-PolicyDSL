@@ -164,6 +164,12 @@ class ObjectNameComponent extends Component<Props, State> {
 
   private getDisplayName = () => {
     const { element } = this.props;
+    const isUserModelElement = element.type === (UserModelElementType as any).UserModelName;
+    // For UserModelName the diagram renders displayLabel || className || name —
+    // show the same value in the textfield so users see and edit the visual name.
+    if (isUserModelElement) {
+      return (element as any).displayLabel || (element as any).className || element.name || '';
+    }
     // If name is empty or "Object", show placeholder as the actual value
     if (!element.name || element.name === 'Object') {
       return this.getObjectNamePlaceholder();
@@ -399,7 +405,17 @@ class ObjectNameComponent extends Component<Props, State> {
   };
 
   private rename = (id: string) => (name: string) => {
-    this.props.update(id, { name });
+    const { element } = this.props;
+    const isUserModelElement = element.type === (UserModelElementType as any).UserModelName;
+    if (isUserModelElement && (element as any).className !== undefined) {
+      const oldName: string = (element as any).displayLabel || (element as any).className || element.name || '';
+      this.props.update(id, { name, className: name } as any);
+      if (oldName && oldName !== name) {
+        diagramBridge.notifyUserRename(oldName, name);
+      }
+    } else {
+      this.props.update(id, { name });
+    }
   };
 
   private delete = (id: string) => () => {

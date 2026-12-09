@@ -1,6 +1,13 @@
+import type { TraceDigest } from '../../../shared/traceability/traceDigest';
+import type { GenerationKey, LastGeneration } from '../../spec-driven';
+
 export type AssistantClientMode = 'widget' | 'workspace';
 
-
+export interface PolicyContext {
+  existing_roles: string[];
+  existing_rules: Record<string, Record<string, string[]>>;
+  user_assignments: Array<{ username: string; roles: string[] }>;
+}
 
 export interface DiagramSummary {
   type: string;
@@ -26,12 +33,42 @@ export interface AssistantWorkspaceContext {
   diagramSummaries?: DiagramSummary[];
   projectMetadata?: ProjectMetadata;
   currentDiagramIndices?: Record<string, number>;
+  /**
+   * Research-telemetry participant label, present only when the tab was
+   * opened with a `?pilot=<label>` link. The modeling agent
+   * attaches it to its research-telemetry events; it is never a name/email.
+   */
+  pilotParticipant?: string;
+  /** The GitHub repo the project is linked to, so the agent can tell an app is already there. */
+  githubRepo?: AssistantGitHubRepo;
+  /** A bounded summary of the project's trace (`context.traceDigest`, contract section 3). Present only when
+   *  the project records traces and has recorded something. */
+  traceDigest?: TraceDigest;
+  /** The project records traces (opt-in). The agent extracts a request's requirements only then: the trace is
+   *  the one place they go. */
+  traceabilityEnabled?: boolean;
+  /** What the next Spec-Driven run would use; never the key. */
+  generationKey?: GenerationKey;
+  /** The project's last Spec-Driven run known to this browser. */
+  lastGeneration?: LastGeneration;
+  /** Where the next change goes, the generated app or the model; only while the project has a generated app. */
+  changeTarget?: 'app' | 'model';
+  policy?: PolicyContext;
+}
+
+export interface AssistantGitHubRepo {
+  fullName: string;
+  /** The repo holds an app a run continues from, not only a saved model. */
+  hasCode: boolean;
+  /** Where that app stands, in the chat's markdown, already escaped. Empty when unknown. */
+  recap: string;
 }
 
 export interface AssistantClientOptions {
   clientMode?: AssistantClientMode;
   sessionId?: string;
-  contextProvider?: () => AssistantWorkspaceContext | undefined;
+  /** `message` is the text about to be sent (absent for a voice message, whose transcript is not known yet). */
+  contextProvider?: (message?: string) => AssistantWorkspaceContext | undefined;
 }
 
 export type AssistantActionName =
@@ -41,19 +78,41 @@ export type AssistantActionName =
   | 'modify_model'
   | 'switch_diagram'
   | 'trigger_generator'
+  | 'trigger_smart_generator'
+  | 'trigger_github_import'
   | 'trigger_export'
   | 'trigger_deploy'
+  | 'trigger_github_save'
   | 'auto_generate_gui'
   | 'agent_error'
   | 'progress'
   | 'stream_start'
   | 'stream_chunk'
-  | 'stream_done';
+  | 'stream_done'
+  | 'show_trace';
 
 export interface AssistantActionPayload {
   action: AssistantActionName | string;
   message?: string;
+  /** Echo of the user_message's turnId (agents that support turn-scoped replay). */
+  turnId?: string;
+  /** Per-turn frame sequence number, set alongside turnId. */
+  replySeq?: number;
+  /** On a terminal reply of a turn: the totals of the turn's LLM calls. Untrusted; read by `readLlmUsage`. */
+  llmUsage?: AssistantLlmUsage | unknown;
   [key: string]: unknown;
+}
+
+/** The LLM a turn ran and the tokens it used, as the modeling agent reports them on a terminal reply
+ *  (`llmUsage`; the cross-repo traceability contract, section 3). Recorded on the turn in the project trace. */
+export interface AssistantLlmUsage {
+  model: string;
+  provider: string;
+  inputTokens: number;
+  outputTokens: number;
+  cachedTokens?: number;
+  /** Absent when a call of the turn had no price. */
+  costUsd?: number;
 }
 
 export interface ChatMessage {
@@ -83,6 +142,16 @@ export interface InjectionCommand {
   diagramType?: string;
   diagramId?: string;
   replaceExisting?: boolean;
+  /** `inject_complete_system` of a class diagram: the requirements the assistant extracted, what realizes
+   *  them and the LLM that extracted them. Untrusted; read by `readAssistantRequirements`
+   *  (`shared/traceability/assistantRequirements.ts`). */
+  requirements?: unknown;
+  realizations?: unknown;
+  requirementsModel?: unknown;
+  /** Echo of the user_message's turnId (agents that support turn-scoped replay). */
+  turnId?: string;
+  /** The turn's LLM and tokens (see {@link AssistantLlmUsage}). Untrusted. */
+  llmUsage?: unknown;
 }
 
 export type MessageHandler = (message: ChatMessage) => void;

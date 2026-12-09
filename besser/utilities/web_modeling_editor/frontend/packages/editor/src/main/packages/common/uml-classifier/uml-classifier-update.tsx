@@ -29,6 +29,7 @@ import UmlAttributeUpdate from './uml-classifier-attribute-update';
 import UmlMethodUpdate from './uml-classifier-method-update';
 import { UMLClassifierMember } from './uml-classifier-member';
 import { diagramBridge } from '../../../services/diagram-bridge';
+import { PolicyMatrixEditor } from './policy-matrix-editor';
 
 const Flex = styled.div`
   display: flex;
@@ -125,18 +126,42 @@ const enhance = compose<ComponentClass<OwnProps>>(
   ),
 );
 
+const PolicyToggleRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+`;
+
+const PolicyToggleButton = styled.button<{ active: boolean }>`
+  border: 1px solid ${(p) => (p.active ? '#2563eb' : 'currentColor')};
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  background: ${(p) => (p.active ? '#2563eb' : 'transparent')};
+  color: ${(p) => (p.active ? '#fff' : 'inherit')};
+  opacity: ${(p) => (p.active ? 1 : 0.55)};
+  white-space: nowrap;
+  &:hover {
+    opacity: 1;
+  }
+`;
+
+const PolicyOffNote = styled.p`
+  font-size: 11px;
+  opacity: 0.6;
+  margin: 0;
+  line-height: 1.4;
+`;
+
 type State = {
   fieldToFocus?: Textfield<string> | null;
   colorOpen: boolean;
 };
 
-const getInitialState = (): State => ({
-  fieldToFocus: undefined,
-  colorOpen: false,
-});
-
 class ClassifierUpdate extends Component<Props, State> {
-  state = getInitialState();
+  state: State = { fieldToFocus: undefined, colorOpen: false };
   newMethodField = createRef<Textfield<string>>();
   newAttributeField = createRef<Textfield<string>>();
 
@@ -144,6 +169,20 @@ class ClassifierUpdate extends Component<Props, State> {
     this.setState((state) => ({
       colorOpen: !state.colorOpen,
     }));
+  };
+
+  private togglePolicyEnforcement = () => {
+    const { element, elements, update } = this.props;
+    const current = element.policies?.enabled ?? false;
+    const next = !current;
+    // Apply to every classifier in the diagram so the toggle acts as a global on/off switch.
+    Object.values(elements).forEach((el) => {
+      const classifier = el as UMLClassifier;
+      if (!classifier || typeof classifier.policies === 'undefined') return;
+      update(classifier.id, {
+        policies: { ...(classifier.policies ?? { rules: {} }), enabled: next },
+      } as Partial<UMLClassifier>);
+    });
   };
 
   private onFieldChange = (id: string, values: { description?: string; uri?: string }) => {
@@ -195,6 +234,8 @@ class ClassifierUpdate extends Component<Props, State> {
     const methodRefs: (Textfield<string> | null)[] = [];
 
     const isEnumeration = element.type === ClassElementType.Enumeration;
+    const policyEnforcement = element.policies?.enabled ?? false;
+    const accessControlSettingEnabled = localStorage.getItem('besser_accessControlEnabled') !== 'false';
 
     // Get all enumerations from the current elements state
     const availableEnumerations = Object.values(elements)
@@ -429,6 +470,38 @@ class ClassifierUpdate extends Component<Props, State> {
                 📝 Code
               </QuickCodeButton>
             </InputRow>
+            </Section>
+          </>
+        )}
+        {!isEnumeration && accessControlSettingEnabled && (
+          <>
+            <Divider />
+            <Section>
+              <PolicyToggleRow>
+                <SectionHeader style={{ marginBottom: 0 }}>
+                  {this.props.translate('popup.accessPolicies')}
+                </SectionHeader>
+                <PolicyToggleButton
+                  type="button"
+                  active={policyEnforcement}
+                  onClick={this.togglePolicyEnforcement}
+                  title={policyEnforcement
+                    ? 'Access control is ON — click to disable (open access)'
+                    : 'Access control is OFF — click to enable role-based rules'}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onMouseDown={(e) => e.stopPropagation()}
+                >
+                  {policyEnforcement ? 'Enabled' : 'Disabled'}
+                </PolicyToggleButton>
+              </PolicyToggleRow>
+              {policyEnforcement ? (
+                <PolicyMatrixEditor element={element} elements={elements} update={this.props.update} />
+              ) : (
+                <PolicyOffNote>
+                  Access control is disabled — everyone has full access to all class data.
+                  Click <strong>Disabled</strong> above to enforce role-based rules.
+                </PolicyOffNote>
+              )}
             </Section>
           </>
         )}

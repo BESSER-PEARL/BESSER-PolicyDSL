@@ -60,14 +60,25 @@ export const TableBlock: React.FC<TableBlockProps> = ({
       })
       .catch((err) => {
         console.error("[TableBlock] Error loading data:", err);
-        setError("Error loading data");
+        const detail =
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.response?.data?.detail;
+        const status = err?.response?.status;
+        if (status === 503 && detail) {
+          setError(`Database not configured: ${detail}`);
+        } else if (status === 403 && detail) {
+          setError(`Access denied: ${detail}`);
+        } else {
+          setError("Error loading data");
+        }
         setTableData([]);
       })
       .finally(() => setLoading(false));
   }, [dataBinding?.endpoint, dataBinding?.label_field, dataBinding?.data_field, options?.columns]);
 
   if (loading) return <div id={id}>Loading data...</div>;
-  if (error) return <div id={id}>{error}</div>;
+  if (error) return <div id={id} style={{ color: "red", padding: "8px" }}>{error}</div>;
 
   return (
     <TableComponent

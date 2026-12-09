@@ -1,0 +1,56 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+{% if policy_role_names %}
+import Header from "../components/Header";
+import { useAuth } from "../contexts/AuthContext";
+import { usePolicy } from "../contexts/PolicyContext";
+{% endif %}
+
+const Home: React.FC = () => {
+  const navigate = useNavigate();
+{% if policy_role_names %}
+  const { user, userRole } = useAuth();
+  const { canPerformAction } = usePolicy();
+{% endif %}
+
+  return (
+    <div>
+{% if policy_role_names %}
+      <Header />
+{% endif %}
+      <main style={styles.main}>
+        <div style={styles.card}>
+{% if policy_role_names %}
+          <h2>Welcome{user ? `, ${user.displayName}` : ""}!</h2>
+{% else %}
+          <h2>Welcome!</h2>
+{% endif %}
+          <p>Choose a section to navigate:</p>
+          <div style={styles.buttons}>
+{% for page in pages_meta %}
+{% if page.route_path and page.route_path != "/" %}
+{% set entity_slug = page.route_path.lstrip("/").split("/")[0] %}
+{% if policy_role_names %}
+            {canPerformAction("[[ entity_slug ]]_list_view", "VIEW", userRole) && (
+              <button onClick={() => navigate("[[ page.route_path ]]")} style={styles.btn}>[[ page.name ]]</button>
+            )}
+{% else %}
+            <button onClick={() => navigate("[[ page.route_path ]]")} style={styles.btn}>[[ page.name ]]</button>
+{% endif %}
+{% endif %}
+{% endfor %}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+const styles: Record<string, React.CSSProperties> = {
+  main: { padding: 24 },
+  card: { background: "#fff", padding: 24, borderRadius: 8, maxWidth: 720, margin: "24px auto" },
+  buttons: { display: "flex", gap: 12, marginTop: 12 },
+  btn: { padding: "10px 14px", borderRadius: 6, cursor: "pointer" },
+};
+
+export default Home;

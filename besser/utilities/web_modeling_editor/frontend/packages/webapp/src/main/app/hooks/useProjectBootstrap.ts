@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { localStorageLatestProject } from '../../shared/constants/constant';
 import { useGitHubBumlImport } from '../../features/import/useGitHubBumlImport';
 import { notifyError } from '../../shared/utils/notifyError';
+import { ProjectStorageRepository } from '../../shared/services/storage/ProjectStorageRepository';
 import type { BesserProject } from '../../shared/types/project';
 
 const KNOWN_ROUTES = [
@@ -53,17 +54,35 @@ export const useProjectBootstrap = ({
       }
 
       const latestProjectId = localStorage.getItem(localStorageLatestProject);
+      const allProjects = ProjectStorageRepository.getAllProjects();
+      console.log('[bootstrap] latestProjectId:', latestProjectId, '| allProjects:', allProjects.map(p => p.id));
 
-      if (latestProjectId) {
+      // Try the pinned latest project first; if that fails (e.g. corrupted or
+      // missing entry), fall back to the most recently created project in storage.
+      const tryLoadProjectId = async (id: string): Promise<boolean> => {
         try {
-          await loadProject(latestProjectId);
-          setShowProjectHub(false);
-        } catch {
-          setShowProjectHub(true);
+          await loadProject(id);
+          console.log('[bootstrap] loaded project:', id);
+          return true;
+        } catch (err) {
+          console.warn('[bootstrap] failed to load project:', id, err);
+          return false;
         }
-      } else {
-        setShowProjectHub(true);
+      };
+
+      let loaded = false;
+      if (latestProjectId) {
+        loaded = await tryLoadProjectId(latestProjectId);
       }
+
+      if (!loaded) {
+        if (allProjects.length > 0) {
+          loaded = await tryLoadProjectId(allProjects[0].id);
+        }
+      }
+
+      console.log('[bootstrap] loaded:', loaded, '→ showHub:', !loaded);
+      setShowProjectHub(!loaded);
 
       setHasCheckedForProject(true);
     };

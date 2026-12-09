@@ -62,6 +62,8 @@ interface GeneratorConfigDialogsProps {
 
   // ── SQLAlchemy ───────────────────────────────────────────────────────────
   sqlAlchemyDbms: SQLAlchemyConfig['dbms'];
+  sqlAlchemyDbAccessControl: boolean;
+  onSqlAlchemyDbAccessControlChange: (value: boolean) => void;
 
   // ── JSON Schema ──────────────────────────────────────────────────────────
   jsonSchemaMode: JSONSchemaConfig['mode'];
@@ -116,6 +118,10 @@ interface GeneratorConfigDialogsProps {
   /** Pre-generation checklist info for the web_app generator. */
   webAppChecklist: WebAppChecklistInfo | null;
 
+  // ── Web App DB access-control ──────────────────────────────────────────
+  dbAccessControl: boolean;
+  onDbAccessControlChange: (value: boolean) => void;
+
   // ── Execution callbacks (one per generator) ──────────────────────────────
   /** Validate inputs, call the backend, and close the dialog on success. */
   onDjangoGenerate: () => void;
@@ -143,6 +149,8 @@ export const GeneratorConfigDialogs: React.FC<GeneratorConfigDialogsProps> = ({
   sqlDialect,
   supabaseUserRoot,
   sqlAlchemyDbms,
+  sqlAlchemyDbAccessControl,
+  onSqlAlchemyDbAccessControlChange,
   jsonSchemaMode,
   sourceLanguage,
   pendingAgentLanguage,
@@ -174,6 +182,8 @@ export const GeneratorConfigDialogs: React.FC<GeneratorConfigDialogsProps> = ({
   onSelectedAgentVariantIdChange,
   onAgentGenerationModeChange,
   webAppChecklist,
+  dbAccessControl,
+  onDbAccessControlChange,
   onDjangoGenerate,
   onDjangoDeploy,
   onSqlGenerate,
@@ -380,6 +390,27 @@ export const GeneratorConfigDialogs: React.FC<GeneratorConfigDialogsProps> = ({
                 <SelectItem value="oracle">Oracle</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex flex-col gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-3 dark:border-slate-700 dark:bg-slate-900/30">
+            <div className="flex items-center gap-2">
+              <input
+                id="sqlalchemy_db_access_control"
+                type="checkbox"
+                checked={sqlAlchemyDbAccessControl}
+                onChange={(e) => onSqlAlchemyDbAccessControlChange(e.target.checked)}
+                className="h-4 w-4 cursor-pointer"
+              />
+              <label htmlFor="sqlalchemy_db_access_control" className="text-sm font-medium cursor-pointer select-none">
+                Inject access-control policies into DB
+              </label>
+            </div>
+            {sqlAlchemyDbAccessControl && (
+              <p className="pl-6 text-xs text-muted-foreground">
+                {sqlAlchemyDbms === 'sqlite'
+                  ? 'Adds a restricted VIEW per role inside the .db file (access_control_sqlite_views.sql).'
+                  : `Adds GRANT / REVOKE statements for ${sqlAlchemyDbms} (access_control_${sqlAlchemyDbms}.sql). Both files are returned as a ZIP.`}
+              </p>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => closeDialog(setConfigDialog)}>
@@ -779,6 +810,24 @@ export const GeneratorConfigDialogs: React.FC<GeneratorConfigDialogsProps> = ({
                   <AgentChecklistRow diagram={webAppChecklist.agentDiagram} />
                 </div>
               </div>
+
+              {/* DB Access Control — only shown when policies are defined in the class diagram */}
+              {webAppChecklist.hasPolicies && (
+                <div className="flex flex-col gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-3 dark:border-slate-700 dark:bg-slate-900/30">
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="db_access_control"
+                      type="checkbox"
+                      checked={dbAccessControl}
+                      onChange={(e) => onDbAccessControlChange(e.target.checked)}
+                      className="h-4 w-4 cursor-pointer"
+                    />
+                    <label htmlFor="db_access_control" className="text-sm font-medium cursor-pointer select-none">
+                      Generate PostgreSQL DB access control
+                    </label>
+                  </div>
+                </div>
+              )}
 
               {/* Hint */}
               <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">

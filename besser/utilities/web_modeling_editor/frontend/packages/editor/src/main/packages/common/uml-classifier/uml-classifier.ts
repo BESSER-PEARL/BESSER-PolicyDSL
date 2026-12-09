@@ -28,6 +28,26 @@ export const CLASSIFIER_MAX_AUTO_WIDTH = 420;
 const clampClassifierWidth = (value: number) =>
   Math.max(CLASSIFIER_MIN_WIDTH, Math.min(CLASSIFIER_MAX_AUTO_WIDTH, value));
 
+/** Allow/deny value for a single access-control matrix cell. */
+export type PolicyEffect = 'allow' | 'deny';
+
+/** Per-role access rules authored on a class (backend policy matrix). */
+export interface ClassPolicyRule {
+  view?: PolicyEffect;
+  create?: PolicyEffect;
+  edit?: PolicyEffect;
+  delete?: PolicyEffect;
+  /** Viewable attribute names; omitted/empty means all attributes. */
+  fields?: string[];
+}
+
+/** Access-control policies authored on a class, keyed by role name. */
+export interface ClassPolicies {
+  /** Whether access-control enforcement is enabled for this class element. Stored per-element so the toggle persists with the project model. */
+  enabled?: boolean;
+  rules: { [roleName: string]: ClassPolicyRule };
+}
+
 export interface IUMLClassifier extends IUMLContainer {
   italic: boolean;
   underline: boolean;
@@ -35,6 +55,7 @@ export interface IUMLClassifier extends IUMLContainer {
   deviderPosition: number;
   hasAttributes: boolean;
   hasMethods: boolean;
+  policies?: ClassPolicies;
 }
 
 export abstract class UMLClassifier extends UMLContainer implements IUMLClassifier {
@@ -53,6 +74,10 @@ export abstract class UMLClassifier extends UMLContainer implements IUMLClassifi
   hasAttributes: boolean = false;
   hasMethods: boolean = false;
   className?: string;
+  /** Backend access-control matrix authored via the class popup.
+   *  Initialized to a concrete object (not undefined) so the deep-merge in
+   *  `assign()` — used during element reconstruction — has a valid target. */
+  policies: ClassPolicies = { rules: {} };
 
   get headerHeight() {
     return this.stereotype ? UMLClassifier.stereotypeHeaderHeight : UMLClassifier.nonStereotypeHeaderHeight;
@@ -71,7 +96,18 @@ export abstract class UMLClassifier extends UMLContainer implements IUMLClassifi
       type: this.type as UMLElementType,
       attributes: children.filter((x) => x instanceof UMLClassifierAttribute).map((x) => x.id),
       methods: children.filter((x) => x instanceof UMLClassifierMethod).map((x) => x.id),
+      ...(this.policies && Object.keys(this.policies.rules || {}).length
+        ? { policies: this.policies }
+        : {}),
     };
+  }
+
+  deserialize<T extends Apollon.UMLModelElement>(values: T, children?: Apollon.UMLModelElement[]) {
+    super.deserialize(values, children);
+    const policies = (values as unknown as Apollon.UMLClassifier).policies;
+    if (policies) {
+      this.policies = policies;
+    }
   }
 
   render(layer: ILayer, children: ILayoutable[] = []): ILayoutable[] {

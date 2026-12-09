@@ -29,12 +29,23 @@ import {
 import { useAppDispatch } from '../../app/store/hooks';
 import { applyPerspectivePresetThunk, setPerspectiveEnabledThunk } from '../../app/store/workspaceSlice';
 
+const ACCESS_CONTROL_KEY = 'besser_accessControlEnabled';
+
 export const ProjectSettingsPanel: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [showInstancedObjects, setShowInstancedObjects] = useState(false);
   const [showAssociationNames, setShowAssociationNames] = useState(false);
   const [usePropertiesPanel, setUsePropertiesPanel] = useState(false);
   const [classNotation, setClassNotation] = useState<ClassNotation>('UML');
+  const [accessControlEnabled, setAccessControlEnabled] = useState(
+    () => localStorage.getItem(ACCESS_CONTROL_KEY) !== 'false',
+  );
+
+  const handleAccessControlToggle = (enabled: boolean) => {
+    setAccessControlEnabled(enabled);
+    localStorage.setItem(ACCESS_CONTROL_KEY, String(enabled));
+    window.dispatchEvent(new CustomEvent('besser:access-control-changed', { detail: { enabled } }));
+  };
 
   const { currentProject, loading, error, updateProject, exportProject } = useProject();
   const dispatch = useAppDispatch();
@@ -429,7 +440,38 @@ export const ProjectSettingsPanel: React.FC = () => {
                 </div>
               </CardContent>
             </Card>
-          </div>
+            <Card>
+            <CardHeader>
+              <CardTitle>Access Control</CardTitle>
+              <CardDescription>
+                Enable the access control panel to manage user roles and permissions for this diagram.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <label
+                htmlFor="access-control-toggle"
+                className="flex items-center justify-between gap-4 rounded-lg px-1 py-3 cursor-pointer hover:bg-muted/30 transition-colors"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">Access Control Panel</p>
+                  <p className="text-xs text-muted-foreground">
+                    Show or hide the access control section in the editor sidebar.
+                  </p>
+                </div>
+                <input
+                  id="access-control-toggle"
+                  type="checkbox"
+                  className="size-4 accent-brand"
+                  checked={accessControlEnabled}
+                  aria-label="Toggle access control panel"
+                  data-testid="access-control-toggle"
+                  onChange={(e) => handleAccessControlToggle(e.target.checked)}
+                />
+              </label>
+            </CardContent>
+          </Card>
+
+        </div>
 
         </div>
       </div>
