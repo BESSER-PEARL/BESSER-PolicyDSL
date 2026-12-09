@@ -1222,6 +1222,77 @@ class Text(ViewComponent):
         return (f'Text({self.name}, {self.content}, {self.description}, '
                 f'{self.visibility}, {self.timestamp}, {self.styling})')
 
+class AlertSeverity(Enum):
+    """Visual severity level for an Alert component."""
+    Info = "info"
+    Success = "success"
+    Warning = "warning"
+    Error = "error"
+
+
+class Alert(ViewComponent):
+    """An inline message banner for displaying status, feedback, or informational content."""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        content: str,
+        severity: AlertSeverity = AlertSeverity.Info,
+        title: str = None,
+        dismissible: bool = False,
+        visibility: str = "public",
+        timestamp: int = None,
+        styling=None,
+        **kwargs,
+    ):
+        super().__init__(name, description, visibility, timestamp, styling=styling, **kwargs)
+        self.content = content
+        self.severity = severity
+        self.title = title
+        self.dismissible = dismissible
+
+    @property
+    def content(self) -> str:
+        return self.__content
+
+    @content.setter
+    def content(self, content: str):
+        self.__content = content
+
+    @property
+    def severity(self) -> AlertSeverity:
+        return self.__severity
+
+    @severity.setter
+    def severity(self, severity: AlertSeverity):
+        if not isinstance(severity, AlertSeverity):
+            raise ValueError(f"severity must be an AlertSeverity value, got {severity!r}.")
+        self.__severity = severity
+
+    @property
+    def title(self):
+        return self.__title
+
+    @title.setter
+    def title(self, title):
+        self.__title = title
+
+    @property
+    def dismissible(self) -> bool:
+        return self.__dismissible
+
+    @dismissible.setter
+    def dismissible(self, dismissible: bool):
+        self.__dismissible = bool(dismissible)
+
+    def __repr__(self):
+        return (
+            f'Alert({self.name}, severity={self.severity.value}, '
+            f'title={self.title!r}, dismissible={self.dismissible})'
+        )
+
+
 #GUIModel
 class GUIModel(Model):
     """It is a subclass of the NamedElement class and encapsulates the properties and behavior of the GUI part of an application, including its name,
