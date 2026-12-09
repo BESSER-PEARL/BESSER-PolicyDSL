@@ -1,11 +1,18 @@
 import json
 import os
+import re
 from typing import Any, Dict, List
 
 from besser.BUML.metamodel.policy_aware.policy_aware import Policy, PolicyRule
 from besser.generators import GeneratorInterface
 from besser.BUML.metamodel.structural import Class, Property
 from besser.BUML.metamodel.gui import Button, Screen
+
+
+def _slug(value: str) -> str:
+    value = (value or "").strip().lower()
+    value = re.sub(r"[^a-z0-9]+", "_", value).strip("_")
+    return value or "resource"
 
 
 class GUIPolicyJSONGenerator(GeneratorInterface):
@@ -41,8 +48,9 @@ class GUIPolicyJSONGenerator(GeneratorInterface):
 
     def _classify_resource(self, resource: Any) -> tuple:
         """Return (resource_name, resource_type) for a policy rule resource."""
-
-
+        # Duck-typing fallback for _GuiResource shims produced by the WME converter.
+        if hasattr(resource, "_gui_resource_type"):
+            return resource.name, resource._gui_resource_type
         if isinstance(resource, Screen):
             return resource.name, "screen"
         if isinstance(resource, Class):
@@ -86,6 +94,14 @@ class GUIPolicyJSONGenerator(GeneratorInterface):
                     "permission": rule.permission.value,
                 }
             )
+
+        # Include roles that have no rules (attached by gui_policy_diagram_processor).
+        all_role_names = getattr(policy, "_gui_all_role_names", None)
+        if all_role_names:
+            for role_name in all_role_names:
+                role_id = f"role_{_slug(role_name)}"
+                if role_id not in roles:
+                    roles[role_id] = role_name
 
         return {
             "policy_id": policy.id,

@@ -211,7 +211,7 @@ def _check_same_permission_conflicts(
         _subject_id, res_name, res_type = key
         perm_effects: Dict[str, List[PolicyRule]] = defaultdict(list)
         for rule in rules_for_key:
-            perm_effects[rule.permission.permission_type.value].append(rule)
+            perm_effects[rule.permission.value].append(rule)
 
         for perm_val, perm_rules in perm_effects.items():
             effects = {r.effect for r in perm_rules}
@@ -242,15 +242,15 @@ def _check_contradictory_permission_pairs(
     """
     for key, rules_for_key in grouped.items():
         _subject_id, res_name, res_type = key
-        perms_present = {r.permission.permission_type for r in rules_for_key}
+        perms_present = {r.permission for r in rules_for_key}
         effects_by_perm = {}
         for r in rules_for_key:
-            effects_by_perm[r.permission.permission_type] = r.effect
+            effects_by_perm[r.permission] = r.effect
 
         for perm_a, perm_b in _CONTRADICTORY_PAIRS:
             if perm_a in perms_present and perm_b in perms_present:
-                rules_a = [r for r in rules_for_key if r.permission.permission_type == perm_a]
-                rules_b = [r for r in rules_for_key if r.permission.permission_type == perm_b]
+                rules_a = [r for r in rules_for_key if r.permission == perm_a]
+                rules_b = [r for r in rules_for_key if r.permission == perm_b]
                 subject_name = rules_for_key[0].subject.name
                 issues.append({
                     "level": "WARNING",
@@ -282,7 +282,7 @@ def _build_screen_access_map(
         if res_type != "screen":
             continue
         key = (rule.subject.id, res_name)
-        perm = rule.permission.permission_type
+        perm = rule.permission
         effect = rule.effect
 
         if perm == PermissionType.HIDE and effect == EffectType.DENY:
@@ -314,7 +314,7 @@ def _check_write_without_view(
     for rule in rules:
         if rule.effect != EffectType.ALLOW:
             continue
-        perm = rule.permission.permission_type
+        perm = rule.permission
         if perm not in _WRITE_PERMISSIONS:
             continue
 
@@ -369,7 +369,7 @@ def _check_button_on_hidden_screen(
             continue
         if rule.effect != EffectType.ALLOW:
             continue
-        perm = rule.permission.permission_type
+        perm = rule.permission
         if perm not in (PermissionType.ENABLE, PermissionType.VIEW):
             continue
 
@@ -408,7 +408,7 @@ def _check_field_on_hidden_screen(
             continue
         if rule.effect != EffectType.ALLOW:
             continue
-        perm = rule.permission.permission_type
+        perm = rule.permission
         if perm not in (PermissionType.VIEW, PermissionType.MASK):
             continue
 
@@ -446,7 +446,7 @@ def _check_deny_shadows_allow(
         _subject_id, res_name, res_type = key
         perm_groups: Dict[str, List[PolicyRule]] = defaultdict(list)
         for rule in rules_for_key:
-            perm_groups[rule.permission.permission_type.value].append(rule)
+            perm_groups[rule.permission.value].append(rule)
 
         for perm_val, perm_rules in perm_groups.items():
             allow_rules = [r for r in perm_rules if r.effect == EffectType.ALLOW]
