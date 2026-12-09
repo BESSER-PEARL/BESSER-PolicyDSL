@@ -1,0 +1,949 @@
+"""Tests for the file conversion handler."""
+
+import base64
+import json
+import pytest
+
+from ingestion.file_conversion_handler import (
+    convert_file_to_diagram_spec,
+    detect_file_type,
+    detect_plantuml_diagram_type,
+    _resolve_diagram_type,
+    _parse_llm_response,
+    CONVERTIBLE_DIAGRAM_TYPES,
+)
+
+
+# ── File type detection ──────────────────────────────────────────────────────
+
+
+class TestDetectFileType:
+    """Tests for detect_file_type()."""
+
+    def test_plantuml_by_extension_puml(self):
+        assert detect_file_type("diagram.puml") == "plantuml"
+
+    def test_plantuml_by_extension_plantuml(self):
+        assert detect_file_type("model.plantuml") == "plantuml"
+
+    def test_plantuml_by_extension_pu(self):
+        assert detect_file_type("test.pu") == "plantuml"
+
+    def test_plantuml_by_content(self):
+        content = "@startuml\nclass User {\n  +name: String\n}\n@enduml"
+        assert detect_file_type("model.txt", content) == "plantuml"
+
+    def test_kg_turtle_extension(self):
+        assert detect_file_type("ontology.ttl") == "knowledge_graph"
+
+    def test_kg_rdf_extension(self):
+        assert detect_file_type("data.rdf") == "knowledge_graph"
+
+    def test_kg_owl_extension(self):
+        assert detect_file_type("ontology.owl") == "knowledge_graph"
+
+    def test_kg_jsonld_extension(self):
+        assert detect_file_type("data.jsonld") == "knowledge_graph"
+
+    def test_kg_turtle_by_content(self):
+        content = '@prefix ex: <http://example.org/> .\nex:Person a rdfs:Class .'
+        assert detect_file_type("data.txt", content) == "knowledge_graph"
+
+    def test_kg_rdf_xml_by_content(self):
+        content = '<?xml version="1.0"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+        assert detect_file_type("data.txt", content) == "knowledge_graph"
+
+    def test_kg_jsonld_by_content(self):
+        content = '{"@context": "http://schema.org/", "@type": "Person", "name": "John"}'
+        assert detect_file_type("data.txt", content) == "knowledge_graph"
+
+    def test_kg_neo4j_json_by_content(self):
+        content = '{"nodes": [{"id": 1}], "relationships": [{"type": "KNOWS"}]}'
+        assert detect_file_type("export.txt", content) == "knowledge_graph"
+
+    def test_json_defaults_to_kg(self):
+        assert detect_file_type("data.json") == "knowledge_graph"
+
+    def test_image_png(self):
+        assert detect_file_type("diagram.png") == "image"
+
+    def test_image_jpg(self):
+        assert detect_file_type("photo.jpg") == "image"
+
+    def test_image_jpeg(self):
+        assert detect_file_type("photo.jpeg") == "image"
+
+    def test_image_webp(self):
+        assert detect_file_type("screenshot.webp") == "image"
+
+    def test_unknown_extension(self):
+        assert detect_file_type("data.xyz") == "unknown"
+
+    def test_no_extension_no_content(self):
+        assert detect_file_type("README") == "unknown"
+
+    def test_empty_filename(self):
+        assert detect_file_type("") == "unknown"
+
+    def test_generic_text_fallback(self):
+        assert detect_file_type("notes.txt", "just some random text") == "unknown"
+
+
+# ── File conversion ──────────────────────────────────────────────────────────
+
+
+def _make_b64(text: str) -> str:
+    """Encode text as base64."""
+    return base64.b64encode(text.encode("utf-8")).decode("utf-8")
+
+
+def _mock_llm_predict(prompt: str) -> str:
+    """Mock LLM that returns a valid system spec JSON."""
+    return json.dumps({
+        "classes": [
+            {
+                "className": "User",
+                "attributes": [
+                    {"name": "id", "type": "int", "visibility": "private"},
+                    {"name": "username", "type": "String", "visibility": "public"},
+                    {"name": "email", "type": "String", "visibility": "public"},
+                ],
+                "methods": [],
+            },
+            {
+                "className": "Order",
+                "attributes": [
+                    {"name": "orderId", "type": "int", "visibility": "private"},
+                    {"name": "total", "type": "double", "visibility": "public"},
+                ],
+                "methods": [
+                    {
+                        "name": "calculateTotal",
+                        "returnType": "double",
+                        "visibility": "public",
+                        "parameters": [],
+                    }
+                ],
+            },
+        ],
+        "relationships": [
+            {
+                "type": "association",
+                "source": "User",
+                "target": "Order",
+                "name": "places",
+                "sourceMultiplicity": "1",
+                "targetMultiplicity": "*",
+            }
+        ],
+    })
+
+
+def _mock_llm_predict_bad_json(prompt: str) -> str:
+    """Mock LLM that returns invalid JSON."""
+    return "This is not JSON at all!"
+
+
+def _mock_llm_predict_empty_classes(prompt: str) -> str:
+    """Mock LLM that returns a spec with no classes."""
+    return json.dumps({"classes": [], "relationships": []})
+
+
+def _mock_llm_predict_raises(prompt: str) -> str:
+    """Mock LLM that raises an exception."""
+    raise RuntimeError("API rate limit exceeded")
+
+
+class TestConvertFilePlantuml:
+    """Test PlantUML file conversion."""
+
+    def test_plantuml_successful_conversion(self):
+        puml = "@startuml\nclass User {\n  +name: String\n}\n@enduml"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(puml),
+            filename="model.puml",
+            llm_predict=_mock_llm_predict,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "ClassDiagram"
+        assert len(result["systemSpec"]["classes"]) == 2
+        assert len(result["systemSpec"]["relationships"]) == 1
+        assert "2 class" in result["message"]
+        assert "model.puml" in result["message"]
+
+    def test_plantuml_txt_extension_detected_by_content(self):
+        puml = "@startuml\nclass Foo {}\n@enduml"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(puml),
+            filename="model.txt",
+            llm_predict=_mock_llm_predict,
+        )
+        assert result["action"] == "inject_complete_system"
+
+
+class TestConvertFileKnowledgeGraph:
+    """Test Knowledge Graph file conversion."""
+
+    def test_turtle_file_conversion(self):
+        ttl = "@prefix ex: <http://example.org/> .\nex:Person a rdfs:Class ."
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(ttl),
+            filename="ontology.ttl",
+            llm_predict=_mock_llm_predict,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "ClassDiagram"
+
+    def test_rdf_file_conversion(self):
+        rdf = '<?xml version="1.0"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"></rdf:RDF>'
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(rdf),
+            filename="data.rdf",
+            llm_predict=_mock_llm_predict,
+        )
+        assert result["action"] == "inject_complete_system"
+
+
+class TestConvertFileImage:
+    """Test image file conversion."""
+
+    def test_image_without_api_key_returns_error(self):
+        # A small 1x1 PNG
+        png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+        result = convert_file_to_diagram_spec(
+            file_content_b64=png_b64,
+            filename="diagram.png",
+            llm_predict=_mock_llm_predict,
+            llm_vision_predict=None,
+        )
+        assert result["action"] == "agent_error"
+        assert "vision" in result["message"].lower() or "api key" in result["message"].lower()
+
+    _PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+
+    @staticmethod
+    def _vision(message: dict, finish_reason: str = "stop"):
+        """``LLMProvider.vision`` over a shared client that always answers *message*."""
+        from types import SimpleNamespace
+
+        from llm.provider import LLMProvider
+
+        choice = SimpleNamespace(finish_reason=finish_reason, message=SimpleNamespace(**message))
+        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(
+            create=lambda **_kw: SimpleNamespace(choices=[choice], usage=None),
+        )))
+        return LLMProvider(SimpleNamespace(name="gpt-4o", client=client)).vision
+
+    def test_image_refusal_returns_declined_message_not_no_content(self):
+        # The vision model actively REFUSED (finish=stop, refusal set). The old
+        # path flattened this into "returned no content" — misleading a user
+        # whose benign mockup was refused. We now say it was declined.
+        result = convert_file_to_diagram_spec(
+            file_content_b64=self._PNG_B64,
+            filename="mockup.png",
+            llm_predict=_mock_llm_predict,
+            llm_vision_predict=self._vision(
+                {"content": None, "refusal": "I'm sorry, I can't assist with that."}
+            ),
+        )
+        assert result["action"] == "agent_error"
+        msg = result["message"].lower()
+        assert "declined" in msg
+        assert "no content" not in msg
+
+    def test_image_empty_content_keeps_retryable_no_content_message(self):
+        # A genuinely empty reply (no refusal) stays the retryable "no content"
+        # message — retrying the same image often succeeds.
+        result = convert_file_to_diagram_spec(
+            file_content_b64=self._PNG_B64,
+            filename="mockup.png",
+            llm_predict=_mock_llm_predict,
+            llm_vision_predict=self._vision({"content": None, "refusal": None}),
+        )
+        assert result["action"] == "agent_error"
+        msg = result["message"].lower()
+        assert "no content" in msg
+        assert "declined" not in msg
+
+
+    @staticmethod
+    def _empty_vision(prompt, images, timeout):
+        return ""
+
+    @staticmethod
+    def _declining_vision(prompt, images, timeout):
+        from common.errors import ModelRefusal
+
+        raise ModelRefusal("mistral", "content_filter")
+
+    @pytest.mark.parametrize("vision, line", [
+        ("_empty_vision", "null content"),
+        ("_declining_vision", "declined the image"),
+    ])
+    def test_the_log_names_the_model_a_users_key_ran_on(self, caplog, vision, line):
+        """The lines named the server's MODEL_VISION while the Mistral key's
+        image model served the call."""
+        from llm import byok
+
+        token = byok.set_current("mistral", "ms-user")
+        try:
+            with caplog.at_level("WARNING", logger="ingestion.file_conversion_handler"):
+                convert_file_to_diagram_spec(
+                    file_content_b64=self._PNG_B64, filename="mockup.png",
+                    llm_predict=_mock_llm_predict, llm_vision_predict=getattr(self, vision),
+                )
+        finally:
+            byok.reset_current(token)
+        logged = [r.getMessage() for r in caplog.records if line in r.getMessage()]
+        assert logged and all("model=mistral-large-latest" in m for m in logged)
+
+
+class TestConvertFileEdgeCases:
+    """Test error handling and edge cases."""
+
+    def test_parse_llm_response_none_is_graceful(self):
+        # An empty/None vision reply must NOT crash on .strip() — it should
+        # return a clean, retryable agent_error (regression: the image->GUI
+        # vision call returned None and crashed with NoneType.strip()).
+        for bad in (None, "", "   "):
+            result = _parse_llm_response(bad, "page.png", "image")
+            assert result["action"] == "agent_error"
+            msg = result["message"].lower()
+            assert "couldn't read" in msg or "no content" in msg
+
+    def test_invalid_base64_returns_error(self):
+        result = convert_file_to_diagram_spec(
+            file_content_b64="not-valid-base64!!!",
+            filename="model.puml",
+            llm_predict=_mock_llm_predict,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_bad_json_from_llm_returns_error(self):
+        puml = "@startuml\nclass User {}\n@enduml"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(puml),
+            filename="model.puml",
+            llm_predict=_mock_llm_predict_bad_json,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_empty_classes_returns_error(self):
+        puml = "@startuml\n@enduml"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(puml),
+            filename="model.puml",
+            llm_predict=_mock_llm_predict_empty_classes,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_llm_exception_returns_error(self):
+        puml = "@startuml\nclass User {}\n@enduml"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(puml),
+            filename="model.puml",
+            llm_predict=_mock_llm_predict_raises,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_unknown_file_type_with_text_attempts_generic(self):
+        content = "Entity User has name, email. Entity Order has total."
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(content),
+            filename="schema.txt",
+            llm_predict=_mock_llm_predict,
+        )
+        # Should attempt generic text conversion and succeed with mock
+        assert result["action"] == "inject_complete_system"
+
+    def test_unknown_file_type_binary_returns_error(self):
+        # Binary content that can't be decoded as UTF-8
+        binary_b64 = base64.b64encode(bytes(range(128, 256))).decode("utf-8")
+        result = convert_file_to_diagram_spec(
+            file_content_b64=binary_b64,
+            filename="data.bin",
+            llm_predict=_mock_llm_predict,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_relationship_with_missing_class_is_dropped(self):
+        """Relationships referencing non-existent classes should be dropped."""
+        def mock_predict_bad_rel(prompt: str) -> str:
+            return json.dumps({
+                "classes": [
+                    {"className": "User", "attributes": [], "methods": []},
+                ],
+                "relationships": [
+                    {
+                        "type": "association",
+                        "source": "User",
+                        "target": "NonExistentClass",
+                        "name": "broken",
+                    }
+                ],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("@startuml\nclass User {}\n@enduml"),
+            filename="model.puml",
+            llm_predict=mock_predict_bad_rel,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert len(result["systemSpec"]["relationships"]) == 0
+
+    def test_message_includes_counts(self):
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("@startuml\nclass Test {}\n@enduml"),
+            filename="test.puml",
+            llm_predict=_mock_llm_predict,
+        )
+        assert "2 class" in result["message"]
+        assert "1 relationship" in result["message"]
+        assert "5 attribute" in result["message"]
+
+
+# ── Protocol integration (FileAttachment parsing) ────────────────────────────
+
+
+class TestFileAttachmentParsing:
+    """Test that the protocol adapter correctly parses file attachments."""
+
+    def test_parse_v2_payload_with_attachments(self):
+        from protocol.adapters import parse_v2_payload
+
+        raw = {
+            "action": "user_message",
+            "protocolVersion": "2.0",
+            "message": "Convert this file",
+            "context": {"activeDiagramType": "ClassDiagram"},
+            "attachments": [
+                {
+                    "filename": "model.puml",
+                    "content": _make_b64("@startuml\nclass A {}\n@enduml"),
+                    "mimeType": "text/plain",
+                }
+            ],
+        }
+        request = parse_v2_payload(raw)
+        assert request.has_attachments
+        assert len(request.attachments) == 1
+        assert request.attachments[0].filename == "model.puml"
+        assert request.attachments[0].mime_type == "text/plain"
+        assert len(request.attachments[0].content_b64) > 0
+
+    def test_parse_v2_payload_without_attachments(self):
+        from protocol.adapters import parse_v2_payload
+
+        raw = {
+            "action": "user_message",
+            "protocolVersion": "2.0",
+            "message": "Create a User class",
+            "context": {"activeDiagramType": "ClassDiagram"},
+        }
+        request = parse_v2_payload(raw)
+        assert not request.has_attachments
+        assert len(request.attachments) == 0
+
+    def test_parse_v2_payload_with_invalid_attachments(self):
+        from protocol.adapters import parse_v2_payload
+
+        raw = {
+            "action": "user_message",
+            "protocolVersion": "2.0",
+            "message": "Hello",
+            "context": {},
+            "attachments": [
+                {"filename": "no_content.txt"},  # Missing content field
+                "not_a_dict",  # Invalid type
+                {"content": _make_b64("valid"), "filename": "ok.txt"},  # Valid
+            ],
+        }
+        request = parse_v2_payload(raw)
+        assert len(request.attachments) == 1
+        assert request.attachments[0].filename == "ok.txt"
+
+    def test_parse_v2_payload_attachments_not_a_list(self):
+        from protocol.adapters import parse_v2_payload
+
+        raw = {
+            "action": "user_message",
+            "protocolVersion": "2.0",
+            "message": "Hello",
+            "context": {},
+            "attachments": "not_a_list",
+        }
+        request = parse_v2_payload(raw)
+        assert not request.has_attachments
+
+
+# ── PlantUML diagram type detection ──────────────────────────────────────────
+
+
+class TestDetectPlantUMLDiagramType:
+    """Tests for detect_plantuml_diagram_type()."""
+
+    def test_class_diagram_keywords(self):
+        puml = "@startuml\nclass User {\n  +name: String\n}\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "ClassDiagram"
+
+    def test_state_machine_keywords(self):
+        puml = "@startuml\n[*] --> Idle\nIdle --> Active : start\nActive --> [*]\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "StateMachineDiagram"
+
+    def test_state_keyword(self):
+        puml = "@startuml\nstate Idle\nstate Active\nIdle --> Active\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "StateMachineDiagram"
+
+    def test_object_diagram_keywords(self):
+        puml = "@startuml\nobject user1\nobject order1\nuser1 : name = Alice\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "ObjectDiagram"
+
+    def test_inheritance_is_class(self):
+        puml = "@startuml\nAnimal <|-- Dog\nAnimal <|-- Cat\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "ClassDiagram"
+
+    def test_composition_is_class(self):
+        puml = "@startuml\nCar *-- Engine\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "ClassDiagram"
+
+    def test_no_keywords_defaults_to_class(self):
+        puml = "@startuml\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "ClassDiagram"
+
+    def test_mixed_class_and_state_prefers_class(self):
+        puml = "@startuml\nclass Foo {}\n[*] --> Foo\n@enduml"
+        assert detect_plantuml_diagram_type(puml) == "ClassDiagram"
+
+
+# ── Diagram type resolution ─────────────────────────────────────────────────
+
+
+class TestResolveDiagramType:
+    """Tests for _resolve_diagram_type()."""
+
+    def test_explicit_diagram_type_field(self):
+        spec = {"diagramType": "StateMachineDiagram", "states": []}
+        assert _resolve_diagram_type(spec, None) == "StateMachineDiagram"
+
+    def test_expected_type_fallback(self):
+        spec = {"classes": []}
+        assert _resolve_diagram_type(spec, "ObjectDiagram") == "ObjectDiagram"
+
+    def test_infer_state_machine_from_shape(self):
+        spec = {
+            "states": [{"stateName": "Idle", "stateType": "initial"}],
+            "transitions": [],
+        }
+        assert _resolve_diagram_type(spec, None) == "StateMachineDiagram"
+
+    def test_infer_object_diagram_from_shape(self):
+        spec = {
+            "objects": [{"objectName": "user1", "className": "User"}],
+            "links": [],
+        }
+        assert _resolve_diagram_type(spec, None) == "ObjectDiagram"
+
+    def test_infer_agent_diagram_from_intents(self):
+        spec = {
+            "intents": [{"intentName": "greet"}],
+            "states": [{"stateName": "welcome", "type": "state", "replies": []}],
+        }
+        assert _resolve_diagram_type(spec, None) == "AgentDiagram"
+
+    def test_infer_bpmn_from_shape(self):
+        spec = {
+            "nodes": [{"id": "start", "type": "startEvent"}],
+            "flows": [],
+        }
+        assert _resolve_diagram_type(spec, None) == "BPMN"
+
+    def test_explicit_bpmn_diagram_type(self):
+        spec = {"diagramType": "BPMN", "nodes": []}
+        assert _resolve_diagram_type(spec, None) == "BPMN"
+
+    def test_default_to_class_diagram(self):
+        spec = {"something": "else"}
+        assert _resolve_diagram_type(spec, None) == "ClassDiagram"
+
+    def test_explicit_type_overrides_shape(self):
+        spec = {
+            "diagramType": "ObjectDiagram",
+            "states": [{"stateName": "A", "stateType": "initial"}],
+        }
+        assert _resolve_diagram_type(spec, None) == "ObjectDiagram"
+
+    def test_invalid_diagram_type_falls_back(self):
+        spec = {"diagramType": "InvalidType", "classes": []}
+        assert _resolve_diagram_type(spec, "ClassDiagram") == "ClassDiagram"
+
+
+# ── Multi-diagram type conversions ───────────────────────────────────────────
+
+
+def _mock_llm_state_machine(prompt: str) -> str:
+    """Mock LLM that returns a state machine spec."""
+    return json.dumps({
+        "diagramType": "StateMachineDiagram",
+        "states": [
+            {"stateName": "Idle", "stateType": "initial"},
+            {"stateName": "Processing", "stateType": "regular"},
+            {"stateName": "Done", "stateType": "final"},
+        ],
+        "transitions": [
+            {"source": "Idle", "target": "Processing", "trigger": "start"},
+            {"source": "Processing", "target": "Done", "trigger": "complete"},
+        ],
+    })
+
+
+def _mock_llm_object_diagram(prompt: str) -> str:
+    """Mock LLM that returns an object diagram spec."""
+    return json.dumps({
+        "diagramType": "ObjectDiagram",
+        "objects": [
+            {"objectName": "alice", "className": "User", "attributes": [{"name": "name", "value": "Alice"}]},
+            {"objectName": "order1", "className": "Order", "attributes": [{"name": "total", "value": "99.99"}]},
+        ],
+        "links": [
+            {"source": "alice", "target": "order1", "relationshipType": "association"},
+        ],
+    })
+
+
+def _mock_llm_agent_diagram(prompt: str) -> str:
+    """Mock LLM that returns an agent diagram spec."""
+    return json.dumps({
+        "diagramType": "AgentDiagram",
+        "intents": [
+            {"intentName": "greet", "trainingPhrases": ["hello", "hi"]},
+            {"intentName": "order", "trainingPhrases": ["I want to order"]},
+        ],
+        "states": [
+            {"stateName": "welcome", "type": "state", "replies": [{"text": "Hello!", "replyType": "text"}]},
+            {"stateName": "order_flow", "type": "state", "replies": [{"text": "What would you like?", "replyType": "text"}]},
+        ],
+        "transitions": [
+            {"source": "initial", "target": "welcome", "condition": "when_intent_matched", "conditionValue": "greet"},
+        ],
+    })
+
+
+class TestStateMachineConversion:
+    """Test state machine diagram conversion."""
+
+    def test_plantuml_state_machine(self):
+        puml = "@startuml\n[*] --> Idle\nIdle --> Processing : start\nProcessing --> [*]\n@enduml"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(puml),
+            filename="states.puml",
+            llm_predict=_mock_llm_state_machine,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "StateMachineDiagram"
+        assert len(result["systemSpec"]["states"]) == 3
+        assert len(result["systemSpec"]["transitions"]) == 2
+        assert "state" in result["message"].lower()
+
+    def test_generic_text_to_state_machine(self):
+        text = "The order goes from Created to Processing when paid, then to Shipped, then Delivered."
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(text),
+            filename="workflow.txt",
+            llm_predict=_mock_llm_state_machine,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "StateMachineDiagram"
+
+    def test_state_machine_empty_states_error(self):
+        def mock_empty_states(prompt: str) -> str:
+            return json.dumps({"diagramType": "StateMachineDiagram", "states": [], "transitions": []})
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("@startuml\n@enduml"),
+            filename="empty.puml",
+            llm_predict=mock_empty_states,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_state_machine_bad_transition_dropped(self):
+        def mock_bad_trans(prompt: str) -> str:
+            return json.dumps({
+                "diagramType": "StateMachineDiagram",
+                "states": [{"stateName": "Idle", "stateType": "initial"}],
+                "transitions": [
+                    {"source": "Idle", "target": "NonExistent", "trigger": "go"},
+                ],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("@startuml\nstate Idle\n@enduml"),
+            filename="sm.puml",
+            llm_predict=mock_bad_trans,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert len(result["systemSpec"]["transitions"]) == 0
+
+
+class TestObjectDiagramConversion:
+    """Test object diagram conversion."""
+
+    def test_object_diagram_conversion(self):
+        text = "alice is a User with name=Alice. order1 is an Order with total=99.99."
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(text),
+            filename="instances.txt",
+            llm_predict=_mock_llm_object_diagram,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "ObjectDiagram"
+        assert len(result["systemSpec"]["objects"]) == 2
+        assert len(result["systemSpec"]["links"]) == 1
+        assert "object" in result["message"].lower()
+
+    def test_object_diagram_empty_objects_error(self):
+        def mock_empty_objects(prompt: str) -> str:
+            return json.dumps({"diagramType": "ObjectDiagram", "objects": [], "links": []})
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("nothing here"),
+            filename="empty.txt",
+            llm_predict=mock_empty_objects,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_object_diagram_invalid_link_dropped(self):
+        def mock_bad_link(prompt: str) -> str:
+            return json.dumps({
+                "diagramType": "ObjectDiagram",
+                "objects": [{"objectName": "a", "className": "A", "attributes": []}],
+                "links": [{"source": "a", "target": "missing", "relationshipType": "assoc"}],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("object a : A"),
+            filename="obj.txt",
+            llm_predict=mock_bad_link,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert len(result["systemSpec"]["links"]) == 0
+
+
+class TestAgentDiagramConversion:
+    """Test agent diagram conversion."""
+
+    def test_agent_diagram_conversion(self):
+        text = "Bot has intents: greet, order. When greeting say Hello! When ordering ask What would you like?"
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(text),
+            filename="chatbot.txt",
+            llm_predict=_mock_llm_agent_diagram,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "AgentDiagram"
+        assert len(result["systemSpec"]["intents"]) == 2
+        assert len(result["systemSpec"]["states"]) == 2
+        assert "intent" in result["message"].lower()
+
+    def test_agent_diagram_empty_error(self):
+        def mock_empty_agent(prompt: str) -> str:
+            return json.dumps({"diagramType": "AgentDiagram", "intents": [], "states": [], "transitions": []})
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("nothing"),
+            filename="bot.txt",
+            llm_predict=mock_empty_agent,
+        )
+        assert result["action"] == "agent_error"
+
+
+def _mock_llm_bpmn(prompt: str) -> str:
+    """Mock LLM that returns a flat BPMN process spec."""
+    return json.dumps({
+        "diagramType": "BPMN",
+        "nodes": [
+            {"id": "start", "name": "Order Placed", "type": "startEvent"},
+            {"id": "check", "name": "Check Stock", "type": "task", "taskType": "service"},
+            {"id": "gw", "name": "In stock?", "type": "gateway", "gatewayType": "exclusive"},
+            {"id": "ship", "name": "Ship Order", "type": "task", "taskType": "user"},
+            {"id": "end", "name": "Order Shipped", "type": "endEvent"},
+        ],
+        "flows": [
+            {"source": "start", "target": "check", "name": ""},
+            {"source": "check", "target": "gw", "name": ""},
+            {"source": "gw", "target": "ship", "name": "yes"},
+            {"source": "ship", "target": "end", "name": ""},
+        ],
+        "pools": [],
+    })
+
+
+def _mock_llm_bpmn_with_pools(prompt: str) -> str:
+    """Mock LLM that returns a BPMN process spec with a 2-pool collaboration."""
+    return json.dumps({
+        "diagramType": "BPMN",
+        "nodes": [
+            {"id": "start", "name": "Order Placed", "type": "startEvent", "poolId": "customer"},
+            {"id": "order", "name": "Place Order", "type": "task", "taskType": "user", "poolId": "customer"},
+            {"id": "receive", "name": "Receive Order", "type": "task", "taskType": "receive", "poolId": "vendor"},
+            {"id": "end", "name": "Order Received", "type": "endEvent", "poolId": "vendor"},
+        ],
+        "flows": [
+            {"source": "start", "target": "order", "name": ""},
+            {"source": "order", "target": "receive", "name": ""},
+            {"source": "receive", "target": "end", "name": ""},
+        ],
+        "pools": [
+            {"id": "customer", "name": "Customer", "lanes": []},
+            {"id": "vendor", "name": "Vendor", "lanes": []},
+        ],
+    })
+
+
+class TestBpmnConversion:
+    """Test BPMN process diagram conversion (modeling-agent#collab-diagram bug:
+    file_conversion_handler previously had no BPMN option at all, so a pasted
+    process narrative could only ever resolve to ClassDiagram/StateMachineDiagram)."""
+
+    def test_generic_text_to_bpmn(self):
+        text = (
+            "A customer places an order on the online shop. The system checks "
+            "whether the ordered items are in stock. If in stock, the warehouse "
+            "ships the order."
+        )
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(text),
+            filename="process.txt",
+            llm_predict=_mock_llm_bpmn,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "BPMN"
+        assert len(result["systemSpec"]["nodes"]) == 5
+        assert len(result["systemSpec"]["flows"]) == 4
+        assert "task" in result["message"].lower()
+
+    def test_bpmn_with_pools(self):
+        text = "Actors: Customer and Vendor. The customer places an order; the vendor receives it."
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64(text),
+            filename="process.txt",
+            llm_predict=_mock_llm_bpmn_with_pools,
+        )
+        assert result["action"] == "inject_complete_system"
+        assert result["diagramType"] == "BPMN"
+        pools = result["systemSpec"]["pools"]
+        assert {p["id"] for p in pools} == {"customer", "vendor"}
+        assert "2 pool" in result["message"]
+
+    def test_bpmn_keeps_data_objects(self):
+        """BESSER-PEARL/BESSER#627: inputs named in a process document reach the editor."""
+        def mock_with_inputs(prompt: str) -> str:
+            return json.dumps({
+                "diagramType": "BPMN",
+                "nodes": [
+                    {"id": "start", "name": "Started", "type": "startEvent"},
+                    {"id": "mixing", "name": "Mixing", "type": "task"},
+                    {"id": "end", "name": "Done", "type": "endEvent"},
+                ],
+                "flows": [
+                    {"source": "start", "target": "mixing", "name": ""},
+                    {"source": "mixing", "target": "end", "name": ""},
+                ],
+                "dataObjects": [{"id": "binder", "name": "Binder"}, {"id": "slurry", "name": "Slurry"}],
+                "dataAssociations": [
+                    {"dataObject": "binder", "node": "mixing", "direction": "input"},
+                    {"dataObject": "slurry", "node": "mixing", "direction": "output"},
+                    {"dataObject": "binder", "node": "ghost", "direction": "input"},
+                ],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("Mixing uses binder and produces slurry."),
+            filename="process.txt",
+            llm_predict=mock_with_inputs,
+        )
+        spec = result["systemSpec"]
+        assert [o["name"] for o in spec["dataObjects"]] == ["Binder", "Slurry"]
+        assert spec["dataAssociations"] == [
+            {"dataObject": "binder", "node": "mixing", "direction": "input"},
+            {"dataObject": "slurry", "node": "mixing", "direction": "output"},
+        ]
+        assert len(spec["flows"]) == 2
+
+    def test_bpmn_with_lane_sets_owner(self):
+        def mock_lane_process(prompt: str) -> str:
+            return json.dumps({
+                "diagramType": "BPMN",
+                "nodes": [
+                    {"id": "start", "name": "Order Received", "type": "startEvent", "poolId": "vendor", "laneId": "clerk"},
+                    {"id": "bake", "name": "Bake Pizza", "type": "task", "taskType": "manual", "poolId": "vendor", "laneId": "chef"},
+                ],
+                "flows": [
+                    {"source": "start", "target": "bake", "name": ""},
+                ],
+                "pools": [
+                    {"id": "vendor", "name": "Pizza Vendor", "lanes": [
+                        {"id": "clerk", "name": "Clerk"},
+                        {"id": "chef", "name": "Chef"},
+                    ]},
+                ],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("Vendor clerk receives an order and the chef bakes the pizza."),
+            filename="process.txt",
+            llm_predict=mock_lane_process,
+        )
+
+        nodes = {node["id"]: node for node in result["systemSpec"]["nodes"]}
+        assert nodes["start"]["owner"] == "clerk"
+        assert nodes["bake"]["owner"] == "chef"
+
+    def test_bpmn_empty_nodes_error(self):
+        def mock_empty_nodes(prompt: str) -> str:
+            return json.dumps({"diagramType": "BPMN", "nodes": [], "flows": [], "pools": []})
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("nothing here"),
+            filename="empty.txt",
+            llm_predict=mock_empty_nodes,
+        )
+        assert result["action"] == "agent_error"
+
+    def test_bpmn_bad_flow_ref_dropped(self):
+        def mock_bad_flow(prompt: str) -> str:
+            return json.dumps({
+                "diagramType": "BPMN",
+                "nodes": [{"id": "start", "name": "Start", "type": "startEvent"}],
+                "flows": [{"source": "start", "target": "missing", "name": ""}],
+                "pools": [],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("a process"),
+            filename="process.txt",
+            llm_predict=mock_bad_flow,
+        )
+        assert result["action"] == "inject_complete_system"
+        # the dangling flow is dropped, but _validate_and_refine still connects
+        # the start event to an auto-inserted end event
+        assert all(f["target"] != "missing" for f in result["systemSpec"]["flows"])
+
+    def test_bpmn_missing_start_end_repaired(self):
+        """convert_file_to_diagram_spec must reuse BPMNDiagramHandler's own
+        repair pass, not just pass the raw extracted nodes through."""
+        def mock_no_start_end(prompt: str) -> str:
+            return json.dumps({
+                "diagramType": "BPMN",
+                "nodes": [{"id": "check", "name": "Check Stock", "type": "task"}],
+                "flows": [],
+                "pools": [],
+            })
+
+        result = convert_file_to_diagram_spec(
+            file_content_b64=_make_b64("check stock"),
+            filename="process.txt",
+            llm_predict=mock_no_start_end,
+        )
+        assert result["action"] == "inject_complete_system"
+        node_types = {n["type"] for n in result["systemSpec"]["nodes"]}
+        assert {"startEvent", "endEvent"} <= node_types
