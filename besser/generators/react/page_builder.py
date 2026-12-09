@@ -176,15 +176,27 @@ class PageBuilderMixin:
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write(file_contents)
 
+            route_path = page.get("route_path") or "/"
+            entity_slugs_from_tables = [t["entity_name"].lower() for t in context.policy_tables]
+            if not entity_slugs_from_tables and getattr(self, "_backend_policies_active", False):
+                # Try _page_entity_map first (populated from table components with explicit entity field)
+                entity_slugs_from_tables = getattr(self, "_page_entity_map", {}).get(route_path, [])
+            if not entity_slugs_from_tables and getattr(self, "_backend_policies_active", False):
+                # Last resort: derive slug from route path itself (e.g. "/book" → ["book"]).
+                # Safe because canPerformAction returns true when no policy rule exists for
+                # the derived resource name, so non-entity pages are never accidentally blocked.
+                slug = route_path.lstrip("/").split("/")[0] if route_path and route_path != "/" else ""
+                if slug:
+                    entity_slugs_from_tables = [slug]
             page_infos.append(
                 {
                     "component_name": component_name,
                     "file_name": f"./pages/{component_name}",
-                    "route_path": page.get("route_path") or "/",
+                    "route_path": route_path,
                     "is_main": bool(page.get("is_main")),
                     "page_id": page.get("id"),
-                    "needs_policy": bool(context.policy_tables),
-                    "entity_slugs": [t["entity_name"].lower() for t in context.policy_tables],
+                    "needs_policy": bool(context.policy_tables) or bool(entity_slugs_from_tables),
+                    "entity_slugs": entity_slugs_from_tables,
                 }
             )
 
@@ -578,9 +590,14 @@ class PageBuilderMixin:
             # Backend policy table registration
             if getattr(self, "_backend_policies_active", False):
                 table_options_var = self._register_policy_table_context(node, component_id, context)
-            # GUI policy table registration (only if backend didn't handle it)
-            if not table_options_var and getattr(self, "_has_gui_policies", False):
-                table_options_var = self._register_gui_policy_table_context(node, component_id, context)
+            # GUI policy table registration — always run when GUI policies exist so that
+            # field masking/hiding applies even when backend policies are also active.
+            # When backend already registered this table, GUI resources are attached to
+            # the existing backend entry instead of creating a separate gui_policy entry.
+            if getattr(self, "_has_gui_policies", False):
+                gui_options_var = self._register_gui_policy_table_context(node, component_id, context)
+                if not table_options_var:
+                    table_options_var = gui_options_var
             props = self._build_component_props(
                 component_id=component_id,
                 class_list=class_list,
@@ -999,6 +1016,95 @@ class PageBuilderMixin:
                 return self._to_pascal_case(endpoint_clean.split("/")[0])
         return None
 
+    def _derive_table_columns_from_buml(self, entity_name: str):
+        """Derive columns and form_columns from the BUML domain model for a given entity.
+
+        Returns (columns, form_columns) or (None, None) when the entity is not found.
+        """
+        model = getattr(self, "model", None)
+        if not model:
+            return None, None
+
+        buml_class = None
+        for t in getattr(model, "types", set()):
+            if hasattr(t, "attributes") and t.name.lower() == entity_name.lower():
+                buml_class = t
+                break
+
+        if not buml_class:
+            return None, None
+
+        columns: List[Dict[str, Any]] = []
+        form_columns: List[Dict[str, Any]] = []
+
+        try:
+            attrs = sorted(list(buml_class.all_attributes()), key=lambda a: getattr(a, "timestamp", None) or "")
+        except Exception:
+            attrs = list(buml_class.attributes)
+
+        for attr in attrs:
+            field_type = getattr(attr, "type", None)
+            type_name = getattr(field_type, "name", "str") if field_type else "str"
+            mult = getattr(attr, "multiplicity", None)
+            is_optional = getattr(attr, "is_optional", False)
+            required = (not is_optional) and bool(mult and getattr(mult, "min", 0) > 0)
+            columns.append({
+                "label": attr.name.replace("_", " ").title(),
+                "column_type": "field",
+                "field": attr.name,
+                "type": type_name,
+                "required": False,
+            })
+            form_columns.append({
+                "column_type": "field",
+                "field": attr.name,
+                "label": attr.name,
+                "type": type_name,
+                "required": required,
+                "defaultValue": getattr(attr, "default_value", None),
+            })
+
+        try:
+            ends = sorted(list(buml_class.all_association_ends()), key=lambda e: getattr(e, "timestamp", None) or "")
+        except Exception:
+            ends = []
+
+        for end in ends:
+            if hasattr(end, "is_navigable") and not end.is_navigable:
+                continue
+            target = getattr(end, "type", None)
+            if not target:
+                continue
+            try:
+                target_attrs = sorted(list(target.all_attributes()), key=lambda a: getattr(a, "timestamp", None) or "")
+            except Exception:
+                target_attrs = list(getattr(target, "attributes", []))
+            lookup_field = target_attrs[0].name if target_attrs else "name"
+            max_mult = getattr(getattr(end, "multiplicity", None), "max", 1)
+            is_list = max_mult == "*" or (isinstance(max_mult, int) and max_mult > 1) or max_mult == -1
+            mult = getattr(end, "multiplicity", None)
+            required = bool(mult and getattr(mult, "min", 0) > 0)
+            columns.append({
+                "label": end.name.replace("_", " ").title(),
+                "column_type": "lookup",
+                "path": end.name,
+                "entity": getattr(target, "name", ""),
+                "field": lookup_field,
+                "type": "list" if is_list else "str",
+                "required": False,
+            })
+            form_columns.append({
+                "column_type": "lookup",
+                "path": end.name,
+                "field": end.name,
+                "lookup_field": lookup_field,
+                "entity": getattr(target, "name", ""),
+                "type": "list" if is_list else "str",
+                "required": required,
+            })
+
+        return columns, form_columns
+
     def _register_policy_table_context(
         self,
         node: Dict[str, Any],
@@ -1010,13 +1116,40 @@ class PageBuilderMixin:
             return None
 
         entity_name = self._infer_table_entity_name(node)
+
+        # Fallback: infer entity name from title ("book List" → "Book") or
+        # component id ("table-book-0" → "Book") when data_binding is absent.
+        if not entity_name:
+            title = node.get("title") or ""
+            first_word = (title.split()[0] if title.split() else "")
+            if first_word:
+                entity_name = self._to_pascal_case(first_word)
+        if not entity_name and component_id:
+            parts = component_id.replace("_", "-").split("-")
+            if len(parts) >= 2 and parts[0] == "table":
+                entity_name = self._to_pascal_case(parts[1])
+
         if not entity_name:
             return None
 
         columns = options.get("columns")
         form_columns = options.get("formColumns", options.get("form_columns"))
+
+        # When columns / form_columns are missing, derive them from the BUML domain model.
         if not isinstance(columns, list) or not isinstance(form_columns, list):
-            return None
+            derived_cols, derived_form_cols = self._derive_table_columns_from_buml(entity_name)
+            if derived_cols is not None:
+                columns = derived_cols
+                form_columns = derived_form_cols
+            else:
+                return None
+
+        # Inject data_binding when absent so TableBlock knows its endpoint.
+        if not node.get("data_binding"):
+            node["data_binding"] = {
+                "entity": entity_name,
+                "endpoint": f"/{entity_name.lower()}/",
+            }
 
         table_key = self._sanitize_identifier(component_id or entity_name.lower())
         options_var_name = f"tableOptions_{table_key}"
@@ -1057,6 +1190,12 @@ class PageBuilderMixin:
         else:
             lines.append("  const { userRole } = useAuth();")
         lines.append("  const { canPerformAction, policies, loading, error, getViewableAttributes } = usePolicy();")
+
+        # When any backend-policy table also carries GUI field resources (masking/hiding),
+        # pull shouldMask and shouldHide from the GUI policy context too.
+        needs_gui_masking = any(t.get("gui_field_resources") for t in context.policy_tables)
+        if needs_gui_masking:
+            lines.append("  const { shouldMask, shouldHide } = useGUIPolicy();")
         lines.append("")
 
         for table in context.policy_tables:
@@ -1080,15 +1219,60 @@ class PageBuilderMixin:
                     f"  const {can_create_var} = useMemo(() => canPerformAction(\"{entity_slug}_create_action\", \"CREATE\", userRole), [canPerformAction, userRole]);",
                     f"  const {all_columns_var} = useMemo(() => {json.dumps(table['columns'], ensure_ascii=False)}, []);",
                     f"  const {all_form_columns_var} = useMemo(() => {json.dumps(table['form_columns'], ensure_ascii=False)}, []);",
-                    f"  const {viewable_var} = useMemo(() => getViewableAttributes(userRole), [getViewableAttributes, userRole]);",
-                    f"  const {filtered_columns_var} = useMemo(() => {{",
-                    f"    if ({viewable_var}.length === 0) return {all_columns_var};",
-                    f"    return {all_columns_var}.filter((col: any) => col?.column_type === \"lookup\" ? {viewable_var}.includes(col.path) : {viewable_var}.includes(col.field));",
-                    f"  }}, [{all_columns_var}, {viewable_var}]);",
-                    f"  const {filtered_form_columns_var} = useMemo(() => {{",
-                    f"    if ({viewable_var}.length === 0) return {all_form_columns_var};",
-                    f"    return {all_form_columns_var}.filter((col: any) => col?.required ? true : col?.column_type === \"lookup\" ? {viewable_var}.includes(col.path) : {viewable_var}.includes(col.field));",
-                    f"  }}, [{all_form_columns_var}, {viewable_var}]);",
+                    f"  const {viewable_var} = useMemo(() => getViewableAttributes(userRole, \"{entity_slug}\"), [getViewableAttributes, userRole]);",
+                ]
+            )
+
+            # Build filteredColumns: start with backend view-attribute filtering, then
+            # layer GUI masking/hiding on top when the table has GUI field resources.
+            gui_field_resources = table.get("gui_field_resources") or {}
+            gui_field_checks = [
+                (fn, fi["resource_name"]) for fn, fi in gui_field_resources.items()
+            ]
+
+            if gui_field_checks:
+                # Combined: backend view filter + GUI hide/mask pass
+                gui_deps = f", shouldMask, shouldHide, userRole"
+                lines.append(f"  const {filtered_columns_var} = useMemo(() => {{")
+                lines.append(f"    const base = {viewable_var}.length === 0 ? {all_columns_var}")
+                lines.append(f"      : {all_columns_var}.filter((col: any) => col?.column_type === \"lookup\" ? true : {viewable_var}.includes(col.field));")
+                lines.append("    return base")
+                lines.append(f"      .filter((col: any) => {{")
+                lines.append("        const fieldName = col.field || col.path;")
+                for fn, res in gui_field_checks:
+                    lines.append(f"        if (fieldName === \"{fn}\" && shouldHide(\"{res}\", userRole)) return false;")
+                lines.append("        return true;")
+                lines.append("      })")
+                lines.append("      .map((col: any) => {")
+                lines.append("        const fieldName = col.field || col.path;")
+                for fn, res in gui_field_checks:
+                    lines.append(f"        if (fieldName === \"{fn}\" && shouldMask(\"{res}\", userRole)) return {{ ...col, mask: true }};")
+                lines.append("        return col;")
+                lines.append("      });")
+                lines.append(f"  }}, [{all_columns_var}, {viewable_var}{gui_deps}]);")
+                lines.append(f"  const {filtered_form_columns_var} = useMemo(() => {{")
+                lines.append(f"    const base = {viewable_var}.length === 0 ? {all_form_columns_var}")
+                lines.append(f"      : {all_form_columns_var}.filter((col: any) => col?.column_type === \"lookup\" ? true : col?.required ? true : {viewable_var}.includes(col.field));")
+                lines.append(f"    return base.filter((col: any) => {{")
+                lines.append("      const fieldName = col.field || col.path;")
+                for fn, res in gui_field_checks:
+                    lines.append(f"      if (fieldName === \"{fn}\" && shouldHide(\"{res}\", userRole)) return false;")
+                lines.append("      return true;")
+                lines.append("    });")
+                lines.append(f"  }}, [{all_form_columns_var}, {viewable_var}{gui_deps}]);")
+            else:
+                # Backend-only filter (no GUI masking for this table)
+                lines.append(f"  const {filtered_columns_var} = useMemo(() => {{")
+                lines.append(f"    if ({viewable_var}.length === 0) return {all_columns_var};")
+                lines.append(f"    return {all_columns_var}.filter((col: any) => col?.column_type === \"lookup\" ? true : {viewable_var}.includes(col.field));")
+                lines.append(f"  }}, [{all_columns_var}, {viewable_var}]);")
+                lines.append(f"  const {filtered_form_columns_var} = useMemo(() => {{")
+                lines.append(f"    if ({viewable_var}.length === 0) return {all_form_columns_var};")
+                lines.append(f"    return {all_form_columns_var}.filter((col: any) => col?.column_type === \"lookup\" ? true : col?.required ? true : {viewable_var}.includes(col.field));")
+                lines.append(f"  }}, [{all_form_columns_var}, {viewable_var}]);")
+
+            lines.extend(
+                [
                     f"  const {options_var} = useMemo(() => ({{",
                     f"    ...{json.dumps(table['base_options'], ensure_ascii=False)},",
                     "    actionButtons: true,",
@@ -1145,7 +1329,7 @@ class PageBuilderMixin:
         """Generate auth hooks for a simple role header when requested."""
         if context.policy_tables or context.policy_nav_checks or context.gui_policy_tables or context.gui_policy_nav_checks:
             return ""
-        return "  const { user, userRole, logout, setUserRole } = useAuth();\n\n"
+        return "  const { user, userRole, setUserRole } = useAuth();\n\n"
 
     def _build_role_selector_jsx(self, role_names: List[str], *, max_width: str = "960px") -> str:
         """Minimal role selector header (kept intentionally unstyled)."""
@@ -1155,12 +1339,9 @@ class PageBuilderMixin:
         return (
             f"      <div style={{{{ display: \"flex\", justifyContent: \"space-between\", alignItems: \"center\", flexWrap: \"wrap\", gap: \"8px\", padding: \"12px 0\", margin: \"0 auto 16px auto\", maxWidth: {json.dumps(max_width)} }}}}>\n"
             "        <div>Role: <strong>{userRole}</strong></div>\n"
-            "        <div style={{ display: \"flex\", gap: \"8px\", alignItems: \"center\", flexWrap: \"wrap\" }}>\n"
-            "          <select value={userRole} onChange={(e) => setUserRole(e.target.value)} style={{ padding: \"6px 10px\", borderRadius: \"8px\" }} >\n"
+            "        <select value={userRole} onChange={(e) => setUserRole(e.target.value)} style={{ padding: \"6px 10px\", borderRadius: \"8px\" }} >\n"
             + options
-            + "\n          </select>\n"
-            "          <button onClick={logout} style={{ padding: \"6px 10px\", borderRadius: \"8px\" }}>Sign out</button>\n"
-            "        </div>\n"
+            + "\n        </select>\n"
             "      </div>\n"
         )
 
@@ -1174,13 +1355,19 @@ class PageBuilderMixin:
         if len(navigation_pages) <= 1:
             return ""
 
-        items = []
+        nav_link_style = "(({ isActive }) => ({ padding: \"8px 14px\", borderRadius: \"999px\", textDecoration: \"none\", fontWeight: 600, color: isActive ? \"#ffffff\" : \"#1f2937\", background: isActive ? \"#111827\" : \"#f3f4f6\", border: isActive ? \"1px solid #111827\" : \"1px solid #d1d5db\" }))"
+
+        # Always include a "Home" link to "/" as the first navigation item so
+        # entity pages have a clear way back to the home/dashboard page.
+        items = [
+            f"        <NavLink to=\"/\" style={{{nav_link_style}}}>🏠 Home</NavLink>",
+        ]
         for page in navigation_pages:
             label = page["label"]
             route_path = page["route_path"]
             end_prop = " end" if route_path == current_route else ""
             items.append(
-                f"        <NavLink to={json.dumps(route_path)}{end_prop} style={{({{ isActive }}) => ({{ padding: \"8px 14px\", borderRadius: \"999px\", textDecoration: \"none\", fontWeight: 600, color: isActive ? \"#ffffff\" : \"#1f2937\", background: isActive ? \"#111827\" : \"#f3f4f6\", border: isActive ? \"1px solid #111827\" : \"1px solid #d1d5db\" }})}}>{label}</NavLink>"
+                f"        <NavLink to={json.dumps(route_path)}{end_prop} style={{{nav_link_style}}}>{label}</NavLink>"
             )
 
         return (
@@ -1199,9 +1386,17 @@ class PageBuilderMixin:
         needs_backend_policy = bool(getattr(self, "_backend_policies_active", False)) or any(
             bool(page.get("needs_policy")) for page in page_infos
         )
+        # has_protected_routes: True when any page has entity_slugs OR when backend
+        # policies are active and any non-home route exists (route-path fallback).
         has_protected_routes = any(bool(page.get("entity_slugs")) for page in page_infos)
+        if not has_protected_routes and needs_backend_policy:
+            has_protected_routes = any(
+                p.get("route_path", "/") not in ("/", "") for p in page_infos
+            )
         needs_gui_policy = getattr(self, "_has_gui_policies", False)
-        needs_auth = needs_backend_policy or needs_gui_policy
+        # needs_login controls LoginPage + RequireAuth guards.
+        # AuthProvider is ALWAYS included so Home.tsx (useAuth) never crashes.
+        needs_login = needs_backend_policy or needs_gui_policy
 
         default_route = None
         main_page_id = meta.get("main_page_id")
@@ -1226,7 +1421,7 @@ class PageBuilderMixin:
                 inner = f"<ProtectedRoute viewResource=\"{view_resource}\"><{p['component_name']} /></ProtectedRoute>"
             else:
                 inner = f"<{p['component_name']} />"
-            if needs_auth:
+            if needs_login:
                 route_lines.append(
                     f"            <Route path={json.dumps(p['route_path'])} element={{<RequireAuth>{inner}</RequireAuth>}} />"
                 )
@@ -1237,7 +1432,7 @@ class PageBuilderMixin:
         routes = "\n".join(route_lines)
 
         require_auth_component = ""
-        if needs_auth:
+        if needs_login:
             require_auth_component = (
                 "\nconst RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {\n"
                 "  const { isAuthenticated } = useAuth();\n"
@@ -1251,34 +1446,38 @@ class PageBuilderMixin:
                 "import React from \"react\";\n",
                 "import { Routes, Route, Navigate } from \"react-router-dom\";\n",
                 "import { TableProvider } from \"./contexts/TableContext\";\n",
-                "import { AuthProvider, useAuth } from \"./contexts/AuthContext\";\n" if needs_auth else "",
+                # AuthProvider is always imported — Home.tsx uses useAuth() unconditionally.
+                # useAuth is only needed here when RequireAuth reads isAuthenticated.
+                "import { AuthProvider" + (", useAuth" if needs_login else "") + " } from \"./contexts/AuthContext\";\n",
                 "import { PolicyProvider } from \"./contexts/PolicyContext\";\n" if needs_backend_policy else "",
                 "import { GUIPolicyProvider } from \"./contexts/GUIPolicyContext\";\n" if needs_gui_policy else "",
                 "import ProtectedRoute from \"./components/ProtectedRoute\";\n" if has_protected_routes and needs_backend_policy else "",
-                "import LoginPage from \"./pages/LoginPage\";\n" if needs_auth else "",
+                "import Home from \"./pages/Home\";\n",
+                "import LoginPage from \"./pages/LoginPage\";\n" if needs_login else "",
                 imports,
                 "\n",
                 require_auth_component,
                 "\nfunction App() {\n",
                 "  return (\n",
                 "    <TableProvider>\n",
-                "      <AuthProvider>\n" if needs_auth else "",
+                # AuthProvider always wraps the tree so useAuth() in Home.tsx never throws.
+                "      <AuthProvider>\n",
                 "        <PolicyProvider>\n" if needs_backend_policy else "",
                 "        <GUIPolicyProvider>\n" if needs_gui_policy else "",
                 "      <div className=\"app-container\">\n",
                 "        <main className=\"app-main\">\n",
                 "          <Routes>\n",
-                "            <Route path=\"/login\" element={<LoginPage />} />\n" if needs_auth else "",
+                "            <Route path=\"/login\" element={<LoginPage />} />\n" if needs_login else "",
                 routes,
                 "\n",
-                f"            <Route path=\"/\" element={{<Navigate to={json.dumps(default_route)} replace />}} />\n",
-                f"            <Route path=\"*\" element={{<Navigate to={json.dumps(default_route)} replace />}} />\n",
+                (f"            <Route path=\"/\" element={{<RequireAuth><Home /></RequireAuth>}} />\n" if needs_login else f"            <Route path=\"/\" element={{<Home />}} />\n"),
+                "            <Route path=\"*\" element={<Navigate to=\"/\" replace />} />\n",
                 "          </Routes>\n",
                 "        </main>\n",
                 "      </div>\n",
                 "        </GUIPolicyProvider>\n" if needs_gui_policy else "",
                 "        </PolicyProvider>\n" if needs_backend_policy else "",
-                "      </AuthProvider>\n" if needs_auth else "",
+                "      </AuthProvider>\n",
                 "    </TableProvider>\n",
                 "  );\n",
                 "}\n",
@@ -1393,7 +1592,11 @@ class PageBuilderMixin:
             perm = rule.permission.value
             effect = rule.effect.value
 
-            if Screen and isinstance(resource, Screen):
+            # Duck-typing fallback for _GuiResource shims from the WME converter.
+            if hasattr(resource, "_gui_resource_type"):
+                res_name = resource.name
+                res_type = resource._gui_resource_type
+            elif Screen and isinstance(resource, Screen):
                 res_name = resource.name
                 res_type = "screen"
             elif isinstance(resource, Class):
@@ -1465,11 +1668,21 @@ class PageBuilderMixin:
         entity_lower = entity_slug.lower()
         matching = {}
         for resource_name, rules in self._gui_field_policies.items():
-            parts = resource_name.split("_", 1)
-            owner_lower = parts[0].lower() if parts else resource_name.lower()
-            if entity_lower in owner_lower or owner_lower in entity_lower:
-                field_name = parts[1] if len(parts) > 1 else resource_name
-                matching[field_name] = {"rules": rules, "resource_name": resource_name}
+            # WME GUI panel format: "Book List: Pages" (owner ": " field label)
+            if ": " in resource_name:
+                owner_part, field_label = resource_name.split(": ", 1)
+                owner_lower = owner_part.lower()
+                if entity_lower in owner_lower or owner_lower in entity_lower:
+                    # Lowercase field label matches col.field (e.g. "Pages" -> "pages")
+                    field_name = field_label.lower()
+                    matching[field_name] = {"rules": rules, "resource_name": resource_name}
+            else:
+                # Legacy underscore format: "owner_field"
+                parts = resource_name.split("_", 1)
+                owner_lower = parts[0].lower() if parts else resource_name.lower()
+                if entity_lower in owner_lower or owner_lower in entity_lower:
+                    field_name = parts[1] if len(parts) > 1 else resource_name
+                    matching[field_name] = {"rules": rules, "resource_name": resource_name}
         return matching
 
     def _register_gui_policy_table_context(
@@ -1500,6 +1713,28 @@ class PageBuilderMixin:
         table_key = self._sanitize_identifier(component_id or entity_name.lower())
         options_var_name = f"guiTableOptions_{table_key}"
 
+        has_mask = any(
+            any(r["permission"] == "MASK" for r in entry["rules"])
+            for entry in field_resources.values()
+        )
+        if has_mask:
+            context.has_gui_mask_fields = True
+
+        context.imports.add("AuthContext")
+        context.imports.add("GUIPolicyContext")
+
+        # When the backend policy already registered this table, attach GUI
+        # resources to that entry so _build_policy_table_hooks can apply
+        # masking on top of the backend-filtered columns.  This avoids
+        # generating a duplicate options variable for the same table.
+        backend_entry = next(
+            (t for t in context.policy_tables if t.get("key") == table_key), None
+        )
+        if backend_entry is not None:
+            backend_entry["gui_field_resources"] = field_resources
+            backend_entry["gui_button_resources"] = button_resources
+            return None  # backend table entry is the authoritative options var
+
         if any(entry.get("key") == table_key for entry in context.gui_policy_tables):
             return options_var_name
 
@@ -1508,14 +1743,6 @@ class PageBuilderMixin:
         base_options.pop("formColumns", None)
         base_options.pop("form_columns", None)
 
-        if any(
-            any(r["permission"] == "MASK" for r in entry["rules"])
-            for entry in field_resources.values()
-        ):
-            context.has_gui_mask_fields = True
-
-        context.imports.add("AuthContext")
-        context.imports.add("GUIPolicyContext")
         context.gui_policy_tables.append(
             {
                 "key": table_key,

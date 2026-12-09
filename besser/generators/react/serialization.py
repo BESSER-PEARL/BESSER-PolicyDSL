@@ -97,6 +97,12 @@ class GuiSerializationMixin:
 
         gui_model = getattr(self, "_gui_policy_model", None)
         if gui_model is not None:
+            # Prefer the complete role list attached by gui_policy_diagram_processor,
+            # which includes roles that have no rules (would otherwise be dropped).
+            all_role_names = getattr(gui_model, "_gui_all_role_names", None)
+            if all_role_names:
+                return list(all_role_names)
+
             roles_ordered: List[str] = []
             seen: set = set()
             rules = getattr(gui_model, "rules", None) or []
